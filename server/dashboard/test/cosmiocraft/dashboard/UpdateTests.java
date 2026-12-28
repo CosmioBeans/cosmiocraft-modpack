@@ -34,6 +34,7 @@ final class UpdateTests {
     static void all(Path root, ServerTests.Runner r) {
         r.test("A release's notes as headings, paragraphs and lists", UpdateTests::releaseNotes);
         r.test("Update: install, update, keep the owner's own, roll back twice", () -> cycle(root.resolve("update-cycle")));
+        r.test("Update: one that changes only the release's own files keeps a backup, and is undone", () -> releaseOnly(root.resolve("update-release-only")));
         r.test("Update: one that fails part-way is undone", () -> failure(root.resolve("update-failure")));
         r.test("Update: free space first, and downloads no larger than listed", () -> space(root.resolve("update-space")));
         r.test("Update: one for a running server waits for its next start", () -> later(root.resolve("update-later")));
@@ -376,6 +377,76 @@ final class UpdateTests {
         same("level", text(s.resolve("world/level.dat")));
         Run none = update(f, s, s.resolve("cosmiocraft/release"), "--rollback", "--yes").expect(1);
         yes(none.err.contains("no update to undo"), none.err);
+    }
+
+    /**
+     * A release with the mods, files and settings of the one that is in: only its own files and the version are new.
+     * It goes in under a running server, and its backup is the one that undoing the last update uses.
+     */
+    private static void releaseOnly(Path folder) throws Exception {
+        Path s = server(folder);
+        Fake f = new Fake();
+        update(f, s, first(s).make(f), "--apply", "--install", "--yes").expect(0);
+        update(f, s, second(s).make(f), "--apply", "--yes").expect(0);
+        same(2, backups(s).size());
+
+        Release third = new Release(s.resolve("cosmiocraft/incoming").resolve(NAME), "1.1.1", "21.1.100").mod("a.jar", "A2").mod("c.jar", "C1");
+        third.settings = second(s).settings;
+        third.other = second(s).other;
+        third.quests.put("chapters/one.snbt", "one v2");
+        f.running = true;
+        int downloads = f.downloads.size();
+        Run up = update(f, s, third.make(f), "--apply", "--yes").expect(0);
+        yes(up.out.contains("Nothing to change") && up.out.contains("What they replaced is in"), up.out);
+        same(downloads, f.downloads.size());
+        yes(state(s).startsWith("version=1.1.1\n"), state(s));
+        yes(text(s.resolve("cosmiocraft/release/pack/release.json")).contains("\"1.1.1\""), "the release is the server's current one");
+        yes(text(s.resolve("server.properties")).contains("motd=CosmioCraft 1.1.1 "), "the motd names the new release");
+        for (String gone : List.of("incoming", "staging", "lock", "pending")) {
+            yes(!Files.exists(s.resolve("cosmiocraft").resolve(gone)), gone + " is cleaned up");
+        }
+        same(3, backups(s).size());
+        UpdateBackup bk = backups(s).get(2);
+        same("1.1.0", bk.field("from"));
+        same("1.1.1", bk.field("to"));
+        yes(!Files.exists(bk.dir.resolve("world.tar.gz")), "the world isn't copied: the update doesn't touch it");
+        yes(text(bk.dir.resolve("release/pack/release.json")).contains("\"1.1.0\""), "the release it replaced is kept");
+        yes(text(bk.dir.resolve("state")).startsWith("version=1.1.0\n"), "the state it replaced is kept");
+        yes(text(bk.dir.resolve("files/server.properties")).contains("motd=CosmioCraft 1.1.0 "), "server.properties as it was is kept");
+        same(bk.dir, UpdateBackup.undoable(s.resolve("cosmiocraft/backups"), s).dir);
+
+        // The same release again keeps no backup.
+        Run again = update(f, s, s.resolve("cosmiocraft/release"), "--apply", "--yes").expect(0);
+        yes(again.out.contains("Nothing to change") && !again.out.contains("What they replaced"), again.out);
+        same(3, backups(s).size());
+        f.running = false;
+
+        // Without that backup, as an earlier updater left the server: the newest one is of the update before, and
+        // undoing it would mix two versions' files. Nothing is undone, and the way back is named.
+        Path away = folder.resolve("away");
+        Files.move(bk.dir, away);
+        Run refused = update(f, s, s.resolve("cosmiocraft/release"), "--rollback", "--yes").expect(1);
+        yes(refused.err.contains("is of the update from 1.0.0 to 1.1.0") && refused.err.contains("no backup of the update to 1.1.1")
+            && refused.err.contains("--version 1.1.0 goes back to 1.1.0"), refused.err);
+        yes(state(s).startsWith("version=1.1.1\n"), "state stays");
+        same("A2", text(s.resolve("mods/a.jar")));
+        yes(!backups(s).get(1).rolledBack(), "the earlier backup isn't marked");
+        Files.move(away, bk.dir);
+
+        // Undoing the last update undoes this one: the release, the version and the message as they were.
+        Run back = update(f, s, s.resolve("cosmiocraft/release"), "--rollback", "--yes").expect(0);
+        yes(back.out.contains("from 1.1.0 to 1.1.1") && back.out.contains("1.1.0's files again"), back.out);
+        yes(state(s).startsWith("version=1.1.0\n"), "state as it was");
+        yes(text(s.resolve("cosmiocraft/release/pack/release.json")).contains("\"1.1.0\""), "the release as it was");
+        yes(text(s.resolve("server.properties")).contains("motd=CosmioCraft 1.1.0 "), "the motd as it was");
+        same("A2", text(s.resolve("mods/a.jar")));
+        same("C1", text(s.resolve("mods/c.jar")));
+        yes(backups(s).get(2).rolledBack(), "the backup is marked");
+
+        // The next one undoes the update before it.
+        update(f, s, s.resolve("cosmiocraft/release"), "--rollback", "--yes").expect(0);
+        yes(state(s).startsWith("version=1.0.0\n"), "state of the first release");
+        same("A1", text(s.resolve("mods/a.jar")));
     }
 
     private static void failure(Path folder) throws Exception {

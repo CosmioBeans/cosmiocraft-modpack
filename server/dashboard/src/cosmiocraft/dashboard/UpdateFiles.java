@@ -19,7 +19,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Puts an update in while the server is stopped: the world's backup, NeoForge, the mods, the gun packs, the folders
  * and settings the pack owns, the server list's message and cosmiocraft/state. Everything it replaces is kept in a
- * backup folder ({@link UpdateBackup}), and an update that stops part-way is undone from it.
+ * backup folder ({@link UpdateBackup}), and an update that stops part-way is undone from it. An update that changes
+ * none of those but the release's own files goes in while the server runs too ({@link #putInRelease}).
  */
 final class UpdateFiles extends UpdatePart {
     private final UpdateChecks checks;
@@ -119,19 +120,7 @@ final class UpdateFiles extends UpdatePart {
             stampMotd(bk);
             finishRelease(bk, p);
         } catch (Update.Stop | IOException | RuntimeException e) {
-            String why = e.getMessage() == null ? e.toString() : e.getMessage();
-            if (touched) {
-                warn("The update stopped part-way (" + why + "). Putting the old files back.");
-                bk.restore(server, this::warn);
-            } else {
-                warn("Something went wrong before any of the server's files changed (" + why + ").");
-                quietly(() -> UpdateBackup.deleteTree(bk.dir));
-            }
-            if (atStart) {
-                warn("The update to " + release.name + " " + release.version + " didn't go in. The server starts with the files"
-                    + " it had; the updater downloads the update again.");
-            }
-            throw new Update.Stop(touched ? "the update didn't finish, and was undone. What it replaced is in " + bk.dir + "." : why);
+            throw stopped(bk, touched, e);
         } finally {
             finished.countDown();
             try {
@@ -167,6 +156,56 @@ final class UpdateFiles extends UpdatePart {
             }
         }
         return 0;
+    }
+
+    /**
+     * An update that stopped: what it changed is put back from its backup, or the backup goes when nothing had changed
+     * yet. Gives the stop that ends the run.
+     */
+    private Update.Stop stopped(UpdateBackup bk, boolean touched, Exception e) throws IOException {
+        String why = e.getMessage() == null ? e.toString() : e.getMessage();
+        if (touched) {
+            warn("The update stopped part-way (" + why + "). Putting the old files back.");
+            bk.restore(server, this::warn);
+        } else {
+            warn("Something went wrong before any of the server's files changed (" + why + ").");
+            quietly(() -> UpdateBackup.deleteTree(bk.dir));
+        }
+        if (atStart) {
+            warn("The update to " + release.name + " " + release.version + " didn't go in. The server starts with the files"
+                + " it had; the updater downloads the update again.");
+        }
+        return new Update.Stop(touched ? "the update didn't finish, and was undone. What it replaced is in " + bk.dir + "." : why);
+    }
+
+    /**
+     * The mods, the pack's files and its settings already match this release: only the release's own files, the
+     * versions in the server list's message and cosmiocraft/state change, also while the server runs (the game reads
+     * none of them after its start). From another version this is an update like any other: what it replaces is kept
+     * in a backup folder, without a copy of the world, which it doesn't touch, so that undoing the last update undoes
+     * this one. Gives that backup, or null for a run on the version that is in, which keeps none.
+     */
+    UpdateBackup putInRelease(UpdateState state, UpdatePlan.Plan p) throws Update.Stop, IOException {
+        String old = state.version();
+        if (old == null || old.isEmpty() || old.equals(release.version)) {
+            stampMotd(null);
+            finishRelease(null, p);
+            return null;
+        }
+        if (atStart) checks.backupsWritable();
+        UpdateBackup bk = UpdateBackup.create(settings.backups(), server);
+        boolean touched = false;
+        try {
+            bk.begin(server, old, release.version);
+            Files.copy(tool.resolve("state"), bk.dir.resolve("state"));
+            touched = true;
+            stampMotd(bk);
+            finishRelease(bk, p);
+        } catch (IOException | RuntimeException e) {
+            throw stopped(bk, touched, e);
+        }
+        UpdateBackup.prune(settings.backups(), server, bk, settings.keepBackups(), this::warn);
+        return bk;
     }
 
     private static String oldOrNone(UpdateState s) {

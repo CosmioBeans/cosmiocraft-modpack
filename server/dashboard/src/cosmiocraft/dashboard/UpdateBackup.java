@@ -163,11 +163,25 @@ final class UpdateBackup {
         return out;
     }
 
-    /** The backup that undoing the last update uses: the newest one not undone yet, or null. */
+    /**
+     * The backup that undoing the last update uses: the newest one not undone yet, or null. It is used only when it
+     * {@link #isOf is of} the release that is in.
+     */
     static UpdateBackup undoable(Path backups, Path server) throws IOException {
         UpdateBackup found = null;
         for (UpdateBackup b : own(backups, server)) if (!b.rolledBack()) found = b;
         return found;
+    }
+
+    /**
+     * Whether this backup is of the update, or the install, that put the installed version in. Putting back an earlier
+     * update's files would leave those of the updates after it in place, so such a backup undoes nothing. Earlier
+     * updaters kept no backup of an update that changed only the release's own files, and a backup can be removed on
+     * the dashboard's World page. A manifest without to=, or a server without a recorded version, counts as a match.
+     */
+    boolean isOf(String installed) throws IOException {
+        String to = field("to");
+        return installed == null || installed.isEmpty() || to == null || to.isEmpty() || installed.equals(to);
     }
 
     /**

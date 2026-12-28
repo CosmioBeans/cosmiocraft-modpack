@@ -7,7 +7,8 @@ import java.util.List;
 
 /**
  * Undoes the last update, or the install, from its backup folder ({@link UpdateBackup}). The server is stopped for
- * it, and stays stopped.
+ * it, and stays stopped. A backup of an earlier update isn't used in its place: the files of the updates after it
+ * would stay, mixed with the ones put back.
  */
 final class UpdateRollback extends UpdatePart {
     private final UpdateServer game;
@@ -23,6 +24,15 @@ final class UpdateRollback extends UpdatePart {
         String fromVersion = orQuestion(bk.field("from"));
         String toVersion = orQuestion(bk.field("to"));
         boolean wasInstall = fromVersion.equals("none");
+        // A backup of an earlier update undoes nothing (UpdateBackup.isOf).
+        String installed = UpdateState.read(tool.resolve("state")).version();
+        if (!bk.isOf(installed)) {
+            throw new Update.Stop("the newest backup (" + bk.dir + ") is of the "
+                + (wasInstall ? "install of " + release.name + " " + toVersion : "update from " + fromVersion + " to " + toVersion)
+                + ", and the server has\n   " + release.name + " " + installed + ": there is no backup of the update to " + installed
+                + ", so it can't be undone. Nothing was changed.\n   "
+                + (windows ? "update.bat " : "An update with ") + versionOption(toVersion) + " goes back to " + toVersion + ".");
+        }
         String question;
         if (wasInstall) {
             step("Undoing the install of " + release.name + " " + toVersion + " (" + bk.dir + ")");

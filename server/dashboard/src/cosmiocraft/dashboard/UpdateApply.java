@@ -14,7 +14,8 @@ import java.util.Locale;
 /**
  * Brings the server in line with this release. It says what changes ({@link UpdatePlan}), downloads and checks every
  * file the change needs, and then either puts the update in ({@link UpdateFiles}) or, while the server runs, leaves it
- * in cosmiocraft/pending for the server's next start.
+ * in cosmiocraft/pending for the server's next start. A release that changes none of the server's files goes in at
+ * once, with a backup of the release files it replaces.
  */
 final class UpdateApply extends UpdatePart {
     private final UpdatePlan plans;
@@ -73,13 +74,17 @@ final class UpdateApply extends UpdatePart {
         if (report != null && !report.isBlank()) quietly(() -> UpdateReport.write(Path.of(report), release, oldVersion, p));
 
         if (p.nothing()) {
+            UpdateBackup kept = null;
             if (!check) {
-                files.finishRelease(null, p);
-                files.stampMotd(null);
+                kept = files.putInRelease(state, p);
                 game.clearPending();
                 startFiles.write();
             }
             note("Nothing to change: the server already matches " + release.name + " " + release.version + ".");
+            if (kept != null) {
+                note("The release's own files and the version are " + release.version + "'s now. What they replaced is in " + kept.dir + ";");
+                note(rollbackHint() + " puts it back.");
+            }
             return 0;
         }
         if (check) {

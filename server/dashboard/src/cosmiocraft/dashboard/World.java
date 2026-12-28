@@ -243,7 +243,8 @@ public final class World {
         String rollback = null;
         try {
             UpdateBackup last = UpdateBackup.undoable(config.updateBackups, config.server);
-            if (last != null) rollback = last.dir.getFileName().toString();
+            String installed = UpdateState.read(config.server.resolve("cosmiocraft").resolve("state")).version();
+            if (last != null && last.isOf(installed)) rollback = last.dir.getFileName().toString();
         } catch (IOException ignored) {
             // none is marked
         }

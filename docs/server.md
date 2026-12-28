@@ -481,6 +481,11 @@ the update first backs up everything it replaces (and, by default, the world) in
 old files back if anything fails part-way. A waiting update gets one try: one that doesn't go in is dropped, the
 server starts with the files it had, and the next update downloads it again.
 
+A release that changes none of those (the same mods, gun packs, NeoForge, quest book and settings) goes in at once, also
+while the server runs: only the release's own files in `cosmiocraft/release/`, the version the updater records and the
+versions in the server list's message change. Its backup holds what they replaced, without a copy of the world, and a
+running server shows the new message from its next start.
+
 With a system service, the start step is a drop-in the installer makes,
 `/etc/systemd/system/<service>.service.d/cosmiocraft-update.conf`. A service set up by 1.2.1 or earlier lacks it, and
 `<service>-update` refuses while it runs: stop the service, run `<service>-update`,
@@ -515,6 +520,11 @@ Players need the same release as the server; the CosmioCraft app offers the upda
 last update's backup. It stops the server first if it runs, drops a waiting update, and leaves the server stopped. It
 doesn't touch the world, whose copy from just before the update is in that backup (see
 [Restoring the World](#restoring-the-world)). Rolling back the install itself takes the pack out again.
+
+The newest backup has to be of the update that put the installed release in. Where it is of an earlier one, `--rollback`
+changes nothing and names the `--version` that goes back: the files of the updates after it would stay, mixed with the
+ones put back. That is the case once the newest backup is deleted on the World page, and after an update to 1.12.3 or an
+earlier release that changed none of the server's files, which kept no backup.
 
 `--version` with an older release also goes back, as an ordinary update. Going back to 1.2.1 or older leaves the gun
 packs in `tacz`, unused without Timeless and Classics Zero; the folder can be deleted.

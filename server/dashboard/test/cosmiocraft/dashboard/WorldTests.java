@@ -462,6 +462,19 @@ final class WorldTests {
             else same("noArchive", b.get("problem"));
         }
         same(second.getFileName().toString(), rollback.get("name"));
+        // Only a backup of the update that put the installed version in is the one that undoing uses.
+        Path state = config.server.resolve("cosmiocraft").resolve("state");
+        Files.writeString(state, "version=1.1.1\n");
+        for (Object o : Json.array(world.backupsJson().get("list"))) {
+            yes(!Boolean.TRUE.equals(Json.object(o).get("rollback")), "no backup is of 1.1.1, so none is marked");
+        }
+        Files.writeString(state, "version=1.1.0\n");
+        int marked = 0;
+        for (Object o : Json.array(world.backupsJson().get("list"))) {
+            if (Boolean.TRUE.equals(Json.object(o).get("rollback"))) marked++;
+        }
+        same(1, marked);
+        Files.delete(state);
         refused("backup.missing", () -> world.delete("world", "../dashboard.conf", null));
         refused("backup.missing", () -> world.delete("update", made.name(), null));
         yes(backups.claim(), "the claim is free after a refusal");
