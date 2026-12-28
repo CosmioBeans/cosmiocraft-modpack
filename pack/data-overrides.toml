@@ -124,6 +124,14 @@ namespace = "c"
 mods = ["structory", "structory-towers"]
 about = "Each lists an item as the icon of each of its own structures; the game keeps one of the two lists."
 
+[[accepted]]
+namespace = "naturalist"
+mods = ["cosmiocraft", "naturalist"]
+about = """\
+    Naturalist's three biome modifiers that take the game's pigs out of forests and its cows, sheep, pigs and \
+    chickens out of savannas and swamps. The CosmioCraft mod's files of the same names, from 0.2.24, are of the \
+    type neoforge:none and load after Naturalist's, so the game's farm animals spawn there beside Naturalist's own."""
+
 [[lost_drop]]
 table = "endermanoverhaul:entities/coral_enderman"
 item = "minecraft:ender_pearl"
