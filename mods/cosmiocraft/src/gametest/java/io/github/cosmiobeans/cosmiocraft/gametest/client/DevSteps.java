@@ -35,9 +35,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
@@ -122,6 +124,11 @@ import org.slf4j.Logger;
  * hud off                              hides everything drawn over the world, as F1 does ("on" shows it), for pictures
  * hudmap name                          measures what each part of the HUD draws in one frame and logs the parts and
  *                                      every two that draw in one place, for tools/check-hud.py (HudMeter)
+ * windowmap skip somemod:block         leaves that block (or somemod:* for all of a mod's) out of the run below
+ * windowmap only somemod:block         keeps the run below to the blocks named so, in that order
+ * windowmap blocks                     sets every kind of block that can have a window in front of the player, opens
+ *                                      it and logs how light the window is, for tools/check-windows.py (WindowMeter)
+ * windowmap screen inventory           logs the same for the screen that is open, under that name
  * fov 70                               sets the field of view, in degrees
  * shaders BSL_v10.1.9.zip              switches Iris to that shader pack ("off" for none); Iris has to be installed
  * command time set night               runs a command as the player (no slash)
@@ -178,8 +185,9 @@ import org.slf4j.Logger;
  *                                      it and waits for the next one, so a running game takes new steps
  * quit                                 closes the game
  * </pre>
- * A title, world, screen, press or use step that hasn't happened after 3 minutes closes the game. While steps play, the
- * game doesn't pause when its window loses the focus, so a run goes on behind other windows.
+ * A title, world, screen, press or use step that hasn't happened after 3 minutes closes the game (windowmap has as
+ * long as it needs). While steps play, the game doesn't pause when its window loses the focus, so a run goes on
+ * behind other windows.
  */
 @Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
 public final class DevSteps {
@@ -193,6 +201,9 @@ public final class DevSteps {
     private long readyAt;
     private FrameMeter frameMeter;
     private HudMeter hudMeter;
+    private WindowMeter windowMeter;
+    private final Set<String> windowSkip = new HashSet<>();
+    private final List<String> windowOnly = new ArrayList<>();
     private boolean focused;
     /** Where the last mouse step put the mouse, as Windows writes it: y in the high half, x in the low one. */
     private long mouseAt;
@@ -491,6 +502,27 @@ public final class DevSteps {
                 hudMeter = null;
                 yield true;
             }
+            case "windowmap" -> {
+                // "skip" and "only" note a block for the run; the other two measure, over many ticks.
+                if (step[1].equals("skip")) {
+                    windowSkip.add(step[2]);
+                    yield true;
+                }
+                if (step[1].equals("only")) {
+                    windowOnly.add(step[2]);
+                    yield true;
+                }
+                if (windowMeter == null) {
+                    windowMeter = step[1].equals("blocks")
+                            ? WindowMeter.blocks(Set.copyOf(windowSkip), List.copyOf(windowOnly))
+                            : WindowMeter.screen(step[2]);
+                }
+                if (!windowMeter.tick()) {
+                    yield false;
+                }
+                windowMeter = null;
+                yield true;
+            }
             case "fov" -> {
                 minecraft.options.fov().set(Integer.parseInt(step[1]));
                 yield true;
@@ -691,7 +723,8 @@ public final class DevSteps {
             LOGGER.info("DevSteps: done: {}", String.join(" ", step));
             next++;
             stepStarted = 0;
-        } else if (!name.equals("wait") && !name.equals("more") && now - stepStarted > GIVE_UP_NANOS) {
+        } else if (!name.equals("wait") && !name.equals("more") && !name.equals("windowmap")
+                && now - stepStarted > GIVE_UP_NANOS) {
             LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
             next = steps.size();
             minecraft.stop();

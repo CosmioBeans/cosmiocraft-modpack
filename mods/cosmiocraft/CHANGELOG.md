@@ -24,6 +24,16 @@
   links that others send still show), **Update Note** and **Voice Chat Hint**. In `config/cosmiocraft-client.toml`:
   `mainMenu.packMainMenu`, `pauseMenu.packPauseMenu`, `gameMenus.loadingScreen`, `chat.itemLinks`, `chat.updateNote` and
   `chat.voiceChatHint`, all `true`.
+- Six windows that mods draw in colors of their own take the dark look, each as a window in a color of its own (the mark
+  `~` in `LookSettings`): the Bumblezone's honey cocoon and crystalline flower in the orange of honey, Better
+  Archeology's table on a sheet of parchment, the tan note in the window of Supplementaries' cannon, and Create's
+  toolbox and redstone requester in browns. For Create's two, `OWN_COLORS` names a second color with the shade of the
+  first that it becomes: the gold of the toolbox's title bar, on which the look's light title could not be read, and the
+  tan of the requester's row of slots.
+- For the pack's check of the windows (`tools/check-windows.py`), the DevSteps step `windowmap blocks` sets one block of
+  every kind that can have a window in front of the player, opens it and logs how light the window is, with its screen,
+  its menu and the pictures loaded for it. `windowmap skip somemod:block` leaves a block out, `windowmap only
+  somemod:block` keeps the run to named blocks, and `windowmap screen name` measures the screen that is open.
 
 ## 0.2.25
 

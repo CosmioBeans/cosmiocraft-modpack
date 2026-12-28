@@ -109,6 +109,25 @@ class PictureListTest {
     }
 
     /**
+     * The windows that the pack's check of the windows found light take the look as windows in a color of their own.
+     * Create's two have a second color named as a shade of the first; its other windows are read as before.
+     */
+    @Test
+    void theWindowsFoundLightTakeTheLookInTheirOwnColor() {
+        assertEquals(Answer.OWN, pack("the_bumblezone:textures/gui/container/bee_themed_54.png"));
+        assertEquals(Answer.OWN, pack("the_bumblezone:textures/gui/container/crystallized_flower.png"));
+        assertEquals(Answer.OWN, pack("betterarcheology:textures/gui/archeology_table_gui.png"));
+        assertEquals(Answer.OWN, pack("supplementaries:textures/gui/cannon_gui.png"));
+        assertEquals(Answer.OWN, pack("create:textures/gui/toolbox.png"));
+        assertEquals(Answer.OWN, pack("create:textures/gui/requester.png"));
+        assertEquals(Answer.YES, pack("create:textures/gui/filters.png"));
+        assertEquals(Answer.WINDOWS, pack("supplementaries:textures/gui/pulley_block_gui.png"));
+        assertFalse(LookSettings.ownColors("create", "textures/gui/toolbox.png").parts());
+        assertFalse(LookSettings.ownColors("create", "textures/gui/requester.png").parts());
+        assertNull(LookSettings.ownColors("create", "textures/gui/filters.png"));
+    }
+
+    /**
      * Applied Energistics 2 keeps its windows in a folder no other mod uses, in blue-grays of its own. They take the
      * look after their colors are set to the game's; its sheet of signs and its buttons get the look's colors only.
      */

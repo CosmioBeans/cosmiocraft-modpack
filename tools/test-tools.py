@@ -11,7 +11,8 @@ keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the
 app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the app's
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
 tools/sign-release.py compares a release with a build, what tools/check-keys.py makes of a game's key list, and
-what tools/check-hud.py makes of a game's measurements of the HUD.
+what tools/check-hud.py makes of a game's measurements of the HUD and tools/check-windows.py of its
+measurements of the windows.
 """
 import copy, gzip, hashlib, importlib.util, io, json, os, re, shutil, sys, tarfile, tempfile, types, unittest, zipfile
 
@@ -35,6 +36,7 @@ check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
 check_hud = load_module("check_hud", "check-hud.py")
+check_windows = load_module("check_windows", "check-windows.py")
 check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
 words = load_module("words", "words.py")
@@ -2577,6 +2579,131 @@ class Titles(unittest.TestCase):
             self.assertEqual(check_docs.title_problems("mods/later/docs/x.md", text), [])
         finally:
             check_docs.TITLES_LATER = later
+
+
+class GameWindows(unittest.TestCase):
+    """tools/check-windows.py, on a made-up list and made-up lines of a game's log."""
+
+    DATA = {"world_name": "windowcheck", "window": [1280, 720], "scale": 2, "limit": 50,
+            "world": ["command fill ~-3 199 ~-2 ~3 205 ~5 minecraft:black_concrete hollow"],
+            "skip": [{"block": "example:bomb", "why": "It takes the room apart."}],
+            "scenes": [{"name": "inventory", "what": "The inventory.", "steps": ["inventory", "wait 1"],
+                        "after": ["close"]}],
+            "accepted": [{"window": "example:map_table", "up_to": 180, "why": "The map in it is paper."}]}
+
+    def log(self, *lines):
+        return check_windows.read_log("\n".join(
+            "[28Dec2026 05:30:07.123] [Render thread/INFO] [DevSteps/]: DevSteps: " + line for line in lines))
+
+    def window(self, source, menu, light, screen="net.example.ChestScreen", pictures="-", title="Chest"):
+        box = "232 96 176 168" if menu != "-" else "- - - -"
+        return (f"window from {source} screen {screen} menu {menu} box {box} light {light} frame 28 mean 30 "
+                f"pictures {pictures} title {title}")
+
+    def whole(self, *windows, done=True):
+        lines = [self.window("inventory", "-", 14, screen="net.example.InventoryScreen", title="Crafting"),
+                 "windows blocks 3 of 900 at 0 200 2"]
+        for line in windows:
+            lines += ["window try " + line.split()[2], line]
+        if done:
+            lines.append(f"windows done 3 blocks {len(windows)} windows")
+        return self.log(*lines)
+
+    def test_the_pack_s_own_list_is_sound(self):
+        data = read_json("pack", "windows.json")
+        self.assertEqual(check_windows.problems_in(data), [])
+        lines = check_windows.steps(data)
+        self.assertEqual(lines[-2:], ["windowmap blocks", "quit"])
+        self.assertEqual(sum(line.startswith("windowmap screen ") for line in lines), len(data["scenes"]))
+        # The room is built before anything is measured.
+        self.assertLess(lines.index(data["world"][0]), min(i for i, line in enumerate(lines)
+                                                           if line.startswith("windowmap ")))
+
+    def test_a_list_with_faults(self):
+        data = copy.deepcopy(self.DATA)
+        self.assertEqual(check_windows.problems_in(data), [])
+        self.assertIn("limit: a number of pixels in a thousand, from 1 to 999",
+                      check_windows.problems_in({**data, "limit": 1000}))
+        data["scenes"].append({"name": "inventory", "what": "Twice.", "steps": ["inventory"]})
+        data["scenes"].append({"name": "Trades", "what": "", "steps": []})
+        data["accepted"].append({"window": "example:map_table", "up_to": 200, "why": "Again."})
+        data["accepted"].append({"window": "example:chart_table", "up_to": 40, "why": "Below the limit."})
+        data["skip"].append({"block": "example:mine"})
+        problems = check_windows.problems_in(data)
+        self.assertEqual(len(problems), 6, problems)
+        self.assertIn("accepted example:chart_table: needs up_to, a number above the limit", problems)
+        self.assertIn("2 scenes are named inventory", problems)
+
+    def test_steps(self):
+        lines = check_windows.steps(self.DATA)
+        self.assertEqual(lines[:8], ["title 5", "focused", "window 1280 720", "guiscale 2", "wait 2",
+                                     "singleplayer windowcheck", "world 6", "wait 20"])
+        self.assertEqual(lines[8:], [self.DATA["world"][0], "inventory", "wait 1", "windowmap screen inventory",
+                                     "close", "windowmap skip example:bomb", "windowmap blocks", "quit"])
+        # For named blocks alone: the same world and scenes, so that the same check reads the log.
+        only = check_windows.steps(self.DATA, ["example:chest", "example:map_table"])
+        self.assertEqual(only[:-2] + only[-2:], lines[:-2] + ["windowmap only example:chest",
+                                                              "windowmap only example:map_table"] + lines[-2:])
+
+    def test_reads_a_window(self):
+        log = self.whole(self.window("example:chest", "example:chest", 15,
+                                     pictures="example:textures/gui/chest.png,example:textures/gui/slot.png",
+                                     title="A Chest of Oak"))
+        self.assertEqual(log["blocks"], 3)
+        self.assertTrue(log["done"])
+        self.assertEqual(log["tried"], ["example:chest"])
+        window = log["windows"][1]
+        self.assertEqual((window["from"], window["name"], window["light"], window["title"]),
+                         ("example:chest", "example:chest", 15, "A Chest of Oak"))
+        self.assertEqual(window["pictures"], ["example:textures/gui/chest.png", "example:textures/gui/slot.png"])
+        # A screen without a menu is named by its class.
+        self.assertEqual(log["windows"][0]["name"], "net.example.InventoryScreen")
+
+    def test_dark_windows_pass(self):
+        log = self.whole(self.window("example:chest", "example:chest", 15),
+                         self.window("example:map_table", "example:map_table", 153))
+        self.assertEqual(check_windows.check(self.DATA, log), ([], []))
+
+    def test_a_light_window(self):
+        log = self.whole(self.window("example:oak_chest", "example:chest", 15),
+                         self.window("example:pale_chest", "example:chest", 921,
+                                     pictures="example:textures/screens/chest.png"),
+                         self.window("example:sign", "-", 300, screen="net.example.SignScreen", title=""))
+        problems, notes = check_windows.check(self.DATA, log)
+        self.assertEqual(len(problems), 2, problems)
+        # The lightest first, by the lightest block that opens it, with the pictures that came with it.
+        self.assertTrue(problems[0].startswith("example:chest: 921 of 1000 pixels are light (the limit is 50), "
+                                               "opened from example:pale_chest"), problems[0])
+        self.assertIn("example:textures/screens/chest.png", problems[0])
+        self.assertTrue(problems[1].startswith("net.example.SignScreen: 300 of 1000"), problems[1])
+        self.assertEqual(notes, ["Accepted and not shown in this game: example:map_table"])
+
+    def test_an_accepted_window_lighter_than_accepted(self):
+        log = self.whole(self.window("example:map_table", "example:map_table", 900))
+        problems, _ = check_windows.check(self.DATA, log)
+        self.assertEqual(problems, ["example:map_table: 900 of 1000 pixels are light, more than the 180 it is "
+                                    "accepted with, opened from example:map_table, titled \"Chest\""])
+
+    def test_an_accepted_window_that_is_dark_now(self):
+        log = self.whole(self.window("example:map_table", "example:map_table", 20))
+        self.assertEqual(check_windows.check(self.DATA, log),
+                         ([], ["Accepted and no longer light: example:map_table (20 of 1000)"]))
+
+    def test_a_run_that_stopped(self):
+        log = self.whole(self.window("example:chest", "example:chest", 15), done=False)
+        problems, _ = check_windows.check(self.DATA, log)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("stopped at example:chest, after 1 of 3", problems[0])
+
+    def test_a_scene_or_a_window_without_a_measurement(self):
+        log = self.log("window unknown example:chset", "windows blocks 3 of 900 at 0 200 2",
+                       "window try example:chest", "window unmeasured example:chest", "window moved example:gate",
+                       "windows done 3 blocks 0 windows")
+        problems, notes = check_windows.check(self.DATA, log)
+        self.assertEqual(problems, ["scene inventory: the log has no measurement of it",
+                                    "example:chest: its window opened and could not be measured",
+                                    "example:chset: named with --blocks, and the game has no such block"])
+        self.assertIn("Blocks that moved the player (put back each time): example:gate", notes)
 
 
 if __name__ == "__main__":

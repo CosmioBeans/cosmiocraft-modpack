@@ -91,6 +91,14 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             // Chipped draws its workbench, the window of its seven tables, in tan, with its buttons and slots.
             "~chipped:textures/gui/container/workbench.png",
             "~chipped:textures/gui/sprites/*",
+            // Windows that the pack's check of the windows found light (tools/check-windows.py): the Bumblezone's
+            // two in the orange of honey, Better Archeology's table on a sheet of parchment, the tan note in the
+            // window of Supplementaries' cannon, and Create's toolbox and requester in browns (OWN_COLORS).
+            "~the_bumblezone:textures/gui/container/*",
+            "~betterarcheology:textures/gui/archeology_table_gui.png",
+            "~supplementaries:textures/gui/cannon_gui.png",
+            "~create:textures/gui/toolbox.png",
+            "~create:textures/gui/requester.png",
             // Applied Energistics 2 keeps its windows in a folder of its own, in blue-grays of its own (OWN_COLORS).
             "ae2:textures/guis/*",
             // Pages that stay paper, and mods that draw a dark look of their own or their display over the world.
@@ -120,6 +128,10 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
      * button, a scroller, a sheet of signs) it becomes one of the look's blues, and that is all: the look leaves a
      * part as it is, and a white sign stays white. The same goes for a note drawn over the world in a color of its
      * own, such as an advancement's plaque. The first entry that fits a picture counts.
+     *
+     * <p>A window in a color of its own (the mark {@code ~} in the list above) can have a part in a second color,
+     * which that look would leave: a title bar in gold on a brown panel. Named here, the second color becomes a
+     * shade of the first, as light as it was, and the look takes both.
      */
     static final List<OwnColors> OWN_COLORS = List.of(
             own("ae2:textures/guis/states.png", true, 0xADB0C4, 0x0C1630, 0xCBCCD4, 0x142347, 0x9A9FB4, 0x1D3465,
@@ -133,7 +145,14 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             // Advancement Plaques: the plaque's cream becomes the sky, the dark box of its sign the look's darkest
             // blue. Its copper, silver and gold rims stay: they tell a task, a goal and a challenge apart.
             own("advancementplaques:textures/gui/plaques.png", true, 0xD8C28A, 0x182B55, 0xB59865, 0x101D3C,
-                    0x8A734D, 0x0C1630, 0x2A1D0D, 0x0A1226));
+                    0x8A734D, 0x0C1630, 0x2A1D0D, 0x0A1226),
+            // Create's toolbox: the gold of its title bar and that bar's light edge become shades of the panel's
+            // brown, light enough to be the window's panel, so the title is read on the sky as in other windows.
+            own("create:textures/gui/toolbox.png", false, 0xE4B763, 0xE49F63, 0xFFEB8C, 0xFFC18C),
+            // Create's requester: the tan of its row of slots and the dark frame around it become shades of the
+            // panel's red-brown, the tan a little darker than a panel is, so the slots stay plain.
+            own("create:textures/gui/requester.png", false, 0xB59370, 0xA87A68, 0xA27C60, 0xA27260, 0x603D39,
+                    0x604439, 0x4A2D31, 0x4A352D));
 
     /**
      * Screens that stay light or write in dark colors on a color of their own: signs, books, and the pack's menus,

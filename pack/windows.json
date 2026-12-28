@@ -1,0 +1,52 @@
+{
+  "about": "What tools/check-windows.py looks at and accepts: the windows of the game and its mods, which the pack's dark look keeps dark. A test game opens the window of every kind of block that can have one, and the windows of the scenes below, and measures how many of a thousand pixels inside each are light. A dark window has 10 to 30, the items in it included; one in the game's own gray has over 900.",
+  "world_name": "windowcheck",
+  "window": [1280, 720],
+  "scale": 2,
+  "limit": 50,
+  "world": [
+    "command gamerule sendCommandFeedback false",
+    "command gamerule doMobSpawning false",
+    "command fill ~-3 199 ~-2 ~3 205 ~5 minecraft:black_concrete hollow",
+    "wait 2",
+    "command tp @s ~ 200 ~ 0 0",
+    "wait 3"
+  ],
+  "skip": [],
+  "scenes": [
+    {
+      "name": "inventory",
+      "what": "The player's inventory in survival mode.",
+      "steps": ["command gamemode survival", "wait 1", "inventory", "wait 1"],
+      "after": ["close", "command gamemode creative", "wait 1"]
+    },
+    {
+      "name": "creative",
+      "what": "The inventory in creative mode.",
+      "steps": ["inventory", "wait 1"],
+      "after": ["close", "wait 1"]
+    }
+  ],
+  "accepted": [
+    {
+      "window": "minecraft:cartography_table",
+      "up_to": 180,
+      "why": "The map in it stays paper, as the pages of books do."
+    },
+    {
+      "window": "ae2:spatialanchor",
+      "up_to": 90,
+      "why": "A dark window. What is light is its text, six lines in a window half the usual height."
+    },
+    {
+      "window": "ae2:controller_networkstatus",
+      "up_to": 70,
+      "why": "A dark window. What is light is its text and the button below it."
+    },
+    {
+      "window": "exposure:lightroom",
+      "up_to": 70,
+      "why": "A dark window. What is light is the edge of the film with its holes."
+    }
+  ]
+}

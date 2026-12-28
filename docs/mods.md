@@ -85,7 +85,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.22.0-k2.5.0-3.0+neoforge | 8.6 MB | GPL-3.0-only | - |
 | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) | 3.33 | 73.4 MB | CC-BY-NC-ND-4.0 | - |
 | [Let Me Despawn](https://modrinth.com/mod/lmd) | 1.26.11.1 | 30 KB | LGPL-3.0-only | - |
-| [\[Let's Do\] Foundation](https://modrinth.com/mod/lets-do-foundation) | 1.1.3-neoforge | 1.3 MB | All Rights Reserved | - |
+| [\[Let's Do\] Foundation](https://modrinth.com/mod/lets-do-foundation) | 1.1.5-neoforge | 1.4 MB | All Rights Reserved | - |
 | [\[Let's Do\] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5.7 | 2.1 MB | Custom | [wiki](https://lets-do.ch/wiki/vinery/) |
 | [Lionfish-API](https://modrinth.com/mod/lionfish-api) | 3.1 | 92 KB | LGPL-3.0-only | - |
 | [Lithium](https://modrinth.com/mod/lithium) | mc1.21.1-0.15.4-neoforge | 774 KB | LGPL-3.0-only | - |

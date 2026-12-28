@@ -401,6 +401,41 @@ class NightLookTest {
         assertArrayEquals(new int[] {0xFF182B55, 0xFF101D3C, 0xFF0A1226, 0xFFB16F50, 0x00D8C28A}, plaque);
     }
 
+    /**
+     * A toolbox as Create draws it: a panel in two dark browns and a title bar in gold with a lighter edge at its
+     * top. As a window in a color of its own, the gold stays, and a title in the look's light color can't be read on
+     * it. Named as shades of the brown, the bar and its edge become the sky's blues, lighter than the panel.
+     */
+    @Test
+    void aSecondColorNamedAsAShadeTakesTheLookWithTheWindow() {
+        int[] pixels = new int[SIZE * SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                pixels[y * SIZE + x] = y == 0 ? 0xFFFFEB8C : y < 14 ? 0xFFE4B763
+                        : (x + y) % 2 == 0 ? 0xFF3A2411 : 0xFF492F17;
+            }
+        }
+        int[] plain = Arrays.copyOf(pixels, pixels.length);
+        NightLook.own(plain, SIZE, SIZE);
+        assertEquals(0xFFE4B763, plain[5 * SIZE + 50], "as it is, the gold stays");
+        NightLook.recolor(pixels, LookSettings.ownColors("create", "textures/gui/toolbox.png").pairs());
+        NightLook.own(pixels, SIZE, SIZE);
+        int light = 0;
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                int pixel = pixels[y * SIZE + x];
+                if (light(pixel) > 100) {
+                    light++;
+                } else {
+                    assertTrue((pixel & 0xFF) > (pixel >> 16 & 0xFF), "at " + x + "," + y + " it is "
+                            + Integer.toHexString(pixel));
+                }
+            }
+        }
+        assertTrue(light < SIZE * SIZE / 50, light + " light pixels are more than a sky's stars");
+        assertTrue(light(pixels[50 * SIZE + 50]) < light(pixels[5 * SIZE + 50]), "the panel is darker than the bar");
+    }
+
     @Test
     void aButtonInAWindowsOwnColorKeepsItsDrawing() {
         int side = 18;

@@ -537,10 +537,23 @@ hand and the frame around the slot in use are bars: read as a window, the grays 
 drawing and come out in pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found
 without being named, and then names what that search can't find (the parts of recipe viewers, Create's windows in their
 own colors, Sophisticated's sheets of controls, the rows Amendments draws a villager's trades with, Chipped's workbench
-in tan with its buttons and slots, the windows of Applied Energistics 2 in a folder of its own) and what stays: the
-game's display over the world except the hotbar, titles, books' pages, and the mods that draw a dark look themselves
-(FTB's, Xaero's maps, Timeless and Classics Zero). Of the last, the two sheets of its table's menu are named again after
-it and take the look: they are light panels, and the menu of every table that mods and gun packs add is drawn from them.
+in tan with its buttons and slots, the windows of Applied Energistics 2 in a folder of its own, and the windows in a
+color of their own that the pack's check found light: the Bumblezone's two in the orange of honey, Better Archeology's
+table on a sheet of parchment, the tan note in the window of Supplementaries' cannon, Create's toolbox and requester in
+browns) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the mods that
+draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero). Of the last, the two sheets of its
+table's menu are named again after it and take the look: they are light panels, and the menu of every table that mods
+and gun packs add is drawn from them.
+
+A window in a color of its own can have a part in a second color, which that look would leave: the gold title bar of
+Create's toolbox on its brown panel, where a title in the look's light color could not be read, and the tan row of slots
+in its requester. `LookSettings.OWN_COLORS` names such a color with the shade of the first that it becomes, as light as
+it was, and the look takes both.
+
+Whether a window is dark is measured in a game with the pack's mods: the DevSteps step `windowmap` opens the window of
+every kind of block that can have one, and the pack's `tools/check-windows.py` names those that are light, with the
+pictures they are drawn from ([With the Pack's Mods](#with-the-packs-mods)). A light window gets an entry in the list
+above, by the mark that fits how it is drawn.
 
 The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.
@@ -768,6 +781,15 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   parts are named). In a game with the pack's mods (below), `python tools/check-hud.py --steps steps.txt` in the pack
   writes the steps for the scenes and sizes of `pack/hud.json`, and `python tools/check-hud.py <the game's log>` checks
   what was measured.
+- `windowmap blocks` measures how light the windows are (`WindowMeter`). It sets one block of every kind that can have a
+  window (one that keeps a block entity, or names a menu) in front of the player, right-clicks it with an empty hand,
+  and logs each window that opens: its screen, its menu, how many of a thousand pixels inside it are light, and the
+  pictures the game loaded for it. A picture of each is saved in `screenshots/windows`. The pointer is put at the left
+  edge of the game's window first, since the slot under it and an item's description would count as light. `windowmap
+  skip somemod:block` before it leaves a block out, `windowmap only somemod:block` keeps the run to the blocks named so,
+  and `windowmap screen name` measures the screen that is open. In a game with the pack's mods (below), `python
+  tools/check-windows.py --steps steps.txt` in the pack writes the steps for a new world with a dark room, and `python
+  tools/check-windows.py <the game's log>` checks what was measured against `pack/windows.json`.
 - `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
   compared.
 - `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the

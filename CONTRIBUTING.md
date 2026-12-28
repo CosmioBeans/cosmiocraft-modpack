@@ -68,6 +68,7 @@ What has gone wrong, and what catches it now:
 | A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | Two parts of the HUD in one place: a line of chat on the armor, one mod's display on another's | `tools/check-hud.py`, with the log of a test game; accepted in `pack/hud.json` |
+| A window of a mod that stays light in the pack's dark look | `tools/check-windows.py`, with the log of a test game; accepted in `pack/windows.json` |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
 | A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |
@@ -89,6 +90,10 @@ The looks, and when each is due:
 - **The HUD in that game**, after a mod that draws on the HUD was added or updated: the game plays the steps that
   `tools/check-hud.py --steps` writes for the scenes and sizes of [`pack/hud.json`](pack/hud.json) in a new world, and
   `tools/check-hud.py` reads its log for two parts in one place.
+- **The windows in that game**, after a mod with a window was added or updated: the game plays the steps that
+  `tools/check-windows.py --steps` writes in a new world, which open the window of every kind of block that can have one
+  and the scenes of [`pack/windows.json`](pack/windows.json), and `tools/check-windows.py` reads its log for a window
+  that is light.
 - **The local test server with the server's whole set** (`mods\scripts\testserver.ps1 -ServerSet`), after a change
   to the mods' data: loot tables rolled, recipes and commands tried, the log read for errors.
 - **The dashboard's pages in a browser** on a test server folder, after a change to a page or to what it is sent
@@ -151,24 +156,33 @@ Rules:
    [`pack/hud.json`](pack/hud.json). A part is moved by its mod's setting in `pack/settings.json` or, where the mod has
    none, in the CosmioCraft mod (`client/hud`); two parts that may share a place are listed under `accepted` with the
    reason. A scene for the new part goes in `scenes`.
-8. **Rejected entries stay,** with the reason in `notes`, so the same mod isn't tried twice.
-9. **Every mod players get has a line or is a library:** an `included` or `optional` mod on the `client` or `both`
-   side has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;
-   `tools/build-release.py` refuses to build without them.
-10. **Shader packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip
+8. **A mod's windows are dark:** the pack's dark look repaints the windows a mod keeps in `textures/gui` in the game's
+   grays. A window kept elsewhere, or drawn in a color of the mod's own, stays light until the look's list names it
+   ([mods/README.md](mods/README.md#the-dark-look)). A test game with the pack's mods plays the steps of `python
+   tools/check-windows.py --steps <file>`, which open the window of every kind of block that can have one, and `python
+   tools/check-windows.py <its log>` names every window with more light pixels than the `limit` in
+   [`pack/windows.json`](pack/windows.json), with the pictures it is drawn from. Such a window gets an entry in the
+   look's list, or one under `accepted` with the reason and how light it may be. `--blocks <ids>` writes the steps for
+   single blocks, for the look after a change. A window that no block opens (from an item, a mob or a key) is measured
+   as a scene under `scenes`, and a block that harms the test world is left out under `skip`.
+9. **Rejected entries stay,** with the reason in `notes`, so the same mod isn't tried twice.
+10. **Every mod players get has a line or is a library:** an `included` or `optional` mod on the `client` or `both` side
+    has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;
+    `tools/build-release.py` refuses to build without them.
+11. **Shader packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip
     with a `shaders` folder. No quests. Its look on the planets is set in the CosmioCraft mod
     ([mods/README.md](mods/README.md#shader-packs-on-planets)).
-11. **Gun packs:** `gunpack`, side `both`, `included`, requiring `timeless-and-classics-zero`, with `about` and
+12. **Gun packs:** `gunpack`, side `both`, `included`, requiring `timeless-and-classics-zero`, with `about` and
     `about_es`; a zip with `gunpack.meta.json` at its top (TaCZ 1.1 format). They get quests (a quest with the slug
     in `mods`) or a `no-quests.toml` entry.
-12. **What comes with an extra** is side `client`, and an entry that requires it also requires the extra. An
+13. **What comes with an extra** is side `client`, and an entry that requires it also requires the extra. An
     included entry never requires a proposed, rejected or server-only one.
-13. **A crafting recipe that clashes is looked at:** `tools/check-mods.py` fails when two crafting recipes in the
+14. **A crafting recipe that clashes is looked at:** `tools/check-mods.py` fails when two crafting recipes in the
     server's set take the same ingredients and give different items, as a new or updated mod can bring. Where
     the mod has a setting that turns its recipe or block off, that goes in `pack/settings.json`; otherwise the
     items go in [`pack/recipe-clashes.toml`](pack/recipe-clashes.toml) with a word about them. Polymorph lets
     players choose between the recipes that stay.
-14. **A data file that a mod replaces is read:** the game keeps one copy of a recipe, a loot table, an enchantment or a
+15. **A data file that a mod replaces is read:** the game keeps one copy of a recipe, a loot table, an enchantment or a
     piece of world generation that two mods ship under one name, the later mod's, and says nothing.
     `tools/check-mods.py` fails when mods of the server's set do that, the game's own files included, and
     [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each copy
@@ -181,7 +195,7 @@ Rules:
     as for mushroom stew; `[[lost_recipe]]`), and a mob of the game that a biome modifier takes out of biomes' spawns
     for no kind of its own (a file of the same name and the type `neoforge:none` in the CosmioCraft mod, which loads
     after that mod, as for Naturalist's farm animals; `[[lost_spawn]]`).
-15. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
+16. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
     logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
     a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its
     trial spawners and what they drop while ominous included, and fails for such a table. A piece that generates gets a
@@ -189,17 +203,17 @@ Rules:
     (`mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/`) that loads only with the piece's mod and rolls
     the table that was meant; a piece that never generates goes in [`pack/missing-loot.toml`](pack/missing-loot.toml)
     with a word about it. The check also fails for a table listed there that is no longer missing.
-16. **Every ore is in the block tag `c:ores`:** the Veinmine enchantment mines the blocks of that tag as one vein.
+17. **Every ore is in the block tag `c:ores`:** the Veinmine enchantment mines the blocks of that tag as one vein.
     `tools/check-mods.py` fails for a block of the server's set that is named as an ore (`..._ore`) or sits in a
     tag named for ores and is outside `c:ores`. The CosmioCraft mod's `data/c/tags/block/ores.json` adds it; a
     block that only looks like an ore by name goes in `NOT_ORES` in the tool.
-17. **A dimension keeps to its own mobs:** a mod that adds mobs to every biome would put them in another mod's
+18. **A dimension keeps to its own mobs:** a mod that adds mobs to every biome would put them in another mod's
     dimension too. `tools/check-mods.py` fails when a mod of the server's set adds a dimension (a dimension file, or
     only a dimension's type where the mod makes the dimension in code) that no `cosmiocraft:own_spawns` biome
     modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/` in the mod;
     [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or mobs of a mod
     the set doesn't have.
-18. **A data file sits in a folder the game reads:** before 1.21 the game read `loot_tables`, `structures`,
+19. **A data file sits in a folder the game reads:** before 1.21 the game read `loot_tables`, `structures`,
     `recipes`, `advancements`, `tags/items` and their like; it reads `loot_table`, `structure`, `recipe`,
     `advancement` and `tags/item` now. A file that a mod still ships under an old name is skipped without a line in
     any log: a block that drops nothing, a tag without the mod's entries. `tools/check-mods.py` fails for such a
