@@ -237,9 +237,11 @@ tracks, their licenses and the settings.
 - **Parties** share quest progress and land claims. The **My Team** button in the inventory creates a party and
   invites friends (or `/ftbteams party create <name>` and `/ftbteams party invite <player>`).
 - **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. The
-  address is set and changed in Settings, where the panel's **Enter Address** and **Change** buttons lead. A
-  voice chat "No answer from the server" usually means the server's UDP voice port is closed, which only the server
-  operator can open.
+  address is set and changed in Settings, where the panel's **Enter Address** and **Change** buttons lead. A voice chat
+  "No answer from the server" usually means the server's UDP voice port is closed, which only the server operator can
+  open. Under it, **Milestones** lists the Common Works goals with their scores and the newest server firsts (who was
+  first in a world, first to earn an advancement, the first party to complete a quest chapter), on a server whose
+  operator shares them; on other servers the panel is not there.
 - **A join refused** because the packs differ shows both versions and the fix; **Details** lists the mods.
 
 ## When Something Goes Wrong

@@ -13,6 +13,7 @@ const ONLINE: PingAnswer = {
   restartAt: null,
   maintenance: false,
   day: 12,
+  milestones: null,
 };
 
 function tools(srv: SrvRecord[] | Error = new Error('none')): ServerCheckTools {

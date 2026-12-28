@@ -34,10 +34,12 @@ With a server address saved, Home asks that server for its status every minute w
 list does: a Minecraft status request over TCP, not a web request. As in the game, a name without a port may first be
 looked up in DNS for the server's own record. The answer holds whether the server is online, who is playing, and its
 message and icon; CosmioCraft server tools add a `cosmiocraft` object with the pack version, a planned restart, the
-maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds nothing private.
-The server sees the computer's IP address. With **Server Notices** on in Settings, the app asks the same once a minute
-for as long as it runs, also after its window closes; a notice is made on the computer from the answer and goes nowhere
-else.
+maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds nothing private,
+with one exception that the server's operator decides: a server set to share its milestones (`shareInStatus`, off at
+first) adds the newest server firsts to the answer, which name the first player in a dimension, the first earner of an
+advancement and the first party to complete a quest chapter, and the scores of the goals all players add to. The server
+sees the computer's IP address. With **Server Notices** on in Settings, the app asks the same once a minute for as long
+as it runs, also after its window closes; a notice is made on the computer from the answer and goes nowhere else.
 
 ### The Log Upload
 

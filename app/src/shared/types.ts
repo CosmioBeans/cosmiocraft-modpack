@@ -150,8 +150,29 @@ export type ServerStatus =
       maintenance: boolean;
       /** The world's day, when the server says. */
       day: number | null;
+      /** The world's firsts and common goals, when the server shares them. */
+      milestones: ServerMilestones | null;
     }
   | { state: 'offline'; address: string; problem: ServerProblem };
+
+/** The first player in a dimension, the first to earn an advancement, or the first party to complete a chapter. */
+export type ServerFirst =
+  | { kind: 'dimension'; id: string; who: string; time: number }
+  /** The titles are the server's, in its own language. */
+  | { kind: 'advancement' | 'chapter'; id: string; title: string; who: string; time: number };
+
+/** A goal every player adds to: its score, and the next threshold, or null when every one is passed. */
+export interface CommonWork {
+  goal: string;
+  score: number;
+  next: number | null;
+}
+
+/** What a server shares of its world's story in its status: the newest firsts, newest first, and the Common Works. */
+export interface ServerMilestones {
+  firsts: ServerFirst[];
+  works: CommonWork[];
+}
 
 /** What the app's watch of the server found worth telling, for the screens to word. */
 export type ServerNotice =

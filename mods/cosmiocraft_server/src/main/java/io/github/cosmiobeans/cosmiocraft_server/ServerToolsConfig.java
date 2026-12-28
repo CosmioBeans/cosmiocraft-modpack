@@ -27,6 +27,7 @@ public final class ServerToolsConfig {
 
     public static final ModConfigSpec.BooleanValue ANNOUNCE_FIRSTS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ADVANCEMENT_NAMESPACES;
+    public static final ModConfigSpec.BooleanValue SHARE_MILESTONES;
 
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> WORKS_THRESHOLDS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> WORKS_GOAL_THRESHOLDS;
@@ -101,6 +102,11 @@ public final class ServerToolsConfig {
                 .comment("Advancement namespaces whose first earners are recorded.")
                 .defineListAllowEmpty("advancementNamespaces", List.of("cosmiocraft"), () -> "cosmiocraft",
                         o -> o instanceof String s && s.matches("[a-z0-9_.-]+"));
+        SHARE_MILESTONES = builder
+                .comment("Adds the newest server firsts and the Common Works scores to the server's status answer,",
+                        "where the CosmioCraft app shows them on Home. Anyone who can reach the server's port can",
+                        "read that answer, and the firsts name players and parties.")
+                .define("shareInStatus", false);
         builder.pop();
 
         builder.comment("Common Works: the cc_works scoreboard objective").push("commonWorks");

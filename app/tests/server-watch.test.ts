@@ -27,6 +27,7 @@ function online(
     restartAt: null,
     maintenance: false,
     day: null,
+    milestones: null,
     ...changes,
   } satisfies ServerStatus;
 }

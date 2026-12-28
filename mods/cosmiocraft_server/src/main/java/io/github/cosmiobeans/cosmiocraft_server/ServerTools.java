@@ -491,6 +491,10 @@ public final class ServerTools {
         }
     }
 
+    /** The most firsts of one kind, and the most Common Works goals, in the status answer: it stays a short answer. */
+    private static final int SHARED_FIRSTS = 6;
+    private static final int SHARED_WORKS = 8;
+
     private void updateStatusField() {
         MinecraftServer current = server;
         Long day = null;
@@ -498,7 +502,12 @@ public final class ServerTools {
             day = current.overworld().getDayTime() / 24000L;
         }
         ControlFile now = control;
-        status.update(StatusField.object(packVersion, now.nextRestart(), now.maintenance(), day));
+        JsonObject shared = null;
+        if (ServerToolsConfig.SHARE_MILESTONES.get()) {
+            shared = milestones.records().shared(SHARED_FIRSTS);
+            shared.add("works", works.shared(SHARED_WORKS));
+        }
+        status.update(StatusField.object(packVersion, now.nextRestart(), now.maintenance(), day, shared));
     }
 
     /** Warns the players before a stop or restart: a title and a chat line, each in the player's language. */

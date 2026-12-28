@@ -33,6 +33,27 @@ class StatusAndRefusalTest {
     }
 
     @Test
+    void sharedMilestonesAreOneMoreKeyAndAreLeftOutOfAnAnswerTooLongWithThem() {
+        JsonObject milestones = new JsonObject();
+        milestones.addProperty("note", "x".repeat(2000));
+        JsonObject whole = StatusField.object("1.4.0", null, false, 12L, milestones);
+        assertEquals(2000, whole.getAsJsonObject(StatusField.MILESTONES).get("note").getAsString().length());
+        assertFalse(StatusField.object("1.4.0", null, false, 12L).has(StatusField.MILESTONES));
+
+        StatusField field = new StatusField();
+        field.update(whole);
+        JsonObject merged = Json.parseObject(field.mergedFor(STATUS));
+        assertTrue(merged.getAsJsonObject(StatusField.KEY).has(StatusField.MILESTONES));
+
+        // A status that leaves room for the plain object only: the pack version still gets through.
+        String room = "x".repeat(StatusField.MAX_LENGTH - 1500);
+        String large = "{\"description\":{\"text\":\"" + room + "\"}}";
+        JsonObject plain = Json.parseObject(field.mergedFor(large)).getAsJsonObject(StatusField.KEY);
+        assertEquals("1.4.0", plain.get("pack").getAsString());
+        assertFalse(plain.has(StatusField.MILESTONES));
+    }
+
+    @Test
     void unknownValuesAreNull() {
         JsonObject object = StatusField.object(null, null, true, null);
         assertTrue(object.get("pack").isJsonNull());

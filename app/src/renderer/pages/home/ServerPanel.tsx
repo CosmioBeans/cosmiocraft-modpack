@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Milestones } from './Milestones.tsx';
 import styles from './ServerPanel.module.css';
 import { getServerStatus, getVoiceChat } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
@@ -51,6 +52,10 @@ export function ServerPanel({ server }: { server: Request<ServerStatus> }) {
   const toField = () => {
     open('settings', 'server-address');
   };
+  // What the server shares of its world, from the answer about the address that is set now.
+  const answer = server.value;
+  const milestones =
+    answer?.state === 'online' && answer.address === address ? answer.milestones : null;
 
   return (
     <aside className={styles.server}>
@@ -68,6 +73,7 @@ export function ServerPanel({ server }: { server: Request<ServerStatus> }) {
           )}
         </div>
       </Panel>
+      {milestones !== null && <Milestones milestones={milestones} />}
     </aside>
   );
 }

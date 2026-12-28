@@ -403,9 +403,12 @@ console.
   offline name arriving from an address it never joined from is refused until an operator approves it. Needs
   attention shows each held login of the last day with **Approve**, which runs `cosmiocraft approve <name> <address>`
   over RCON. Each address is approved separately.
-- **`records.json` and `works.json`** in `<world>/cosmiocraft/`: the server's firsts and the Common Works goals,
-  shown on Players (the firsts in its **Activity** view). Scores come from `state.json`, so they are unknown while the server is stopped; thresholds come
-  from `config/cosmiocraft_server-common.toml`.
+- **`records.json` and `works.json`** in `<world>/cosmiocraft/`: the server's firsts and the Common Works goals, shown
+  on Players (the firsts in its **Activity** view). Scores come from `state.json`, so they are unknown while the server
+  is stopped; thresholds come from `config/cosmiocraft_server-common.toml`. Players see neither on the dashboard. With
+  `shareInStatus = true` under `[milestones]` in that file, the server adds the newest firsts, by player and party name,
+  and the goals' scores to its status answer, and the app shows them on Home as **Milestones**. Anyone who can reach the
+  server's port can read that answer, so the setting is off at first.
 - **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, and a stop or restart
   under way. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the flag and the pack
   version in the status ping. It never stops or restarts the server itself.

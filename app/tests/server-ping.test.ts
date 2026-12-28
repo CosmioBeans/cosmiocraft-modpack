@@ -6,6 +6,7 @@ import {
   ping,
   PingError,
   readAnnouncement,
+  readMilestones,
   serverIcon,
 } from '../src/core/server/ping.ts';
 import {
@@ -108,6 +109,7 @@ describe('the status', () => {
       restartAt: null,
       maintenance: false,
       day: null,
+      milestones: null,
     });
   });
 
@@ -122,6 +124,7 @@ describe('the status', () => {
       restartAt: null,
       maintenance: false,
       day: null,
+      milestones: null,
     });
     expect(chatText([{ text: 'a' }, 'b', { extra: ['c'] }])).toBe('abc');
   });
@@ -148,7 +151,7 @@ describe("a CosmioCraft server's announcement", () => {
         { v: 1, pack: 'latest', restartAt: 'soon', maintenance: 'yes', day: -3, colour: 'red' },
         '',
       ),
-    ).toEqual({ pack: null, restartAt: null, maintenance: false, day: null });
+    ).toEqual({ pack: null, restartAt: null, maintenance: false, day: null, milestones: null });
     expect(readAnnouncement({ v: 1, restartAt: null, day: 2.5 }, '')).toMatchObject({
       restartAt: null,
       day: null,
@@ -163,9 +166,92 @@ describe("a CosmioCraft server's announcement", () => {
       restartAt: null,
       maintenance: false,
       day: null,
+      milestones: null,
     });
     expect(readAnnouncement({ pack: '1.2.1' }, '').pack).toBeNull();
     expect(readAnnouncement([1, 2], '').pack).toBeNull();
+  });
+
+  it('reads the milestones of a server that shares them: the firsts newest first, and the goals', () => {
+    const milestones = {
+      dimensions: [
+        { id: 'minecraft:the_nether', name: 'Alder', time: 1_800_000_000 },
+        { id: 'northstar:moon', name: 'Birch', time: 1_800_500_000 },
+      ],
+      advancements: [
+        { id: 'cosmiocraft:liftoff', title: '§6Liftoff', name: 'Birch', time: 1_800_400_000 },
+      ],
+      chapters: [
+        { id: '1A2B', title: 'Getting Started', party: 'The Orchard', time: 1_800_100_000 },
+      ],
+      works: [
+        { goal: 'moon_base', score: 1240, next: 2500 },
+        { goal: 'railway', score: 2610, next: null },
+      ],
+    };
+    expect(readAnnouncement({ v: 1, pack: '1.2.1', milestones }, '').milestones).toEqual({
+      firsts: [
+        { kind: 'dimension', id: 'northstar:moon', who: 'Birch', time: 1_800_500_000_000 },
+        {
+          kind: 'advancement',
+          id: 'cosmiocraft:liftoff',
+          title: 'Liftoff',
+          who: 'Birch',
+          time: 1_800_400_000_000,
+        },
+        {
+          kind: 'chapter',
+          id: '1A2B',
+          title: 'Getting Started',
+          who: 'The Orchard',
+          time: 1_800_100_000_000,
+        },
+        { kind: 'dimension', id: 'minecraft:the_nether', who: 'Alder', time: 1_800_000_000_000 },
+      ],
+      works: [
+        { goal: 'moon_base', score: 1240, next: 2500 },
+        { goal: 'railway', score: 2610, next: null },
+      ],
+    });
+    // A server that doesn't share them, and one that has none yet.
+    expect(readAnnouncement({ v: 1, pack: '1.2.1' }, '').milestones).toBeNull();
+    expect(readMilestones({})).toEqual({ firsts: [], works: [] });
+  });
+
+  it('leaves out milestones in another form, and takes no more than a panel holds', () => {
+    expect(
+      readMilestones({
+        dimensions: [
+          { id: 'minecraft:the_end', name: '', time: 1_800_000_000 },
+          { id: 'minecraft:the_end', name: 'x'.repeat(200), time: 1_800_000_000 },
+          { id: 'minecraft:the_end', name: 'Alder', time: 'yesterday' },
+          { id: 42, name: 'Alder', time: 1_800_000_000 },
+          'the_end',
+        ],
+        advancements: { id: 'a', title: 'A', name: 'Alder', time: 1 },
+        chapters: [{ id: '1A2B', party: 'The Orchard', time: 1_800_000_000 }],
+        works: [
+          { goal: 'railway', score: -5, next: 10 },
+          { goal: 'railway', score: 2.5, next: 10 },
+          { goal: 'tower', score: 30, next: 10 },
+        ],
+      }),
+    ).toEqual({ firsts: [], works: [{ goal: 'tower', score: 30, next: null }] });
+
+    const many = Array.from({ length: 40 }, (_, i) => ({
+      id: `mod:world_${i}`,
+      name: 'Alder',
+      time: 1_800_000_000 + i,
+    }));
+    const works = Array.from({ length: 40 }, (_, i) => ({
+      goal: `goal_${i}`,
+      score: i,
+      next: 100,
+    }));
+    const read = readMilestones({ dimensions: many, works });
+    expect(read?.firsts).toHaveLength(12);
+    expect(read?.firsts[0]).toMatchObject({ id: 'mod:world_39' });
+    expect(read?.works).toHaveLength(8);
   });
 
   it("falls back to a version in the server's message", () => {

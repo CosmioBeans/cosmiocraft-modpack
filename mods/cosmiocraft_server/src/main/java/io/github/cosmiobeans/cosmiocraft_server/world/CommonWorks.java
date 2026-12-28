@@ -1,5 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft_server.world;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
@@ -109,6 +110,23 @@ public final class CommonWorks {
         JsonObject json = new JsonObject();
         scores.forEach(json::addProperty);
         return json;
+    }
+
+    /**
+     * The goals for the status answer, by name: [{goal, score, next}], where next is the lowest threshold the score
+     * has not reached, or null when every one is passed.
+     */
+    public JsonArray shared(int most) {
+        JsonArray array = new JsonArray();
+        scores.entrySet().stream().limit(most).forEach(entry -> {
+            JsonObject item = new JsonObject();
+            item.addProperty("goal", entry.getKey());
+            item.addProperty("score", entry.getValue());
+            item.addProperty("next", thresholds(entry.getKey()).stream().sorted()
+                    .filter(threshold -> threshold > entry.getValue()).findFirst().orElse(null));
+            array.add(item);
+        });
+        return array;
     }
 
     /** The thresholds of a goal: its own line in goalThresholds, else the shared list. */

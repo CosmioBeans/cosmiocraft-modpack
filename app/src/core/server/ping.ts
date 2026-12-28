@@ -1,10 +1,16 @@
 // Asks a Minecraft server for its status, as the game's server list does. A CosmioCraft server may also say which
 // pack version it runs, a planned restart, maintenance and the world's day, in a "cosmiocraft" object of its own
-// in the status (see readAnnouncement); a server without it may name the version in its message instead.
+// in the status (see readAnnouncement); a server without it may name the version in its message instead. A server
+// set to share them adds its world's firsts and Common Works to that object (see readMilestones).
 import { connect } from 'node:net';
 import { isObject } from '../files.ts';
 import { readStatusAnswer, statusRequest } from './protocol.ts';
-import type { ServerProblem } from '../../shared/types.ts';
+import type {
+  CommonWork,
+  ServerFirst,
+  ServerMilestones,
+  ServerProblem,
+} from '../../shared/types.ts';
 
 /** What a CosmioCraft server says about itself. Every field is null (or false) when it doesn't say. */
 export interface PackAnnouncement {
@@ -15,6 +21,8 @@ export interface PackAnnouncement {
   maintenance: boolean;
   /** The world's day. */
   day: number | null;
+  /** The world's firsts and Common Works, when the server shares them. */
+  milestones: ServerMilestones | null;
 }
 
 export interface PingAnswer extends PackAnnouncement {
@@ -146,15 +154,75 @@ export function readAnnouncement(value: unknown, motd: string): PackAnnouncement
   const day = known?.day;
   return {
     pack: pack ?? MOTD_VERSION.exec(motd)?.[1] ?? null,
-    restartAt:
-      typeof restart === 'number' &&
-      Number.isFinite(restart) &&
-      restart > 0 &&
-      restart < MAX_EPOCH_SECONDS
-        ? Math.round(restart * 1000)
-        : null,
+    restartAt: epochMs(restart),
     maintenance: known?.maintenance === true,
     day: typeof day === 'number' && Number.isInteger(day) && day >= 0 ? day : null,
+    milestones: readMilestones(known?.milestones),
+  };
+}
+
+/** The most firsts and goals the app takes from one answer. */
+const MAX_FIRSTS = 12;
+const MAX_WORKS = 8;
+/** A name or title in the milestones: one line, no longer than a title is. */
+const MAX_NAME_CHARS = 80;
+
+function shortText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const text = stripFormatting(value).replace(/\s+/g, ' ').trim();
+  return text === '' || text.length > MAX_NAME_CHARS ? null : text;
+}
+
+function epochMs(value: unknown): number | null {
+  return typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    value < MAX_EPOCH_SECONDS
+    ? Math.round(value * 1000)
+    : null;
+}
+
+/**
+ * The object's "milestones", from a server that shares them: {"dimensions": [{id, name, time}], "advancements":
+ * [{id, title, name, time}], "chapters": [{id, title, party, time}], "works": [{goal, score, next}]}, times in
+ * seconds since 1970. An entry that isn't in that form is left out; null without the key.
+ */
+export function readMilestones(value: unknown): ServerMilestones | null {
+  if (!isObject(value)) return null;
+  const list = (key: string) => {
+    const items = value[key];
+    return Array.isArray(items) ? items.filter(isObject) : [];
+  };
+  const firsts: ServerFirst[] = [];
+  for (const item of list('dimensions')) {
+    const [id, who, time] = [shortText(item.id), shortText(item.name), epochMs(item.time)];
+    if (id !== null && who !== null && time !== null)
+      firsts.push({ kind: 'dimension', id, who, time });
+  }
+  for (const kind of ['advancement', 'chapter'] as const) {
+    for (const item of list(`${kind}s`)) {
+      const who = shortText(kind === 'chapter' ? item.party : item.name);
+      const [id, title, time] = [shortText(item.id), shortText(item.title), epochMs(item.time)];
+      if (id !== null && title !== null && who !== null && time !== null) {
+        firsts.push({ kind, id, title, who, time });
+      }
+    }
+  }
+  const works: CommonWork[] = [];
+  for (const item of list('works')) {
+    const goal = shortText(item.goal);
+    const { score, next } = item;
+    if (goal === null || typeof score !== 'number' || !Number.isInteger(score) || score < 0)
+      continue;
+    works.push({
+      goal,
+      score,
+      next: typeof next === 'number' && Number.isInteger(next) && next > score ? next : null,
+    });
+  }
+  return {
+    firsts: firsts.toSorted((a, b) => b.time - a.time).slice(0, MAX_FIRSTS),
+    works: works.slice(0, MAX_WORKS),
   };
 }
 

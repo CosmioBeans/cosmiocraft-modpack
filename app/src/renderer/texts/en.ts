@@ -1475,6 +1475,38 @@ export const en = {
     maintenance: 'Under maintenance. Joining may not work until it ends.',
     restart: (when: string) => `Planned Restart: ${when}`,
     day: (day: number) => `Day ${day} in the World`,
+    /** The world's firsts and Common Works, from a server that shares them in its status. */
+    milestones: {
+      heading: 'Milestones',
+      none: 'No firsts or goals yet.',
+      firsts: 'Server Firsts',
+      /** A world the app has no name for, by the name its id gives. */
+      dimension: (world: string) => `First in ${world}`,
+      advancement: (title: string) => `First to Earn ${title}`,
+      chapter: (title: string) => `First to Complete ${title}`,
+      works: 'Common Works',
+      score: (score: string, next: string | null) =>
+        next === null ? `${score}, All Passed` : `${score} of ${next}`,
+    },
+    /** The first arrival in each of the pack's worlds, by dimension id. */
+    firstIn: {
+      'minecraft:overworld': 'First in the Overworld',
+      'minecraft:the_nether': 'First in the Nether',
+      'minecraft:the_end': 'First in the End',
+      'aether:the_aether': 'First in the Aether',
+      'twilightforest:twilight_forest': 'First in the Twilight Forest',
+      'undergarden:undergarden': 'First in the Undergarden',
+      'the_bumblezone:the_bumblezone': 'First in the Bumblezone',
+      'deeperdarker:otherside': 'First in the Otherside',
+      'northstar:moon': 'First on the Moon',
+      'northstar:mars': 'First on Mars',
+      'northstar:venus': 'First on Venus',
+      'northstar:mercury': 'First on Mercury',
+      'northstar:earth_orbit': 'First in Earth Orbit',
+      'northstar:mars_orbit': 'First in Mars Orbit',
+      'northstar:venus_orbit': 'First in Venus Orbit',
+      'northstar:mercury_orbit': 'First in Mercury Orbit',
+    } as Record<string, string>,
     /** Simple Voice Chat in the game, as the app can see it from the game folder. */
     voice: {
       checking: 'Voice Chat: Checking',

@@ -128,6 +128,45 @@ public final class Records {
         return items;
     }
 
+    /**
+     * What the status answer carries when the server shares its milestones: the newest firsts of each kind, newest
+     * first, by the name of the player or party. Times are Unix seconds. It leaves out every id of a player or
+     * party, the members of the parties, and the first arrival in the overworld (the first join).
+     */
+    public JsonObject shared(int most) {
+        JsonObject root = new JsonObject();
+        root.add("dimensions", sharedFirsts(dimensions.values().stream()
+                .filter(first -> !OVERWORLD.equals(first.key())).toList(), most, false));
+        root.add("advancements", sharedFirsts(advancements.values(), most, true));
+        JsonArray firstChapters = new JsonArray();
+        chapters.stream().filter(Chapter::first).sorted(Comparator.comparing(Chapter::time).reversed()).limit(most)
+                .forEach(chapter -> {
+                    JsonObject item = new JsonObject();
+                    item.addProperty("id", chapter.id());
+                    item.addProperty("title", chapter.title());
+                    item.addProperty("party", chapter.partyName());
+                    item.addProperty("time", chapter.time().getEpochSecond());
+                    firstChapters.add(item);
+                });
+        root.add("chapters", firstChapters);
+        return root;
+    }
+
+    private static JsonArray sharedFirsts(java.util.Collection<First> firsts, int most, boolean titled) {
+        JsonArray array = new JsonArray();
+        firsts.stream().sorted(Comparator.comparing(First::time).reversed()).limit(most).forEach(first -> {
+            JsonObject item = new JsonObject();
+            item.addProperty("id", first.key());
+            if (titled) {
+                item.addProperty("title", first.title());
+            }
+            item.addProperty("name", first.name());
+            item.addProperty("time", first.time().getEpochSecond());
+            array.add(item);
+        });
+        return array;
+    }
+
     public Map<String, First> dimensions() {
         return dimensions;
     }

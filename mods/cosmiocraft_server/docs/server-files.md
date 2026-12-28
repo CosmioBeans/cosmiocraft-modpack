@@ -278,9 +278,28 @@ The server's status answer (what the multiplayer list and the app read) gets one
 ```
 
 `pack` comes from release.json, `restartAt` (a restart under way, else the planned one) and `maintenance` from
-control.json, `day` from the overworld. Unknown values are null. Everything else in the answer is NeoForge's,
-unchanged. Anyone who can reach the port can read it, so it holds nothing private. If the object cannot be added (the
-server has not started yet, or the answer would get too long), the server answers without it.
+control.json, `day` from the overworld. Unknown values are null. Everything else in the answer is NeoForge's, unchanged.
+Anyone who can reach the port can read it, so it holds nothing private. If the object cannot be added (the server has
+not started yet, or the answer would get too long), the server answers without it.
+
+With `milestones.shareInStatus` on (it is off at first), the object has one more key, `milestones`, which the
+CosmioCraft app shows on Home:
+
+```json
+"milestones": {
+  "dimensions": [{"id": "northstar:moon", "name": "Alder", "time": 1765400000}],
+  "advancements": [{"id": "cosmiocraft:liftoff", "title": "Liftoff", "name": "Alder", "time": 1765400000}],
+  "chapters": [{"id": "1A2B", "title": "Getting Started", "party": "The Orchard", "time": 1765400000}],
+  "works": [{"goal": "moon_base", "score": 1240, "next": 2500}]
+}
+```
+
+The three lists hold the six newest firsts of each kind, newest first: the first player in a dimension (not the
+overworld, which is the first join), the first earner of a recorded advancement and the first party to complete a quest
+chapter, with times in Unix seconds. `works` holds up to eight Common Works goals with the score and the next threshold,
+null when every one is passed. The firsts name players and parties to anyone who can reach the port, which is why the
+server's operator turns this on; no ids of players or parties and no party members are in it. An answer that would get
+too long with the milestones is sent without them, with the rest of the object.
 
 ## addresses.json
 
@@ -371,6 +390,7 @@ up to three firsts and chapter completions since they last left.
 | `newWorld.spawn` | "" | The new world's spawn as `x,y,z`; empty lets the game choose |
 | `milestones.announceFirsts` | true | Announces server firsts in chat |
 | `milestones.advancementNamespaces` | ["cosmiocraft"] | Advancement namespaces whose first earners are recorded |
+| `milestones.shareInStatus` | false | Adds the newest firsts, by name, and the Common Works scores to the status ping, where the app shows them on Home; anyone who can reach the port can read them |
 | `commonWorks.thresholds` | [100, 250, 500, 1000, 2500] | Thresholds of every goal |
 | `commonWorks.goalThresholds` | [] | Thresholds of single goals, as `goal=50,100,200` |
 | `pregeneration.pauseWhilePlayersOnline` | true | Pauses Chunky while players are online |

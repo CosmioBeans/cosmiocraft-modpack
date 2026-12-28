@@ -34,6 +34,28 @@ class RecordsTest {
     }
 
     @Test
+    void whatIsSharedNamesTheNewestFirstsAndNoIds() {
+        Records records = new Records();
+        records.firstArrival("minecraft:overworld", "Steve", "u1", T0);
+        records.firstArrival("minecraft:the_nether", "Steve", "u1", T0.plusSeconds(60));
+        records.firstArrival("minecraft:the_end", "Alex", "u2", T0.plusSeconds(120));
+        records.firstArrival("aether:the_aether", "Alex", "u2", T0.plusSeconds(180));
+        records.firstAdvancement("cosmiocraft:liftoff", "Liftoff", "Steve", "u1", T0.plusSeconds(30));
+        records.chapterCompleted("1A2B", "Basics", "p1", "Builders", List.of("Steve"), T0.plusSeconds(90));
+        records.chapterCompleted("1A2B", "Basics", "p2", "Miners", List.of("Alex"), T0.plusSeconds(95));
+
+        String shared = Json.COMPACT.toJson(records.shared(2));
+        assertEquals("{\"dimensions\":[{\"id\":\"aether:the_aether\",\"name\":\"Alex\",\"time\":"
+                + T0.plusSeconds(180).getEpochSecond() + "},{\"id\":\"minecraft:the_end\",\"name\":\"Alex\",\"time\":"
+                + T0.plusSeconds(120).getEpochSecond() + "}],\"advancements\":[{\"id\":\"cosmiocraft:liftoff\","
+                + "\"title\":\"Liftoff\",\"name\":\"Steve\",\"time\":" + T0.plusSeconds(30).getEpochSecond()
+                + "}],\"chapters\":[{\"id\":\"1A2B\",\"title\":\"Basics\",\"party\":\"Builders\",\"time\":"
+                + T0.plusSeconds(90).getEpochSecond() + "}]}", shared);
+        // No player or party id, no members, and not the first join.
+        assertFalse(shared.contains("u1") || shared.contains("p1") || shared.contains("overworld"));
+    }
+
+    @Test
     void everyChapterCompletionIsKeptAndTheFirstMarked() {
         Records records = new Records();
         assertTrue(records.chapterCompleted("1A2B", "Basics", "p1", "Builders", List.of("Steve"), T0).first());

@@ -13,6 +13,7 @@ import type {
   CheckReading,
   GraphicsLevel,
   PerformanceCheck,
+  ServerMilestones,
   ServerStatus,
 } from '../../src/shared/types.ts';
 
@@ -44,8 +45,36 @@ const online =
     restartAt: null,
     maintenance: false,
     day: 412,
+    milestones: null,
     ...changes,
   });
+
+/** What a server set to share its milestones answers: firsts of each kind, newest first, and two goals. */
+function sampleMilestones(): ServerMilestones {
+  const ago = (days: number) => Date.now() - days * DAY;
+  return {
+    firsts: [
+      { kind: 'dimension', id: 'northstar:mars', who: 'Cedar', time: ago(2) },
+      { kind: 'chapter', id: '4C1D', title: 'To the Moon', who: 'The Orchard', time: ago(5) },
+      { kind: 'dimension', id: 'northstar:moon', who: 'Alder', time: ago(9) },
+      {
+        kind: 'advancement',
+        id: 'cosmiocraft:liftoff',
+        title: 'Liftoff',
+        who: 'Alder',
+        time: ago(9),
+      },
+      { kind: 'dimension', id: 'aether:the_aether', who: 'Birch', time: ago(21) },
+      { kind: 'dimension', id: 'minecraft:the_end', who: 'Dogwood', time: ago(34) },
+      { kind: 'chapter', id: '1A2B', title: 'Getting Started', who: 'Birch', time: ago(58) },
+      { kind: 'dimension', id: 'minecraft:the_nether', who: 'Alder', time: ago(64) },
+    ],
+    works: [
+      { goal: 'moon_base', score: 1240, next: 2500 },
+      { goal: 'railway', score: 2610, next: null },
+    ],
+  };
+}
 
 interface Run {
   /** How long ago the game started. */
@@ -322,7 +351,7 @@ export const STATES: readonly State[] = [
     make: async (computer) => {
       await installCurrent(computer);
       await computer.settings.update({ serverAddress: ADDRESS });
-      computer.world.server = online();
+      computer.world.server = online({ milestones: sampleMilestones() });
       await writePlayed(computer, [...runsOf(CURRENT, 9, 4 * HOUR), ...runsOf(OLDER, 6, 8 * DAY)]);
       await writeScreenshots(computer, 7);
       await writeChecks(computer);

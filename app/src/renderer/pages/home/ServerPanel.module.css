@@ -1,4 +1,8 @@
+/* The server's panel, and under it the world's milestones when the server shares them. */
 .server {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   min-width: 0;
 }
 
