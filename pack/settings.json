@@ -647,8 +647,24 @@
       "file": "config/voicechat/voicechat-client.properties",
       "key": "group_player_icon_pos_y",
       "separator": "=",
-      "value": "110",
-      "why": "The faces of the players in a voice group show below the minimap instead of over it."
+      "value": "-14",
+      "why": "The faces of the players in a voice group stand in the lower left corner, level with the microphone icon: 14 pixels above the screen's foot, under the chat. At the top of the left edge, where the voice chat puts them, they are on the minimap, and no fixed place below it holds: the minimap takes the same share of the screen at every interface size."
+    },
+    {
+      "format": "lines",
+      "file": "config/voicechat/voicechat-client.properties",
+      "key": "group_player_icon_pos_x",
+      "separator": "=",
+      "value": "36",
+      "why": "The first face of a voice group stands right of the microphone icon, which ends 32 pixels from the left edge."
+    },
+    {
+      "format": "lines",
+      "file": "config/voicechat/voicechat-client.properties",
+      "key": "group_player_icon_orientation",
+      "separator": "=",
+      "value": "HORIZONTAL",
+      "why": "The faces of a voice group stand in a row toward the hotbar. A column in that corner would reach into the chat."
     },
     {
       "format": "lines",

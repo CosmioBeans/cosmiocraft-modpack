@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client;
 
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.hud.HudPlaces;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
 import io.github.cosmiobeans.cosmiocraft.client.links.ClientLinks;
@@ -58,6 +59,7 @@ public final class CosmioCraftClient {
         Menus.register();
         MenuBands.register();
         WorldLoading.register();
+        HudPlaces.register();
         VoiceChatHint.register();
         UpdateNote.register();
         Typing.register();

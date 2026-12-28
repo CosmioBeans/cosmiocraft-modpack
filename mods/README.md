@@ -57,6 +57,17 @@ the server, since a refused player's game has none of its files.
   `center-search-bar: false`; everywhere else it stays in the middle (`client/emi/SearchBar`, `EmiSearchBarMixin`).
   EMI's log names the mixin as it loads ("EmiScreenManager is tainted by"), as it names those of
   TooManyRecipeViewers and Polymorph: its note that another mod changes one of its classes, and no fault;
+- the chat and Northstar's oxygen display off other parts of the HUD (`client/hud`). The game ends the chat 40 pixels
+  above the screen's foot, in the row of the armor, and at the game's own choice of interface size (427 pixels wide on a
+  screen of 1280 by 720, 480 on one of 1920 by 1080) the chat, 332 pixels wide, reaches across the bars: its lowest line
+  covers the armor. The mod ends the chat above the highest row the bars have, by NeoForge's event for the chat's place;
+  while a message is typed the game draws the chat itself, and it stays where the game puts it. Northstar shows the
+  oxygen left in a space suit right of the hotbar, which on an interface under 516 pixels wide is where TaCZ shows a
+  held gun. The mod draws Northstar's layer `northstar:remaining_oxygen` as a row above the food, its right edge on the
+  food's, and counts that row into the height the chat and the held item's name keep clear while a suit of Northstar's
+  is worn. The settings **Chat Above Bars** and **Oxygen Row** (`hud.chatAboveBars` and `hud.oxygenRow` in
+  `config/cosmiocraft-client.toml`, both on) switch each off. `HudPlace` holds the numbers, with its tests; the pack's
+  `tools/check-hud.py` measures the result in a game ([With the Pack's Mods](#with-the-packs-mods));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
   each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
@@ -734,6 +745,7 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
 - `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files,
+  `text Team One` types that text into the open screen's text field (the one that has the focus, or its first one),
   `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
 - `music` logs the song the game's music player holds, the pause menu's music row, and every sound channel the game
   holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's next
@@ -741,6 +753,11 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `keys` logs every key binding with its key, modifier and context, its mod's own default and its category. In a
   game with the pack's mods (below), `python tools/check-keys.py <the game's log>` in the pack compares them with
   `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.
+- `hudmap name` measures what each part of the HUD draws in one frame. It reads the picture before and after every layer
+  of the HUD and logs each part with its box, and every two parts whose shapes meet (`HudMeter`, which also says how the
+  parts are named). In a game with the pack's mods (below), `python tools/check-hud.py --steps steps.txt` in the pack
+  writes the steps for the scenes and sizes of `pack/hud.json`, and `python tools/check-hud.py <the game's log>` checks
+  what was measured.
 - `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
   compared.
 - `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the

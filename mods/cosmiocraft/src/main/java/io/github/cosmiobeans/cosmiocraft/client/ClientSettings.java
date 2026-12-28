@@ -5,8 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
  * CosmioCraft, Config): where the pack's music plays, whether the main menu has its Continue button, what the pause
- * menu says and whether it has its music buttons, and whether windows take the dark look. The music's volume is the
- * game's own Music slider.
+ * menu says and whether it has its music buttons, where the chat and the oxygen display stand on the HUD, and whether
+ * windows take the dark look. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -19,6 +19,8 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue MUSIC_BUTTONS;
     public static final ModConfigSpec.BooleanValue MENU_BANDS;
     public static final ModConfigSpec.BooleanValue WORLD_LOADING;
+    public static final ModConfigSpec.BooleanValue CHAT_ABOVE_BARS;
+    public static final ModConfigSpec.BooleanValue OXYGEN_ROW;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
 
     static {
@@ -63,6 +65,16 @@ public final class ClientSettings {
                 .comment("The screens shown while a world loads, while the game moves between worlds and while it "
                         + "saves are drawn as the pack's loading screen. Off, they are the game's own.")
                 .define("worldLoading", true);
+        builder.pop();
+        builder.comment("What the game shows over the world while it is played.").push("hud");
+        CHAT_ABOVE_BARS = builder
+                .comment("The chat ends above the hearts, the armor and the food. Off, its lowest line lies over the "
+                        + "armor, as in the game itself. While a message is typed the chat stands where the game puts it.")
+                .define("chatAboveBars", true);
+        OXYGEN_ROW = builder
+                .comment("The oxygen left in a space suit of Northstar's is shown as a row above the food. Off, it stands "
+                        + "right of the hotbar, where a held gun's picture covers it on a small screen.")
+                .define("oxygenRow", true);
         builder.pop();
         builder.comment("The windows of the game and of its mods.").push("windows");
         // The look repaints the pictures as the game reads them, so a change counts from the next start.

@@ -1,0 +1,246 @@
+{
+  "about": "What the pack's check of the HUD looks at and accepts: tools/check-hud.py writes a test game's steps from this file and checks what the game measured (CONTRIBUTING.md, \"Keeping Faults Out\"). \"sizes\" are the windows and interface scales, each with the screen it stands for. \"world\" prepares the test world once, \"each\" runs before every measurement for what fades, and \"end\" closes the run. A scene has the steps that set it up and \"shows\", the parts that have to draw in it. A part is a layer of the HUD by its name; what a mod draws when it is told of a layer, by that name with /before or /after; or what mods draw in the event after the layers and after the HUD, named after-the-layers or after-the-hud with the ninth of the screen it stands in (after-the-layers/top is Jade's tooltip, /right FTB Quests' pinned quests, /bottom-right the notes of picked-up items; after-the-hud is a toast or an advancement's plaque). The waits are long because the items and the Moon bring advancements, and Jade hides while their plaques show. \"accepted\" lists two parts that may share a place, with the reason; two layers of the game itself are listed like any other pair.",
+  "world_name": "hudcheck",
+  "sizes": [
+    {
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 3,
+      "stands_for": "A window of 1280 by 720, where the game's own choice is scale 3: 426 by 240, the smallest interface the game draws."
+    },
+    {
+      "window": [
+        1366,
+        768
+      ],
+      "scale": 3,
+      "stands_for": "A laptop's screen of 1366 by 768 at the game's own choice."
+    },
+    {
+      "window": [
+        1440,
+        810
+      ],
+      "scale": 3,
+      "stands_for": "480 by 270, the interface of a screen of 1920 by 1080 at the game's own choice, scale 4."
+    },
+    {
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 2,
+      "stands_for": "A small screen with the interface set one size smaller."
+    },
+    {
+      "window": [
+        1280,
+        720
+      ],
+      "scale": 1,
+      "stands_for": "The smallest interface size."
+    }
+  ],
+  "world": [
+    "command gamerule sendCommandFeedback false",
+    "command gamerule doDaylightCycle false",
+    "command gamerule doWeatherCycle false",
+    "command gamerule doMobSpawning false",
+    "command gamemode survival",
+    "command time set 6000",
+    "command weather clear",
+    "command execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 30",
+    "wait 1",
+    "command fill ~-1 ~ ~1 ~1 ~2 ~3 minecraft:air",
+    "command setblock ~ ~ ~2 minecraft:waxed_weathered_cut_copper_stairs",
+    "command item replace entity @s hotbar.1 with minecraft:iron_pickaxe",
+    "command item replace entity @s hotbar.2 with minecraft:cooked_beef 32",
+    "command item replace entity @s hotbar.3 with minecraft:torch 64",
+    "command item replace entity @s weapon.offhand with minecraft:shield",
+    "command item replace entity @s armor.head with minecraft:iron_helmet",
+    "command item replace entity @s armor.chest with minecraft:iron_chestplate",
+    "command xp add @s 17 levels",
+    "command effect give @s minecraft:speed 3000 0",
+    "command effect give @s minecraft:haste 3000 0",
+    "command effect give @s minecraft:strength 3000 0",
+    "command effect give @s minecraft:jump_boost 3000 0",
+    "command effect give @s minecraft:resistance 3000 0",
+    "command effect give @s minecraft:fire_resistance 3000 0",
+    "command effect give @s minecraft:weakness 3000 0",
+    "command effect give @s minecraft:mining_fatigue 3000 0",
+    "command bossbar add cosmiocraft:hud \"Boss\"",
+    "command bossbar set cosmiocraft:hud players @s",
+    "command bossbar set cosmiocraft:hud value 60",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:3}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:cobbled_deepslate\",count:12}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:rotten_flesh\",count:2}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:oak_log\",count:5}}",
+    "wait 60"
+  ],
+  "each": [
+    "command tellraw @s \"A line of chat, as long as a player's sentence may be on a busy evening.\"",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:3}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:cobbled_deepslate\",count:12}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:rotten_flesh\",count:2}}",
+    "command summon item ~ ~ ~ {Item:{id:\"minecraft:oak_log\",count:5}}"
+  ],
+  "end": [
+    "command bossbar remove cosmiocraft:hud"
+  ],
+  "scenes": [
+    {
+      "name": "play",
+      "what": "A sword in hand and armor on, eight status effects, a boss bar, the minimap, Jade's tooltip for a block with a long name, a line of chat and the notes of four picked-up items.",
+      "steps": [
+        "command item replace entity @s hotbar.0 with minecraft:diamond_sword",
+        "wait 10"
+      ],
+      "shows": [
+        "minecraft:hotbar",
+        "minecraft:player_health",
+        "minecraft:armor_level",
+        "minecraft:food_level",
+        "minecraft:experience_bar",
+        "minecraft:effects",
+        "minecraft:boss_overlay",
+        "minecraft:chat",
+        "xaerohud:hud",
+        "after-the-layers/top",
+        "after-the-layers/bottom-right"
+      ]
+    },
+    {
+      "name": "gun",
+      "what": "The same with a gun of TaCZ in hand: its picture and ammunition in the lower right corner.",
+      "steps": [
+        "command item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[minecraft:custom_data={GunId:\"tacz:ak47\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}]",
+        "wait 10"
+      ],
+      "shows": [
+        "minecraft:armor_level",
+        "minecraft:chat",
+        "tacz:tac_gun_hud_overlay",
+        "after-the-layers/top",
+        "after-the-layers/bottom-right"
+      ]
+    },
+    {
+      "name": "compass",
+      "what": "The same with Nature's Compass in hand after a search: its four pairs of lines at the right edge.",
+      "steps": [
+        "command item replace entity @s hotbar.0 with naturescompass:naturescompass[naturescompass:compass_state=2,naturescompass:biome_id=\"minecraft:plains\",naturescompass:found_x=1200,naturescompass:found_z=-800,naturescompass:display_coords=true]",
+        "wait 10"
+      ],
+      "shows": [
+        "minecraft:chat",
+        "naturescompass:natures_compass",
+        "after-the-layers/bottom-right"
+      ]
+    },
+    {
+      "name": "tracker",
+      "what": "The compass again, with FTB Quests' pinned quests: the quest book's pin is pressed once, at 1280 by 720 and scale 3.",
+      "steps": [
+        "window 1280 720",
+        "wait 1.5",
+        "guiscale 3",
+        "wait 1.5",
+        "key y down",
+        "key y up",
+        "wait 3",
+        "mouse 0.9766 0.118",
+        "wait 1",
+        "click",
+        "wait 2",
+        "close",
+        "wait 3"
+      ],
+      "shows": [
+        "naturescompass:natures_compass",
+        "after-the-layers/right",
+        "after-the-layers/bottom-right"
+      ]
+    },
+    {
+      "name": "moon",
+      "what": "On the Moon in a space suit of Northstar's with the gun in hand: the oxygen left in the suit, and the gun's picture.",
+      "steps": [
+        "command item replace entity @s armor.head with northstar:iron_space_suit_helmet",
+        "command item replace entity @s armor.chest with northstar:iron_space_suit_chestpiece",
+        "command item replace entity @s armor.legs with northstar:iron_space_suit_leggings",
+        "command item replace entity @s armor.feet with northstar:iron_space_suit_boots",
+        "command item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[minecraft:custom_data={GunId:\"tacz:ak47\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}]",
+        "command effect give @s minecraft:slow_falling 600 0",
+        "command execute in northstar:moon run tp @s 0.5 220 0.5 0 30",
+        "wait 50"
+      ],
+      "shows": [
+        "minecraft:armor_level",
+        "minecraft:food_level",
+        "minecraft:chat",
+        "northstar:remaining_oxygen",
+        "tacz:tac_gun_hud_overlay"
+      ]
+    }
+  ],
+  "accepted": [
+    {
+      "parts": [
+        "minecraft:experience_bar",
+        "minecraft:experience_level"
+      ],
+      "why": "The game's own layout: the level stands on the experience bar."
+    },
+    {
+      "parts": [
+        "minecraft:effects",
+        "minecraft:boss_overlay"
+      ],
+      "why": "The game's own layout: from the fifth effect of one kind on, the icons reach the boss bar's end on an interface under 500 pixels wide."
+    },
+    {
+      "parts": [
+        "minecraft:food_level",
+        "appleskin:saturation_level"
+      ],
+      "why": "AppleSkin draws the saturation on the food on purpose."
+    },
+    {
+      "parts": [
+        "appleskin:exhaustion_level",
+        "minecraft:food_level"
+      ],
+      "why": "AppleSkin draws the exhaustion behind the food on purpose."
+    },
+    {
+      "parts": [
+        "appleskin:exhaustion_level",
+        "appleskin:saturation_level"
+      ],
+      "why": "AppleSkin's two displays are one picture on the food."
+    },
+    {
+      "parts": [
+        "minecraft:effects",
+        "after-the-layers/top"
+      ],
+      "why": "Jade's tooltip for a block with a long name reaches under the fifth and sixth effect of one kind on an interface under 480 pixels wide. The icons stay whole and only the tooltip's empty corner is behind them."
+    },
+    {
+      "parts": [
+        "naturescompass:natures_compass",
+        "after-the-layers/bottom-right"
+      ],
+      "why": "On the smallest interface (240 pixels high) the last lines of a held compass and the fourth note of picked-up items share a place for the seconds the note shows."
+    },
+    {
+      "parts": [
+        "naturescompass:natures_compass",
+        "after-the-layers/right"
+      ],
+      "why": "Not solved. FTB Quests' pinned quests stand in the middle of the right edge, where a held compass writes what it found, on an interface under 500 pixels wide. FTB Quests keeps their place in a file of its own kind that the pack's settings can't write; a player moves them with Pinned Quests Panel Position in FTB Quests' settings."
+    }
+  ]
+}

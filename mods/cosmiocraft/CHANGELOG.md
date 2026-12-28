@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.26
+
+- The chat on the HUD ends above the hearts, the armor and the food. The game puts the chat's lowest line in the armor's
+  row, and at the game's own choice of interface size (427 pixels wide on a screen of 1280 by 720, 480 on one of 1920 by
+  1080) the chat, 332 pixels wide, covers the armor. The mod moves the chat by NeoForge's event for its place, up to the
+  highest row the bars have: a second row of hearts, a mount's hearts, the air under water. A chat too narrow to reach
+  the bars and a game mode without bars keep the game's place, and so does the chat while a message is typed, which the
+  game draws itself. A new setting, **Chat Above Bars** (`chatAboveBars` under `hud` in
+  `config/cosmiocraft-client.toml`, on), switches it off.
+- The oxygen left in a space suit of Northstar's is a row above the food, its right edge on the food's. Northstar draws
+  it right of the hotbar, which on an interface under 516 pixels wide (those two screens, for a start) is where TaCZ
+  draws a held gun: the gun's picture lay on the time. The mod draws Northstar's layer `northstar:remaining_oxygen`
+  shifted and, while a suit of Northstar's is worn, counts the row into the height that the chat and the held item's
+  name keep clear. A new setting, **Oxygen Row** (`oxygenRow` under `hud`, on), puts the display back where Northstar
+  draws it.
+- For the pack's check of the HUD (`tools/check-hud.py`), the DevSteps step `hudmap name` measures what each part of the
+  HUD draws in one frame: it reads the picture before and after every layer and logs each part with its box, and every
+  two parts whose shapes meet. The step `text Team One` types into the open screen's text field.
+
 ## 0.2.25
 
 - The main menu has a green **Continue** button once a game was played: it joins the server or opens the world the

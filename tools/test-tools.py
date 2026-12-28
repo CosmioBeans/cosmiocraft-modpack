@@ -10,7 +10,8 @@ They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, w
 keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that the
 app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the app's
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
-tools/sign-release.py compares a release with a build, and what tools/check-keys.py makes of a game's key list.
+tools/sign-release.py compares a release with a build, what tools/check-keys.py makes of a game's key list, and
+what tools/check-hud.py makes of a game's measurements of the HUD.
 """
 import copy, gzip, hashlib, importlib.util, io, json, os, re, shutil, sys, tarfile, tempfile, types, unittest, zipfile
 
@@ -33,6 +34,7 @@ make_docs = load_module("make_docs", "make-docs.py")
 check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
+check_hud = load_module("check_hud", "check-hud.py")
 check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
 words = load_module("words", "words.py")
@@ -1736,6 +1738,128 @@ class ReleaseSigning(unittest.TestCase):
             release_tar(runs, 0o755)
             release_tar(plain, 0o644)
             self.assertNotEqual(sign_release.contents(runs), sign_release.contents(plain))
+
+
+class GameHud(unittest.TestCase):
+    """tools/check-hud.py, on a made-up list and made-up lines of a game's log."""
+
+    DATA = {"world_name": "hudcheck",
+            "sizes": [{"window": [1280, 720], "scale": 3, "stands_for": "A small window."},
+                      {"window": [1280, 720], "scale": 2, "stands_for": "The same, one size smaller."}],
+            "world": ["command gamemode survival"], "each": ["command tellraw @s \"A line.\""],
+            "end": ["command bossbar remove cosmiocraft:hud"],
+            "scenes": [{"name": "play", "what": "A sword in hand.", "steps": ["wait 10"],
+                        "shows": ["minecraft:hotbar", "example:minimap"]},
+                       {"name": "gun", "what": "A gun in hand.", "steps": ["command give @s example:gun", "wait 10"],
+                        "shows": ["example:gun_hud"]}],
+            "accepted": [{"parts": ["minecraft:food_level", "example:food_values"],
+                          "why": "The values are drawn on the food on purpose."}]}
+
+    def log(self, *lines):
+        return check_hud.read_log("\n".join(
+            "[28Dec2026 03:10:07.123] [Render thread/INFO] [DevSteps/]: DevSteps: hud " + line for line in lines))
+
+    def capture(self, name, parts, over=()):
+        """The lines of one measurement: each part with a box of its own, and the given pairs in one place."""
+        lines = [f"{name} screen 426 240 scale 3"]
+        lines += [f"{name} part {part} box {10 * i} 0 {10 * i + 9} 9 pixels 81" for i, part in enumerate(parts)]
+        lines += [f"{name} over {a} {b} box 300 200 320 210 pixels 60" for a, b in over]
+        return lines + [f"{name} done {len(parts)} parts {len(over)} overlaps"]
+
+    def whole(self, play=(), gun=(), over=()):
+        """All four measurements, with more parts in the scenes and more pairs in the first one."""
+        lines = []
+        for scale in (3, 2):
+            lines += self.capture(f"play-1280x720-s{scale}", ["minecraft:hotbar", "example:minimap", *play],
+                                  over if scale == 3 else ())
+            lines += self.capture(f"gun-1280x720-s{scale}", ["minecraft:hotbar", "example:gun_hud", *gun])
+        return self.log(*lines)
+
+    def test_the_pack_s_own_list_is_sound(self):
+        data = read_json("pack", "hud.json")
+        self.assertEqual(check_hud.problems_in(data), [])
+        lines = check_hud.steps(data)
+        self.assertEqual(sum(line.startswith("hudmap ") for line in lines), len(data["scenes"]) * len(data["sizes"]))
+        self.assertEqual(lines[-1], "quit")
+        # A part that fades is brought back before every measurement.
+        at = lines.index(next(line for line in lines if line.startswith("hudmap ")))
+        self.assertIn(data["each"][0], lines[at - len(data["each"]) - 1:at])
+
+    def test_a_list_with_faults(self):
+        data = copy.deepcopy(self.DATA)
+        self.assertEqual(check_hud.problems_in(data), [])
+        data["scenes"].append({"name": "play", "what": "Twice.", "shows": ["minecraft:hotbar"]})
+        data["scenes"].append({"name": "On The Moon", "what": "", "shows": []})
+        data["accepted"].append({"parts": ["example:food_values", "minecraft:food_level"], "why": "Again."})
+        data["accepted"].append({"parts": ["a:b", "a:b"], "why": "One part."})
+        data["sizes"].append({"window": [1280], "scale": 3})
+        problems = check_hud.problems_in(data)
+        self.assertEqual(len(problems), 6, problems)
+        self.assertIn("2 scenes are named play", problems)
+
+    def test_steps(self):
+        lines = check_hud.steps(self.DATA)
+        self.assertEqual(lines[:8], ["title 5", "focused", "window 1280 720", "guiscale 3", "wait 2",
+                                     "singleplayer hudcheck", "world 6", "wait 45"])
+        self.assertEqual([line for line in lines if line.startswith(("hudmap", "screenshot"))],
+                         ["hudmap play-1280x720-s3", "screenshot hud-play-1280x720-s3",
+                          "hudmap play-1280x720-s2", "screenshot hud-play-1280x720-s2",
+                          "hudmap gun-1280x720-s3", "screenshot hud-gun-1280x720-s3",
+                          "hudmap gun-1280x720-s2", "screenshot hud-gun-1280x720-s2"])
+        # A scene's own steps come once, before its first size.
+        self.assertEqual(lines.count("command give @s example:gun"), 1)
+        self.assertLess(lines.index("command give @s example:gun"), lines.index("hudmap gun-1280x720-s3"))
+        self.assertEqual(lines[-2:], ["command bossbar remove cosmiocraft:hud", "quit"])
+
+    def test_reads_a_measurement(self):
+        captures = self.log("play-1280x720-s3 screen 426 240 scale 3",
+                            "play-1280x720-s3 part minecraft:hotbar box 93 217 304 240 pixels 3920",
+                            "play-1280x720-s3 part minecraft:camera_overlays box 0 0 426 240 pixels 80000 whole",
+                            "play-1280x720-s3 over minecraft:hotbar example:gun_hud box 300 220 304 230 pixels 31",
+                            "play-1280x720-s3 done 2 parts 1 overlaps")
+        self.assertEqual(captures, {"play-1280x720-s3": {
+            "screen": (426, 240, 3), "done": True,
+            "parts": {"minecraft:hotbar": ((93, 217, 304, 240), 3920, False),
+                      "minecraft:camera_overlays": ((0, 0, 426, 240), 80000, True)},
+            "over": [("minecraft:hotbar", "example:gun_hud", (300, 220, 304, 230), 31)]}})
+        self.assertEqual(check_hud.read_log("no such lines"), {})
+
+    def test_a_game_with_every_part_in_its_own_place(self):
+        problems, notes = check_hud.check(self.DATA, self.whole())
+        self.assertEqual(problems, [])
+        # The accepted pair is only named: this game had no values on the food.
+        self.assertEqual(notes, ["Accepted and not met in this game: minecraft:food_level and example:food_values"])
+
+    def test_two_parts_in_one_place(self):
+        problems, notes = check_hud.check(self.DATA, self.whole(over=[
+            ("example:oxygen", "example:gun_hud"),
+            # Accepted, in either order.
+            ("example:food_values", "minecraft:food_level"),
+            # Two layers of the game itself are a fault like any other pair: the chat on the armor is one.
+            ("minecraft:armor_level", "minecraft:chat")]))
+        self.assertEqual(problems, [
+            "play-1280x720-s3: example:gun_hud draws over example:oxygen, 60 pixels within 300,200 to 320,210 of "
+            "426 by 240",
+            "play-1280x720-s3: minecraft:chat draws over minecraft:armor_level, 60 pixels within 300,200 to "
+            "320,210 of 426 by 240"])
+        self.assertEqual(notes, [])
+
+    def test_a_plaque_in_a_measurement_is_named(self):
+        _, notes = check_hud.check(self.DATA, self.whole(play=["after-the-hud/top"]))
+        self.assertEqual(len(notes), 2)
+        self.assertIn("Accepted and not met", notes[1])
+        self.assertIn("showed in play-1280x720-s3, play-1280x720-s2:", notes[0])
+
+    def test_a_scene_that_shows_too_little(self):
+        captures = self.whole()
+        del captures["gun-1280x720-s2"]["parts"]["example:gun_hud"]
+        del captures["play-1280x720-s2"]
+        captures["play-1280x720-s3"]["done"] = False
+        problems, _ = check_hud.check(self.DATA, captures)
+        self.assertEqual(problems, [
+            "play-1280x720-s3: the log has no measurement of it",
+            "play-1280x720-s2: the log has no measurement of it",
+            "gun-1280x720-s2: example:gun_hud drew nothing, so the scene checks nothing for it"])
 
 
 class GameKeys(unittest.TestCase):

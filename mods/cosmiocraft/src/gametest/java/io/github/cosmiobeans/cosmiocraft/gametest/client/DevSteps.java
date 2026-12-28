@@ -58,6 +58,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -119,11 +120,15 @@ import org.slf4j.Logger;
  * window 1280 720                      sets the window's size (not fullscreen)
  * guiscale 3                           sets the GUI scale (0 is Auto)
  * hud off                              hides everything drawn over the world, as F1 does ("on" shows it), for pictures
+ * hudmap name                          measures what each part of the HUD draws in one frame and logs the parts and
+ *                                      every two that draw in one place, for tools/check-hud.py (HudMeter)
  * fov 70                               sets the field of view, in degrees
  * shaders BSL_v10.1.9.zip              switches Iris to that shader pack ("off" for none); Iris has to be installed
  * command time set night               runs a command as the player (no slash)
  * chat hello :smile:                   sends a chat message
  * type :smile: hi                      opens the chat line with that text typed, unsent
+ * text Team One                        types that text into the open screen's text field: the one that has the
+ *                                      focus, or its first one
  * inventory                            opens the player's inventory
  * use                                  right-clicks, with the main hand, the block the crosshair points at (waits
  *                                      until it points at one)
@@ -187,6 +192,7 @@ public final class DevSteps {
     private long stepStarted;
     private long readyAt;
     private FrameMeter frameMeter;
+    private HudMeter hudMeter;
     private boolean focused;
     /** Where the last mouse step put the mouse, as Windows writes it: y in the high half, x in the low one. */
     private long mouseAt;
@@ -473,6 +479,18 @@ public final class DevSteps {
                 minecraft.options.hideGui = step[1].equals("off");
                 yield true;
             }
+            case "hudmap" -> {
+                // One frame is measured; the step ends once it is.
+                if (hudMeter == null) {
+                    hudMeter = new HudMeter(step[1]);
+                    yield false;
+                }
+                if (!hudMeter.done()) {
+                    yield false;
+                }
+                hudMeter = null;
+                yield true;
+            }
             case "fov" -> {
                 minecraft.options.fov().set(Integer.parseInt(step[1]));
                 yield true;
@@ -505,6 +523,25 @@ public final class DevSteps {
                     yield false;
                 }
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
+                yield true;
+            }
+            case "text" -> {
+                // Into the open screen's text field that has the focus, or its first one, letter by letter as the
+                // keyboard gives them.
+                if (minecraft.screen == null) {
+                    yield false;
+                }
+                if (!(minecraft.screen.getFocused() instanceof EditBox)) {
+                    for (GuiEventListener child : minecraft.screen.children()) {
+                        if (child instanceof EditBox field) {
+                            minecraft.screen.setFocused(field);
+                            break;
+                        }
+                    }
+                }
+                for (char letter : rest(step).toCharArray()) {
+                    minecraft.screen.charTyped(letter, 0);
+                }
                 yield true;
             }
             case "close" -> {

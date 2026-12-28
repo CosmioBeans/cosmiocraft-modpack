@@ -195,6 +195,10 @@ The windows of the game and its mods (inventories, chests, machines, recipe view
 of grass, like the pack's block. The light gray windows come back with **Dark Look** turned off, under Windows on the
 CosmioCraft mod's settings screen (**Mods**, **CosmioCraft**, **Config**), from the next start of the game.
 
+Over the world, the chat ends above the hearts, the armor and the food, and the oxygen left in a space suit is a row
+above the food. **Chat Above Bars** and **Oxygen Row**, under HUD on the same settings screen, put each back where the
+game and Northstar draw them: the chat's lowest line on the armor, the oxygen right of the hotbar.
+
 The pack has music of its own, six space ambient tracks: the only music of the menus and of space, and about every
 second song in the Overworld. A track starts unannounced; the main menu and the pause menu name the track that
 plays and its artist. The volume is the game's **Music** slider, and **Mods**, **CosmioCraft**, **Config** in the
