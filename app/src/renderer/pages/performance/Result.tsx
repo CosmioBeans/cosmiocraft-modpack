@@ -16,6 +16,7 @@ import { whenText } from '../../texts/time.ts';
 import { useRequest } from '../../useRequest.ts';
 import {
   CHECK_INTERVAL_S,
+  SAME_TEST_PLACE,
   type ActionProblem,
   type CheckSummary,
   type Freeze,
@@ -27,8 +28,6 @@ import {
 const SLOW_CLOCK = 70;
 /** A server's tick has 50 ms; a longer one slows the world. */
 const FULL_TICK_MS = 50;
-/** Two fixed tests compare when their players stood this close, in blocks. */
-const SAME_PLACE = 8;
 
 /** A finished check: what it found, the change that helps, what else it noticed, and every reading. */
 export function ResultView({
@@ -227,7 +226,7 @@ function testBefore(check: PerformanceCheck, checks: readonly CheckSummary[]): C
     checks.find(
       ({ startedAt, test }) =>
         startedAt < check.startedAt &&
-        test?.place?.every((v, i) => Math.abs(v - (place[i] ?? 0)) <= SAME_PLACE) === true &&
+        test?.place?.every((v, i) => Math.abs(v - (place[i] ?? 0)) <= SAME_TEST_PLACE) === true &&
         test.dimension === here?.dimension,
     ) ?? null
   );
@@ -334,6 +333,16 @@ function Fix({ check, onDone }: { check: PerformanceCheck; onDone: () => void })
     notes.push(p.closePrograms);
   } else if ((graphicsLimit || limit === 'processor') && check.graphicsLevel === 'low') {
     notes.push(p.alreadyLow);
+  }
+  // What the other levels gave on this computer before; the level the result suggests comes first.
+  const suggested = fix?.kind === 'graphics' ? fix.level : null;
+  const others = [...(check.otherLevels ?? [])].sort(
+    (a, b) => Number(b.level === suggested) - Number(a.level === suggested),
+  );
+  for (const other of others) {
+    notes.push(
+      p.otherLevel(t.extras.levels[other.level], whole(other.fps), other.checks, other.more),
+    );
   }
   if (graphicsLimit && check.shaders) notes.push(<LinkedText key="shaders" parts={p.shaders} />);
 

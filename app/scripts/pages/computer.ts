@@ -227,6 +227,8 @@ export interface Computer {
   /** The pack's folder for the Minecraft Launcher, where the sample installs it. */
   gameDir: string;
   minecraftDir: string;
+  /** Where the app keeps finished performance checks. */
+  checksFolder: string;
   settings: SettingsStore;
   world: World;
   handlers: Handlers;
@@ -441,6 +443,7 @@ export async function createComputer(
   const minecraftDir = defaultMinecraftDir(dirs);
   const gameDir = packInstanceDir(PLATFORM, minecraftDir);
   const app = join(home, 'app');
+  const checksFolder = join(app, 'performance', 'checks');
   // The Minecraft Launcher has run once: its folder and its list of installations are there.
   await mkdir(minecraftDir, { recursive: true });
   await writeFile(join(minecraftDir, 'launcher_profiles.json'), JSON.stringify({ profiles: {} }));
@@ -535,7 +538,7 @@ export async function createComputer(
       copy: () => Promise.resolve(true),
     },
     perf: perf(),
-    checksFolder: join(app, 'performance', 'checks'),
+    checksFolder,
     installEnv,
     pickFolder: () => Promise.resolve(null),
     trash,
@@ -563,6 +566,7 @@ export async function createComputer(
     home,
     gameDir,
     minecraftDir,
+    checksFolder,
     settings,
     world,
     handlers,

@@ -21,6 +21,7 @@ import type { Log } from '../log.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import { frameCap, lowFps, strongerCard } from '../perf/conditions.ts';
 import { judge } from '../perf/judge.ts';
+import { otherLevels } from '../perf/levels.ts';
 import { reportText } from '../perf/report.ts';
 import { openSampler, type PerfSystem, type Sampler } from '../perf/sampler.ts';
 import { RequestError } from '../request-error.ts';
@@ -197,6 +198,12 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       }));
   }
 
+  /** Every kept check, whole. */
+  async function earlierChecks(): Promise<PerformanceCheck[]> {
+    const checks = await Promise.all((await listChecks()).map(({ id }) => loadCheck(id)));
+    return checks.filter((check) => check !== null);
+  }
+
   async function loadCheck(id: string): Promise<PerformanceCheck | null> {
     try {
       const value: unknown = JSON.parse(await readFile(join(parts.folder, `${id}.json`), 'utf8'));
@@ -361,6 +368,8 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         session: mod?.session ?? null,
       };
       try {
+        const others = otherLevels(check, await earlierChecks());
+        if (others.length > 0) check.otherLevels = others;
         await saveCheck(check);
         finished = check.id;
         log.info(`Performance check ${check.id}: ${result.limit}`);

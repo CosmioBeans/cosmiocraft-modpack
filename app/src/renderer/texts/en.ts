@@ -1272,6 +1272,11 @@ export const en = {
     fixClose: 'Close the game first: the change takes effect at its next start.',
     alreadyLow:
       'The graphics level is already Low. Closing other programs that use the processor or the graphics card leaves more for the game.',
+    /** What earlier checks of this computer averaged at another graphics level; more is in whole frames. */
+    otherLevel: (level: string, fps: string, checks: number, more: number) =>
+      `At ${level}, ${plural(checks, 'an earlier check', `${checks} earlier checks`)} on this computer averaged ${fps} FPS, ${
+        more > 0 ? `${more} more than` : more < 0 ? `${-more} fewer than` : 'the same as'
+      } this check.`,
     shaders: [
       'If shaders are on, turning them off in the game helps most. The key is on ',
       { page: 'controls', text: 'Controls' },

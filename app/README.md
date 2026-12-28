@@ -59,8 +59,8 @@ A page's address names its state and language (`/?state=crashed&lang=es`); the p
 own sidebar. `tests/sample-pages.test.ts` builds every state and asks each page's first request, so a change to the
 core that the sample can't follow fails `npm run check`.
 
-The sample has no running game, so it shows no live figures and runs no performance check, and the app's own
-update is not part of it.
+The sample has no running game, so it shows no live figures and runs no performance check (`up-to-date` holds three
+finished ones, at two graphics levels), and the app's own update is not part of it.
 
 ## Rules
 

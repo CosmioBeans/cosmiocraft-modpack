@@ -143,9 +143,12 @@ and the one before it. The page opens on the view it was left on.
   it.
 
 The result names what limits the frame rate and the change that helps (such as a lower graphics level or more memory),
-which the app can apply. **Also Found** lists what else the check noticed: freezes and their likely cause, a game that
-runs on the weaker of two graphics cards, a laptop on its battery, a processor slowed by heat. **Save Report** saves a
-check to the Desktop or Downloads.
+which the app can apply. Where the computer was checked before at another graphics level, the result also names what
+those checks averaged there, as "At Medium, 2 earlier checks on this computer averaged 73 FPS, 21 more than this check."
+A check counts for this only when it was made the same way: the same kind of check on the same computer, with shaders,
+Distant Horizons and the battery as now, and a fixed test from the same place. **Also Found** lists what else the check
+noticed: freezes and their likely cause, a game that runs on the weaker of two graphics cards, a laptop on its battery,
+a processor slowed by heat. **Save Report** saves a check to the Desktop or Downloads.
 
 ### Help
 

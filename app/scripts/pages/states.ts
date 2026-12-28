@@ -6,7 +6,15 @@ import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { isoTime, sessionJson } from '../../tests/session-fixtures.ts';
 import { CURRENT, OLDER, type Computer } from './computer.ts';
-import type { ServerStatus } from '../../src/shared/types.ts';
+import { judge } from '../../src/core/perf/judge.ts';
+import { otherLevels } from '../../src/core/perf/levels.ts';
+import { checkId } from '../../src/core/service/performance.ts';
+import type {
+  CheckReading,
+  GraphicsLevel,
+  PerformanceCheck,
+  ServerStatus,
+} from '../../src/shared/types.ts';
 
 export interface State {
   name: string;
@@ -152,6 +160,77 @@ async function writePlayed(computer: Computer, runs: readonly Run[]): Promise<vo
   await utimes(log, new Date(newest.ended), new Date(newest.ended));
 }
 
+const GB = 1024 ** 3;
+
+/**
+ * Performance checks of a computer whose graphics card is the limit at High: two at Medium on earlier days, then one
+ * at High an hour ago, which names what Medium averaged. The app's own code judges the readings.
+ */
+async function writeChecks(computer: Computer): Promise<void> {
+  const make = (ago: number, level: GraphicsLevel, fps: number, graphics: number) => {
+    const startedAt = Date.now() - ago;
+    const readings: CheckReading[] = Array.from({ length: 60 }, (_, i) => ({
+      thread: 52 + (i % 5) * 4,
+      graphics: Math.min(100, graphics + (i % 4) * 2),
+      gameMemory: (4.2 + (i % 6) * 0.1) * GB,
+      computerMemory: 9.5 * GB,
+      fps: fps + ((i * 7) % 9) - 4,
+      slowestMs: Math.round(1800 / fps) + (i % 3),
+      notCounted: null,
+      gcMs: 4,
+    }));
+    const result = judge({
+      readings,
+      computerMemoryBytes: 16 * GB,
+      graphicsLevel: level,
+      memory: { gameGb: 6, suggestedGb: 6, canSet: true },
+      cap: null,
+      low1: fps * 0.62,
+    });
+    if (result === null) throw new Error('A sample check has too few readings');
+    const check: PerformanceCheck = {
+      id: checkId(startedAt),
+      startedAt,
+      endedAt: startedAt + 2 * MINUTE,
+      length: 2,
+      endedEarly: false,
+      packVersion: CURRENT,
+      graphicsLevel: level,
+      gameMemoryGb: 6,
+      computerMemoryBytes: 16 * GB,
+      cpuCores: 12,
+      shaders: false,
+      readings,
+      result,
+      source: 'mod',
+      conditions: {
+        renderDistance: level === 'high' ? 16 : 10,
+        simulationDistance: 8,
+        cap: null,
+        capKnown: true,
+        shaders: false,
+        distantHorizons: false,
+        graphicsCard: 'Radeon RX 6600',
+        graphicsDriver: '24.12.1',
+        strongerCard: null,
+        onBattery: false,
+        graphicsMissing: null,
+      },
+      freezes: [],
+      test: null,
+      session: null,
+    };
+    return check;
+  };
+  const earlier = [make(6 * DAY, 'medium', 74, 78), make(2 * DAY, 'medium', 71, 80)];
+  const newest = make(HOUR, 'high', 52, 96);
+  newest.otherLevels = otherLevels(newest, earlier);
+  await mkdir(computer.checksFolder, { recursive: true });
+  for (const check of [...earlier, newest]) {
+    await writeFile(join(computer.checksFolder, `${check.id}.json`), JSON.stringify(check));
+  }
+}
+
 /** A picture of a sky over ground, as a PNG: the sample's screenshots. */
 function picture(sky: readonly number[], ground: readonly number[]): Buffer {
   const width = 320;
@@ -239,13 +318,14 @@ export const STATES: readonly State[] = [
   {
     name: 'up-to-date',
     shows:
-      'The newest version, a server with three players, sessions of two pack versions, a few screenshots, a game that closed normally.',
+      'The newest version, a server with three players, sessions of two pack versions, a few screenshots, three performance checks at two graphics levels, a game that closed normally.',
     make: async (computer) => {
       await installCurrent(computer);
       await computer.settings.update({ serverAddress: ADDRESS });
       computer.world.server = online();
       await writePlayed(computer, [...runsOf(CURRENT, 9, 4 * HOUR), ...runsOf(OLDER, 6, 8 * DAY)]);
       await writeScreenshots(computer, 7);
+      await writeChecks(computer);
     },
   },
   {

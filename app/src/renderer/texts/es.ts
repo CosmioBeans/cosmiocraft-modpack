@@ -1270,6 +1270,14 @@ export const es: Texts = {
     fixClose: 'Primero, cerrar el juego: el cambio se aplica la próxima vez que se inicie.',
     alreadyLow:
       'El nivel de gráficos ya es Bajo. Cerrar otros programas que usen el procesador o la placa de video deja más recursos para el juego.',
+    otherLevel: (level, fps, checks, more) =>
+      `Con el nivel ${level}, ${plural(
+        checks,
+        'un análisis anterior en esta computadora promedió',
+        `${checks} análisis anteriores en esta computadora promediaron`,
+      )} ${fps} FPS, ${
+        more > 0 ? `${more} más que` : more < 0 ? `${-more} menos que` : 'lo mismo que'
+      } este análisis.`,
     shaders: [
       'Si los shaders están activados, desactivarlos en el juego es lo que más ayuda. La tecla figura en ',
       { page: 'controls', text: 'Controles' },

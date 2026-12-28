@@ -895,6 +895,17 @@ export interface CheckResult {
   fix: CheckFix;
 }
 
+/** What this computer's earlier checks averaged at another graphics level. */
+export interface LevelFrames {
+  level: GraphicsLevel;
+  /** Frames a second: the middle one of the newest comparable checks. */
+  fps: number;
+  /** Whole frames a second more than this check; negative when fewer. */
+  more: number;
+  /** How many checks the figure is from. */
+  checks: number;
+}
+
 /** A finished check, as the app keeps it. */
 export interface PerformanceCheck {
   /** Unique: made from the time it started. */
@@ -923,6 +934,11 @@ export interface PerformanceCheck {
   test?: FixedTestResult | null;
   /** The mod's session the check ran in. */
   session?: string | null;
+  /**
+   * The other graphics levels this computer was checked at before, with their frame rates, as they stood when
+   * this check ended (src/core/perf/levels.ts).
+   */
+  otherLevels?: LevelFrames[];
 }
 
 /** A check in the list of earlier ones. */
@@ -1179,6 +1195,9 @@ export interface SessionFreezes {
   /** The longest ones, in the order they happened. */
   longest: Freeze[];
 }
+
+/** Two fixed tests compare when their players stood this close, in blocks. */
+export const SAME_TEST_PLACE = 8;
 
 /** What one fixed test measured, and where. */
 export interface FixedTestResult {

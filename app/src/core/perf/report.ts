@@ -58,6 +58,10 @@ export function reportText({ check, system, session }: ReportParts): string {
     `Limit: ${r.limit}${r.share === 0 ? '' : ` (${percent(r.share * 100)} of the check)`}`,
     ...resultLines(check, mod),
     ...testLines(check),
+    ...(check.otherLevels ?? []).map(
+      ({ level, fps, checks }) =>
+        `Earlier checks of this computer at the ${level} graphics level: average ${whole(fps)} FPS (${String(checks)})`,
+    ),
     ...freezeLines(check.freezes),
     '',
     ...readingLines(check, mod),

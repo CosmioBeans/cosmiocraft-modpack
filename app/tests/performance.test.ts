@@ -10,6 +10,7 @@ import {
   sessionJson,
   writeSessionFiles,
 } from './session-fixtures.ts';
+import { setGraphicsLevel } from '../src/core/game/graphics.ts';
 import { createLiveFeed, liveRequestFile } from '../src/core/game/live.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
 import { STATE_FILE } from '../src/core/pack/installed.ts';
@@ -22,7 +23,7 @@ import {
 } from '../src/core/service/performance.ts';
 import { createReportFiles } from '../src/core/service/reports.ts';
 import { SettingsStore } from '../src/core/settings.ts';
-import type { PerformanceState } from '../src/shared/types.ts';
+import type { PerformanceCheck, PerformanceState } from '../src/shared/types.ts';
 
 const GB = 1024 ** 3;
 const T0 = new Date(2026, 11, 8, 16, 47, 2).getTime();
@@ -445,6 +446,43 @@ describe('a check of a game with the mod', () => {
     expect((await h['performance:get']()).recording?.source).toBe('system');
     await settled(h['performance:get']);
     await expect(access(liveRequestFile(gameDir))).rejects.toThrow();
+  });
+});
+
+describe('a check on a computer checked before', () => {
+  it('keeps what the earlier checks averaged at another graphics level', async () => {
+    const mod = { lines: 60, sampler: true, line: () => ({ fps: 60 }) };
+    // A first check tells how this computer and game are described.
+    const first = await setup(200, true, mod);
+    await first.handlers['performance:start'](2);
+    const { finished: firstId } = await settled(first.handlers['performance:get']);
+    const like = await first.handlers['performance:check'](firstId ?? '');
+    if (like === null) throw new Error('No check');
+    expect(like.otherLevels).toBeUndefined();
+
+    const { handlers: h, home, gameDir } = await setup(200, true, mod);
+    const optionLines: string[] = [];
+    setGraphicsLevel(optionLines, 'high');
+    await writeFile(join(gameDir, 'options.txt'), optionLines.join('\n') + '\n');
+    const earlier: PerformanceCheck = {
+      ...like,
+      id: checkId(T0 - 24 * 60 * 60 * 1000),
+      startedAt: T0 - 24 * 60 * 60 * 1000,
+      graphicsLevel: 'medium',
+      result: { ...like.result, frames: { average: 81.4, lowest: 70 } },
+    };
+    await mkdir(join(home, 'checks'), { recursive: true });
+    await writeFile(join(home, 'checks', `${earlier.id}.json`), JSON.stringify(earlier));
+
+    await h['performance:start'](2);
+    const { finished } = await settled(h['performance:get']);
+    const check = await h['performance:check'](finished ?? '');
+    expect(check?.graphicsLevel).toBe('high');
+    expect(check?.otherLevels).toEqual([{ level: 'medium', fps: 81.4, more: 21, checks: 1 }]);
+    if (check === null) throw new Error('No check');
+    expect(reportText({ check, system: 'Windows_NT 10.0', session: null })).toContain(
+      'Earlier checks of this computer at the medium graphics level: average 81 FPS (1)',
+    );
   });
 });
 
