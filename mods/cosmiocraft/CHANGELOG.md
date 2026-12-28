@@ -38,6 +38,19 @@
   (`LookSettings.OWN_COLORS`). With the setting Dark Look off the mod's theme file is served empty (`QuestBookLook`),
   and a resource pack's own theme file still has the last word. FTB Library's own windows keep its colors, which are in
   its code.
+- The skies the mod draws are one list (`client/sky/Skies`), and each has a switch. A sky is a class (`WorldSky`) that
+  names its worlds, what `planet_shaders.json` calls them and the sun's width there, and takes up the places it draws
+  in: the sky's color, before Northstar's stars and bodies, in place of Northstar's stars, after a frame's sky. The
+  mixins hand each place to the list, which reaches the sky of the world in view; before, each hook named its worlds,
+  and the worlds without air stood in a set of their own beside the shader file's. `OverworldSky` and `SpaceSky` are
+  new, with what `StarSky` did for those worlds, and `StarSky` keeps the star map's drawing. Under the new group Skies
+  on the settings screen: **The Overworld**, **Space**, **Mars**, **Venus**, **The Aether**, **The End** and **Cube Suns
+  and Planets** (`overworldSky`, `spaceSky`, `marsSky`, `venusSky`, `aetherSky`, `endSky` and `skyCubes` under `skies`
+  in `config/cosmiocraft-client.toml`, all `true`). Off, the world keeps the sky its own mod draws, from the next frame.
+  With a shader pack on, the switch of the Overworld or of the Aether has Iris make the pack's programs again: a pack
+  leaves out its own stars only where the map is drawn. What gives a world the sky of its own mod back has no switch:
+  ATMOSPHERICS stepping aside, the sun and the missing weather in space, Northstar's planets over the Overworld. New
+  unit tests (`SkiesTest`) hold the list against `planet_shaders.json` and the switches' texts.
 - For the pack's check of the windows (`tools/check-windows.py`), the DevSteps step `windowmap blocks` sets one block of
   every kind that can have a window in front of the player, opens it and logs how light the window is, with its screen,
   its menu and the pictures loaded for it. `windowmap skip somemod:block` leaves a block out, `windowmap only

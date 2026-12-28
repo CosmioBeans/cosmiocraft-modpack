@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
@@ -22,7 +23,7 @@ import org.slf4j.Logger;
  * the haze and the aurora wait for the sky to be dark ({@link StarSky#dark}). The Aether's sky keeps its colors,
  * its sun and its moon. None of this shows before the Aether has a night.
  */
-public final class AetherSky {
+public final class AetherSky extends WorldSky {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** How still the stars are, from 0 on the Overworld's ground to 1 in space. */
     private static final float STILL = 0.6F;
@@ -30,11 +31,12 @@ public final class AetherSky {
     private static final float STARS = 1.3F;
     /** The Milky Way's light against its light in space. */
     private static final float MILKY_WAY = 0.7F;
-    private static VertexBuffer haze;
-    private static VertexBuffer curtains;
-    private static float[] quads;
+    private VertexBuffer haze;
+    private VertexBuffer curtains;
+    private float[] quads;
 
-    private AetherSky() {
+    AetherSky() {
+        super("aether", ShaderPatches.HOME, () -> ClientSettings.AETHER_SKY.get(), "aether:the_aether");
     }
 
     /**
@@ -43,7 +45,7 @@ public final class AetherSky {
      * @param turned the sky as it has turned with the time of day, for the stars
      * @param still  the sky as it stands over the land, for the haze and the aurora
      */
-    public static void night(Matrix4f turned, Matrix4f still, Matrix4f projection, ClientLevel level,
+    void night(Matrix4f turned, Matrix4f still, Matrix4f projection, ClientLevel level,
             float partialTick) {
         float clear = 1 - level.getRainLevel(partialTick);
         float light = StarSky.night(level, partialTick, clear);

@@ -75,9 +75,9 @@ the server, since a refused player's game has none of its files.
   under an earlier pack are removed as the mod loads (`VeinminerDownloads`);
 - the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
   weather where there is no air, the worlds without air show the pack's star map, the suns, planets and moons in
-  Northstar's skies are cubes, Mars and Venus have skies of their own and the End has dust and a far galaxy in its sky
-  ([The Skies](#the-skies)), and the pack's shader packs get the options and code changes each planet needs from
-  `assets/cosmiocraft/planet_shaders.json` ([Shader Packs on Planets](#shader-packs-on-planets));
+  Northstar's skies are cubes, Mars and Venus have skies of their own and the End has dust and a far galaxy in its sky,
+  each with a switch ([The Skies](#the-skies)), and the pack's shader packs get the options and code changes each planet
+  needs from `assets/cosmiocraft/planet_shaders.json` ([Shader Packs on Planets](#shader-packs-on-planets));
 - AmbientSounds' sounds by dimension (`assets/ambientsounds/basic/dimensions`): silent on the Moon, Mercury and the
   orbits, which have no air, and in the Undergarden and the Bumblezone, which have ambient sounds of their own; the
   deep dark's drone and dripping water in the Otherside. Its own files give the Nether and the End their low drones
@@ -250,18 +250,20 @@ the land.
 The Overworld and the Aether are in the file as well, as `home`: a pack keeps its own sky, clouds and light there, and
 only its stars change. The pack's own stars are left out, with Solas the pack's Milky Way too, and the pack draws the
 mod's star map ([The Skies](#the-skies)) as the stars, in its colors and at a brightness set for each pack, under its
-own clouds. `home` gets nothing of the planets: none of their options, so the pack is not read a second time and its
-code is changed as Iris read it; none of the changes without a `world`; and of `programs` only the files listed under
-`home`. A change marked `optional` has its place only while an option of the pack is on that a player can switch off,
-such as Photon's galaxy, so the log does not name it where it fits no program. Solas switches its program for the sky's
-textured things off while it draws its own sun and moon, and Iris then sends the game's sun and moon through its program
-for every textured thing. In a `home` world that program leaves out what is drawn in the sky: the star map reaches Solas
-through the same picture, and the game's sun and moon would show beside its own. Complementary gives a triangle one
-color, that of one of its corners, which suits a star; what the mod has drawn as the stars gets a color of its own there
-that changes from corner to corner, since the Aether's haze and aurora fade across their squares. Code in the file names
-a part of the sky as Iris does, with the mod's name before it (`COSMIOCRAFT_STARS`, `COSMIOCRAFT_SUN`;
-`ShaderPatches.STAGES`), and compares it with the pack's `renderStage`: a pack's own code has Iris' numbers filled in
-before the mod sees it, and the file's code gets them when the programs are made.
+own clouds. With the switch of such a world's sky off ([The Skies](#the-skies)) the pack keeps its own stars there and
+the programs are Iris' own (`Skies.draws`). `home` gets nothing of the planets: none of their options, so the pack is
+not read a second time and its code is changed as Iris read it; none of the changes without a `world`; and of `programs`
+only the files listed under `home`. A change marked `optional` has its place only while an option of the pack is on that
+a player can switch off, such as Photon's galaxy, so the log does not name it where it fits no program. Solas switches
+its program for the sky's textured things off while it draws its own sun and moon, and Iris then sends the game's sun
+and moon through its program for every textured thing. In a `home` world that program leaves out what is drawn in the
+sky: the star map reaches Solas through the same picture, and the game's sun and moon would show beside its own.
+Complementary gives a triangle one color, that of one of its corners, which suits a star; what the mod has drawn as the
+stars gets a color of its own there that changes from corner to corner, since the Aether's haze and aurora fade across
+their squares. Code in the file names a part of the sky as Iris does, with the mod's name before it
+(`COSMIOCRAFT_STARS`, `COSMIOCRAFT_SUN`; `ShaderPatches.STAGES`), and compares it with the pack's `renderStage`: a
+pack's own code has Iris' numbers filled in before the mod sees it, and the file's code gets them when the programs are
+made.
 
 A change whose place none of the pack's programs has does nothing, and the log names it when the planet's programs are
 made ("... has other code than its changes were written for; these fit none of its programs: ..."): an update of the
@@ -277,29 +279,49 @@ The mod draws the stars of the pack's worlds from one star map (`client/sky/Star
 colors, most of them faint and half of them gathered along the Milky Way, and the Milky Way itself as a band of square
 cells of one color each, about a degree wide, with a bright middle, a dark lane of dust and clouds of pink gas. The map
 is made from fixed numbers, so it is the same in every game and in every world that shows it. Northstar's worlds without
-air show it, which are the Moon, Mercury and the four orbits (`OwnSkies.airless`), the Overworld shows it through its
+air show it, which are the Moon, Mercury and the four orbits (`SpaceSky`), the Overworld shows it through its
 air, the Aether through thinner air, and Mars through its dust.
 
+Each sky the mod draws is a class with a line in one list (`client/sky/Skies`, `WorldSky`): the Overworld's
+(`OverworldSky`), that of the worlds without air (`SpaceSky`), and those of Mars (`MarsSky`), Venus (`VenusSky`), the
+Aether (`AetherSky`) and the End (`EndSky`). A sky names its worlds, what `planet_shaders.json` calls them and the sun's
+width there, and takes up the places it draws in: the sky's color, before Northstar's stars and bodies, in place of
+Northstar's stars, and after a frame's sky. The mixins hand each place to `Skies`, which reaches the sky of the world in
+view, so no hook names a world. A new world's sky is a class and a line in `Skies.ALL`, with the world in
+`planet_shaders.json` where the shader packs don't know it; the unit tests hold the list against that file and against
+the switches' texts (`SkiesTest`).
+
+Each sky has a switch under Skies on the mod's settings screen (`skies` in `config/cosmiocraft-client.toml`, all on):
+**The Overworld**, **Space**, **Mars**, **Venus**, **The Aether** and **The End**. Off, none of the sky's places is
+called, from the next frame, and the world keeps the sky of its own mod: the white stars of ATMOSPHERICS over the
+Overworld and Northstar's in a flight and in space, the one color of Northstar's fog on Mars and Venus, the Aether's
+white stars, no dust in the End. **Cube Suns and Planets** switches the cubes, with the sun's widths. With a shader pack
+on, the switch of the Overworld or of the Aether has Iris make the pack's programs again (`Skies.tick`,
+`PlanetShaders.again`), since a pack leaves out its own stars only where the map is drawn. What gives a world the sky of
+its own mod back has no switch: ATMOSPHERICS stepping aside (`OwnSkies`), the sun and the missing weather in space, and
+Northstar's planets over the Overworld (`NorthstarSky`).
+
 In the worlds without air the map takes the place of Northstar's three layers of white stars (`NorthstarStarsMixin`,
-`StarSky`). Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack that
-stars are being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's color in the
-worlds without air and draw white stars, as before, in Northstar's worlds with air other than Mars and Venus.
+`SpaceSky`, `StarSky.space`). Northstar still turns the sky with the time of day, sets the stars' brightness and tells a
+shader pack that stars are being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each
+star's color in the worlds without air and draw white stars, as before, in Northstar's worlds with air other than Mars
+and Venus.
 
 Over the Overworld, ATMOSPHERICS draws the sky in the game's place, with a method of its own in the game's
 `LevelRenderer` for its layers of white stars. The map is drawn there instead (`AtmosphericsStarsMixin`,
-`StarSky.throughAir`), with the light the game gives its stars for the time of day, less in rain. Seen through air,
+`OverworldSky.throughAir`), with the light the game gives its stars for the time of day, less in rain. Seen through air,
 the Milky Way has four tenths of its light in space and the stars nine tenths, and the stars twinkle: they are dealt
-into twelve groups that each cover the whole sky, and each group's light falls by up to half in a slow wave and a
-quick one of its own lengths (`StarMap.starQuads`, `StarMap.twinkle`). ATMOSPHERICS' comets, which are the sky's
-shooting stars, and the rest of its sky stay as they are; its settings for the stars change nothing there any more.
-Northstar draws its stars over the Overworld as well, after ATMOSPHERICS: those are left out. In a rocket's flight
-ATMOSPHERICS steps aside where the air starts to thin, and the map takes the place of Northstar's stars
-(`StarSky.draw`). Northstar lets its stars come out from none as the air ends; the map goes on from the light it had
-on the ground to all of it, and with the height the stars stop twinkling and the Milky Way gains the rest of its light
-(`NorthstarSky.aboveAir`). Iris names the parts of the sky as the game's own sky code reaches them, which it never
-does in a sky another mod draws, so the map is named as the stars for a shader pack (`ShaderStage`); what the packs do
-with it is under [Shader Packs on Planets](#shader-packs-on-planets). Enhanced Celestials colors the night of a lunar
-event and the stars with it: under a Blue Moon nothing in the sky has red light.
+into twelve groups that each cover the whole sky, and each group's light falls by up to half in a slow wave and a quick
+one of its own lengths (`StarMap.starQuads`, `StarMap.twinkle`). ATMOSPHERICS' comets, which are the sky's shooting
+stars, and the rest of its sky stay as they are; its settings for the stars change nothing there any more. Northstar
+draws its stars over the Overworld as well, after ATMOSPHERICS: those are left out. In a rocket's flight ATMOSPHERICS
+steps aside where the air starts to thin, and the map takes the place of Northstar's stars (`OverworldSky.stars`).
+Northstar lets its stars come out from none as the air ends; the map goes on from the light it had on the ground to all
+of it, and with the height the stars stop twinkling and the Milky Way gains the rest of its light
+(`NorthstarSky.aboveAir`). Iris names the parts of the sky as the game's own sky code reaches them, which it never does
+in a sky another mod draws, so the map is named as the stars for a shader pack (`ShaderStage`); what the packs do with
+it is under [Shader Packs on Planets](#shader-packs-on-planets). Enhanced Celestials colors the night of a lunar event
+and the stars with it: under a Blue Moon nothing in the sky has red light.
 
 The Aether draws its own sky: its colors, the game's sun and moon, and the game's white stars for the night. The pack's
 night is drawn in place of those stars (`AetherStarsMixin`, `AetherSky`). The stars come out with the light the game
@@ -340,12 +362,13 @@ with no sun and no stars. The mod draws the underside of the deck there (`Norths
 numbers in `VenusAir`): a flat sheet of square cells over the eye, each an eighth of the sheet's height wide, so that a
 cell straight overhead is seven degrees wide, and each of one color, pale where the clouds are thin and a dark amber
 where they are thick. The cells lie over the air's own color and melt into it toward the horizon. The clouds roll, since
-a cell's shade changes slowly, and the sheet drifts with the wind. The sun never shows there (`NorthstarSunMixin`); the
-deck is paler where it stands. Lightning lights a patch of the deck from above, in two strikes and a fade, now and then
-in clear weather and often in a storm. The game's option Hide Lightning Flashes leaves it out, as it does the game's
-own. The deck has the light Northstar gives the air for the time of day, so the night is nearly black, and it thins out
-as the player rises to where the air ends (`NorthstarSky.aboveAir`). A shader pack gets the deck named as the stars
-(`ShaderStage`); Venus is `air thin` in `planet_shaders.json`, so it keeps its colors over the pack's own sky.
+a cell's shade changes slowly, and the sheet drifts with the wind. The sun never shows there (`NorthstarSunMixin`,
+`WorldSky.sunHidden`); the deck is paler where it stands. Lightning lights a patch of the deck from above, in two
+strikes and a fade, now and then in clear weather and often in a storm. The game's option Hide Lightning Flashes leaves
+it out, as it does the game's own. The deck has the light Northstar gives the air for the time of day, so the night is
+nearly black, and it thins out as the player rises to where the air ends (`NorthstarSky.aboveAir`). A shader pack gets
+the deck named as the stars (`ShaderStage`); Venus is `air thin` in `planet_shaders.json`, so it keeps its colors over
+the pack's own sky.
 
 Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
 picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns
@@ -353,7 +376,7 @@ once in two of the game's days and is lit from where the sun stands, so it has i
 (`NorthstarPhaseMixin` keeps the Moon's whole face); a sun shines by itself and, without a shader pack, has its light
 around it as three larger and fainter cubes (a shader pack makes a bright thing glow by itself). Northstar gives the sun
 nearly one size in every world; it gets the width it has from each, against its width from Earth
-(`CubeBodies.SUN_WIDTHS`): 2.6 times from Mercury, 1.4 times over Venus and two thirds from Mars. From Mercury it has a
+(`WorldSky.sunWidth`): 2.6 times from Mercury, 1.4 times over Venus and two thirds from Mars. From Mercury it has a
 corona in place of that light: seven cubes of a pale gold, each larger and fainter than the one inside it and turned
 against it, which turn slowly and grow fainter and stronger in turn (`SkyCubes.corona`). A body less than about one
 degree wide, which is every far planet, stays the dot that Northstar draws, and so does the planet below an orbit, which

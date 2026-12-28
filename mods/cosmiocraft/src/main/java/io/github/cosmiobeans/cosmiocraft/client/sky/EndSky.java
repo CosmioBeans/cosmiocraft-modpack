@@ -5,16 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.logging.LogUtils;
-import io.github.cosmiobeans.cosmiocraft.integration.Extras;
-import net.minecraft.Util;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FogType;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.slf4j.Logger;
@@ -25,22 +20,21 @@ import org.slf4j.Logger;
  *
  * <p>A shader pack draws an End sky of its own in place of the game's; that one stays as the pack made it.
  */
-public final class EndSky {
+public final class EndSky extends WorldSky {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Game ticks in which the dust drifts once around its band: an hour of the clock. */
     private static final double DRIFT_TICKS = 72000;
-    private static VertexBuffer dust;
-    private static VertexBuffer galaxy;
-    private static boolean shaders;
-    private static long shadersAskedAt;
+    private VertexBuffer dust;
+    private VertexBuffer galaxy;
 
-    private EndSky() {
+    EndSky() {
+        // The shader packs know the End, so it is not in planet_shaders.json.
+        super("end", null, () -> ClientSettings.END_SKY.get(), "minecraft:the_end");
     }
 
-    /** Called after the sky of a frame, with the matrices it was drawn with. */
-    public static void after(ClientLevel level, float partialTick, Camera camera, Matrix4f view, Matrix4f projection) {
-        if (level.dimension() != Level.END || camera.getFluidInCamera() != FogType.NONE || blind(camera)
-                || shaders()) {
+    @Override
+    void after(ClientLevel level, float partialTick, Camera camera, Matrix4f view, Matrix4f projection) {
+        if (Skies.shaderPack()) {
             return;
         }
         if (dust == null) {
@@ -79,21 +73,5 @@ public final class EndSky {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
-    }
-
-    /** With blindness or darkness the game hides the sky. */
-    private static boolean blind(Camera camera) {
-        return camera.getEntity() instanceof LivingEntity living
-                && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS));
-    }
-
-    /** Whether a shader pack is on. Iris is asked once a second. */
-    private static boolean shaders() {
-        long now = Util.getMillis();
-        if (now - shadersAskedAt > 1000) {
-            shadersAskedAt = now;
-            shaders = Boolean.TRUE.equals(Extras.shadersOn());
-        }
-        return shaders;
     }
 }

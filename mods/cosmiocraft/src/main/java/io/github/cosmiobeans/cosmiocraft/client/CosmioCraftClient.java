@@ -14,6 +14,7 @@ import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
 import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
+import io.github.cosmiobeans.cosmiocraft.client.sky.Skies;
 import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import io.github.cosmiobeans.cosmiocraft.network.ClientReceiver;
@@ -66,6 +67,7 @@ public final class CosmioCraftClient {
         VoiceKeys.register();
         LoadingTips.register();
         Look.register();
+        Skies.register();
         ClientLinks.register(modBus);
         // The mod's settings for the player, with NeoForge's screen for them behind Config in the mod list.
         container.registerConfig(ModConfig.Type.CLIENT, ClientSettings.SPEC);

@@ -206,6 +206,11 @@ pause menu (**Pack's Main Menu**, **Pack's Pause Menu**), the loading screen (**
 other menus and the screens between worlds, the item links in the chat (**Item Links**), and the two lines the mod
 writes into the chat (**Update Note**, **Voice Chat Hint**). Off, each is the game's own or is left out.
 
+The skies the mod draws have their switches under Skies on that screen: **The Overworld**, **Space** (the Moon, Mercury
+and the orbits), **Mars**, **Venus**, **The Aether** and **The End**, and **Cube Suns and Planets** for the cubes in the
+skies of Northstar's worlds. Off, a world keeps the sky of its own mod, at once: white stars in place of the pack's star
+map, one flat color over Mars and Venus, flat squares for suns, planets and moons.
+
 The pack has music of its own, six space ambient tracks: the only music of the menus and of space, and about every
 second song in the Overworld. A track starts unannounced; the main menu and the pause menu name the track that
 plays and its artist. The volume is the game's **Music** slider, and **Mods**, **CosmioCraft**, **Config** in the

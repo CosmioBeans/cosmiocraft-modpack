@@ -10,18 +10,14 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FogType;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
@@ -34,40 +30,30 @@ import org.slf4j.Logger;
  * <p>A shader pack draws the air itself, from the same color of the game; the deck is then drawn as a part of the
  * stars, over the pack's sky.
  */
-public final class VenusSky {
+public final class VenusSky extends WorldSky {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation VENUS = ResourceLocation.fromNamespaceAndPath("northstar", "venus");
     /** The red of Northstar's fog on Venus by day; the fog's red against it tells the light of the air. */
     private static final float DAY_RED = 0.975F;
     /** The times in a second that the deck is worked out anew; between them only the wind moves it. */
     private static final double ROLLS = 3;
-    private static VertexBuffer deck;
-    private static VertexBuffer lightning;
-    private static float[] quads;
-    private static float[] lit;
+    private VertexBuffer deck;
+    private VertexBuffer lightning;
+    private float[] quads;
+    private float[] lit;
     /** What the deck in the buffer was worked out for: its moment, the wind's whole cells and the air's light. */
-    private static long rolled = Long.MIN_VALUE;
-    private static long[] drifted = {Long.MIN_VALUE, Long.MIN_VALUE};
-    private static float lightThen;
+    private long rolled = Long.MIN_VALUE;
+    private long[] drifted = {Long.MIN_VALUE, Long.MIN_VALUE};
+    private float lightThen;
 
-    private VenusSky() {
+    VenusSky() {
+        super("venus", ShaderPatches.AIR + " " + ShaderPatches.THIN, () -> ClientSettings.VENUS_SKY.get(),
+                "northstar:venus");
     }
 
-    public static boolean here(Level level) {
-        return level.dimension().location().equals(VENUS);
-    }
-
-    /**
-     * Before Northstar draws what is left of a sky: on Venus the cloud deck. A rocket's climb out of the air, where
-     * Northstar darkens the fog to space, leaves the deck below.
-     *
-     * @param fog sets the sky's fog again
-     */
-    public static void before(ClientLevel level, float partialTick, PoseStack pose, Camera camera, Matrix4f projection,
+    /** The cloud deck. A rocket's climb out of the air, where Northstar darkens the fog to space, leaves it below. */
+    @Override
+    void beforeBodies(ClientLevel level, float partialTick, PoseStack pose, Camera camera, Matrix4f projection,
             Runnable fog) {
-        if (!here(level) || camera.getFluidInCamera() != FogType.NONE || blind(camera)) {
-            return;
-        }
         float below = 1 - NorthstarSky.aboveAir();
         if (below <= 0) {
             return;
@@ -151,9 +137,9 @@ public final class VenusSky {
         return builder.buildOrThrow();
     }
 
-    /** With blindness or darkness the game hides the sky. */
-    private static boolean blind(Camera camera) {
-        return camera.getEntity() instanceof LivingEntity living
-                && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS));
+    /** The clouds hide the sun, as Northstar has it. */
+    @Override
+    boolean sunHidden() {
+        return true;
     }
 }

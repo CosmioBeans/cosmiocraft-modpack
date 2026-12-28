@@ -1,8 +1,5 @@
 package io.github.cosmiobeans.cosmiocraft.client.sky;
 
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -12,14 +9,10 @@ import net.minecraft.world.level.Level;
  * Says which worlds have a sky of their own. ATMOSPHERICS (2.6.5) draws its sky, fog colors and fog distances in every
  * world whose sky is of the normal type, over the one the world's own mod draws: without this, the planets of Northstar
  * have no stars and no Earth, and the Aether and the Twilight Forest lose their skies. It keeps the game's own
- * worlds, except while a rocket leaves the Overworld.
+ * worlds, except while a rocket leaves the Overworld. None of this has a switch: it gives each world its own mod's
+ * sky back, where {@link Skies} has the skies the pack draws.
  */
 public final class OwnSkies {
-    /** Northstar's worlds without air, where no weather can be seen. */
-    private static final Set<ResourceLocation> AIRLESS = Stream.of("moon", "mercury", "earth_orbit", "mars_orbit",
-                    "mercury_orbit", "venus_orbit")
-            .map(path -> ResourceLocation.fromNamespaceAndPath("northstar", path)).collect(Collectors.toSet());
-
     private OwnSkies() {
     }
 
@@ -34,8 +27,8 @@ public final class OwnSkies {
                 || NorthstarSky.inFlight();
     }
 
-    /** True for the Moon, Mercury and the orbits. */
+    /** True for the Moon, Mercury and the orbits ({@link SpaceSky}), where no weather can be seen. */
     public static boolean airless(Level level) {
-        return AIRLESS.contains(level.dimension().location());
+        return Skies.SPACE.worlds().contains(level.dimension().location());
     }
 }

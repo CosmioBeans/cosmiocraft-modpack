@@ -28,6 +28,13 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue UPDATE_NOTE;
     public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
+    public static final ModConfigSpec.BooleanValue OVERWORLD_SKY;
+    public static final ModConfigSpec.BooleanValue SPACE_SKY;
+    public static final ModConfigSpec.BooleanValue MARS_SKY;
+    public static final ModConfigSpec.BooleanValue VENUS_SKY;
+    public static final ModConfigSpec.BooleanValue AETHER_SKY;
+    public static final ModConfigSpec.BooleanValue END_SKY;
+    public static final ModConfigSpec.BooleanValue SKY_CUBES;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -117,6 +124,38 @@ public final class ClientSettings {
                         + "Read as the game starts.")
                 .gameRestart()
                 .define("darkLook", true);
+        builder.pop();
+        // One switch for each sky in the mod's list of them (client/sky/Skies), and one for the cubes.
+        builder.comment("The skies the pack draws. Off, a world keeps the sky of its own mod.").push("skies");
+        OVERWORLD_SKY = builder
+                .comment("The Overworld's night shows the pack's star map: colored stars that twinkle and the Milky "
+                        + "Way, also in a rocket's flight. Off, it shows the white stars of ATMOSPHERICS, and "
+                        + "Northstar's in a flight.")
+                .define("overworldSky", true);
+        SPACE_SKY = builder
+                .comment("The Moon, Mercury and the orbits show the pack's star map. Off, they show Northstar's white "
+                        + "stars.")
+                .define("spaceSky", true);
+        MARS_SKY = builder
+                .comment("Mars has a butterscotch sky, a blue glow around a low sun and the star map through its "
+                        + "dust. Off, its sky is the one color of Northstar's fog, with white stars at night.")
+                .define("marsSky", true);
+        VENUS_SKY = builder
+                .comment("Venus has the underside of its cloud deck for a sky, with lightning. Off, its sky is the "
+                        + "one color of Northstar's fog.")
+                .define("venusSky", true);
+        AETHER_SKY = builder
+                .comment("The Aether's night shows the star map, a violet haze and an aurora. Off, it shows the "
+                        + "Aether's white stars.")
+                .define("aetherSky", true);
+        END_SKY = builder
+                .comment("The End has clouds of dust and a far galaxy in its sky. Off, both are left out. A shader "
+                        + "pack draws its own sky there either way.")
+                .define("endSky", true);
+        SKY_CUBES = builder
+                .comment("The suns, planets and moons in Northstar's skies are cubes, and the sun has the width it "
+                        + "has from each planet. Off, they are Northstar's flat squares.")
+                .define("skyCubes", true);
         builder.pop();
         SPEC = builder.build();
     }

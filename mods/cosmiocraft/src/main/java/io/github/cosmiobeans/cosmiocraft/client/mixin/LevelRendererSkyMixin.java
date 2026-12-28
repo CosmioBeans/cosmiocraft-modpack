@@ -1,8 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft.client.mixin;
 
-import io.github.cosmiobeans.cosmiocraft.client.sky.EndSky;
-import io.github.cosmiobeans.cosmiocraft.client.sky.NorthstarSky;
-import io.github.cosmiobeans.cosmiocraft.client.sky.StarSky;
+import io.github.cosmiobeans.cosmiocraft.client.sky.Skies;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A player's game only: tells {@link StarSky} that a frame's sky begins and lets {@link NorthstarSky} and
- * {@link EndSky} draw after it.
+ * A player's game only: tells {@link Skies} that a frame's sky begins and lets the sky of the world in view draw after
+ * it, as the End's does.
  */
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererSkyMixin {
@@ -30,13 +28,12 @@ abstract class LevelRendererSkyMixin {
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = SKY))
     private void cosmiocraft$newSky(CallbackInfo info) {
-        StarSky.newSky();
+        Skies.newSky();
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = SKY))
-    private void cosmiocraft$planets(DeltaTracker delta, boolean blockOutline, Camera camera, GameRenderer renderer,
+    private void cosmiocraft$afterSky(DeltaTracker delta, boolean blockOutline, Camera camera, GameRenderer renderer,
             LightTexture lightTexture, Matrix4f view, Matrix4f projection, CallbackInfo info) {
-        NorthstarSky.afterSky(level, delta.getGameTimeDeltaPartialTick(false), camera, view, projection);
-        EndSky.after(level, delta.getGameTimeDeltaPartialTick(false), camera, view, projection);
+        Skies.after(level, delta.getGameTimeDeltaPartialTick(false), camera, view, projection);
     }
 }

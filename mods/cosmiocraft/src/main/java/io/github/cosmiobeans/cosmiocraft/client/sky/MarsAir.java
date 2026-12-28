@@ -19,6 +19,8 @@ public final class MarsAir {
     static final float MILKY_WAY = 0.3F;
     /** How still the stars are, from 0 on the Overworld's ground to 1 in space: the air is thin. */
     static final float STILL = 0.5F;
+    /** The sun's width from Mars against its width from Earth. */
+    static final double SUN_WIDTH = 0.66;
     /** What the sky's color is multiplied by: Northstar's dusty rose becomes butterscotch. */
     private static final double[] TINT = {0.98, 0.94, 0.62};
     /** The heights of the sky's rings in degrees: close together at the horizon, where the color changes fastest. */

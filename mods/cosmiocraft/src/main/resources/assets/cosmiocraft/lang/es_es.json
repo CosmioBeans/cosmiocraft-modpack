@@ -270,5 +270,21 @@
   "cosmiocraft.configuration.windows": "Ventanas",
   "cosmiocraft.configuration.windows.tooltip": "Las ventanas del juego y de sus mods.",
   "cosmiocraft.configuration.darkLook": "Aspecto oscuro",
-  "cosmiocraft.configuration.darkLook.tooltip": "Los inventarios, los cofres, las máquinas, las demás ventanas y el libro de misiones se dibujan con el aspecto oscuro del pack. Desactivado, las ventanas conservan el gris claro del juego y el libro de misiones sus propios colores. Se lee al iniciar el juego."
+  "cosmiocraft.configuration.darkLook.tooltip": "Los inventarios, los cofres, las máquinas, las demás ventanas y el libro de misiones se dibujan con el aspecto oscuro del pack. Desactivado, las ventanas conservan el gris claro del juego y el libro de misiones sus propios colores. Se lee al iniciar el juego.",
+  "cosmiocraft.configuration.skies": "Cielos",
+  "cosmiocraft.configuration.skies.tooltip": "Los cielos que dibuja el pack. Desactivado, un mundo conserva el cielo de su propio mod.",
+  "cosmiocraft.configuration.overworldSky": "La superficie",
+  "cosmiocraft.configuration.overworldSky.tooltip": "La noche de la superficie muestra el mapa de estrellas del pack: estrellas de colores que titilan y la Vía Láctea, también en el vuelo de un cohete. Desactivado, muestra las estrellas blancas de ATMOSPHERICS, y las de Northstar en un vuelo.",
+  "cosmiocraft.configuration.spaceSky": "El espacio",
+  "cosmiocraft.configuration.spaceSky.tooltip": "La Luna, Mercurio y las órbitas muestran el mapa de estrellas del pack. Desactivado, muestran las estrellas blancas de Northstar.",
+  "cosmiocraft.configuration.marsSky": "Marte",
+  "cosmiocraft.configuration.marsSky.tooltip": "Marte tiene un cielo color caramelo, un resplandor azul alrededor del sol bajo y el mapa de estrellas a través de su polvo. Desactivado, su cielo es el único color de la niebla de Northstar, con estrellas blancas de noche.",
+  "cosmiocraft.configuration.venusSky": "Venus",
+  "cosmiocraft.configuration.venusSky.tooltip": "Venus tiene por cielo la cara de abajo de su capa de nubes, con relámpagos. Desactivado, su cielo es el único color de la niebla de Northstar.",
+  "cosmiocraft.configuration.aetherSky": "El Aether",
+  "cosmiocraft.configuration.aetherSky.tooltip": "La noche del Aether muestra el mapa de estrellas, una bruma violeta y una aurora. Desactivado, muestra las estrellas blancas del Aether.",
+  "cosmiocraft.configuration.endSky": "El End",
+  "cosmiocraft.configuration.endSky.tooltip": "El End tiene nubes de polvo y una galaxia lejana en su cielo. Desactivado, las dos se dejan afuera. Un pack de shaders dibuja ahí su propio cielo de todos modos.",
+  "cosmiocraft.configuration.skyCubes": "Soles y planetas en cubo",
+  "cosmiocraft.configuration.skyCubes.tooltip": "Los soles, los planetas y las lunas de los cielos de Northstar son cubos, y el sol tiene el ancho que tiene desde cada planeta. Desactivado, son los cuadrados planos de Northstar."
 }

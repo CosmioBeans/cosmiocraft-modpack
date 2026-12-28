@@ -80,6 +80,7 @@ What has gone wrong, and what catches it now:
 | A dashboard text that a language file or the page lacks, a text no page shows, an error without a text | `tools/build-dashboard.py`, before its tests |
 | A second word for a thing the screens already name (**Try Again** beside **Retry**, "latest" beside "newest") | `tools/test-tools.py`, with the list in `tools/words.py` |
 | A setting of the CosmioCraft mod's settings screen without its name or its explanation, in English or Spanish | `tools/test-tools.py` |
+| A world with a sky of the mod's that `planet_shaders.json` lacks or calls something else, a world that file gives the star map without a sky, or a sky without its switch's texts | the mod's unit test `SkiesTest` |
 | A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |

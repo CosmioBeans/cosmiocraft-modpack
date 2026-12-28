@@ -12,8 +12,8 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,10 +21,6 @@ import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
@@ -38,47 +34,35 @@ import org.slf4j.Logger;
  * <p>A shader pack draws the sky itself, from the same two colors of the game (the {@code air} changes in
  * {@code planet_shaders.json}), so only the glow is drawn then, as a part of the stars.
  */
-public final class MarsSky {
+public final class MarsSky extends WorldSky {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation MARS = ResourceLocation.fromNamespaceAndPath("northstar", "mars");
     private static final float[] SKY = MarsAir.sky();
-    private static VertexBuffer glow;
-    private static boolean shaders;
-    private static long shadersAskedAt;
-    private static boolean told;
+    private VertexBuffer glow;
+    private boolean told;
 
-    private MarsSky() {
+    MarsSky() {
+        super("mars", ShaderPatches.AIR + " " + ShaderPatches.THIN, () -> ClientSettings.MARS_SKY.get(),
+                "northstar:mars");
     }
 
-    public static boolean here(Level level) {
-        return level.dimension().location().equals(MARS);
-    }
-
-    /** The sky's color: on Mars the one Northstar gives its biomes turned to butterscotch, elsewhere as it is. */
-    public static Vec3 skyColor(Level level, Vec3 color) {
-        if (!here(level)) {
-            return color;
-        }
+    /** The one Northstar gives the biomes of Mars, turned to butterscotch. */
+    @Override
+    Vec3 color(Vec3 color) {
         double[] tinted = MarsAir.tint(color.x, color.y, color.z);
         return new Vec3(tinted[0], tinted[1], tinted[2]);
     }
 
     /**
-     * Before Northstar draws the stars and the bodies of a sky: on Mars the sky itself and the glow of a low sun.
-     * A dust storm, which is the weather there, takes both into the fog's color, and so does a rocket's climb out
-     * of the air, where Northstar darkens that color to space.
-     *
-     * @param fog sets the sky's fog again
+     * The sky itself and the glow of a low sun. A dust storm, which is the weather there, takes both into the fog's
+     * color, and so does a rocket's climb out of the air, where Northstar darkens that color to space.
      */
-    public static void before(ClientLevel level, float partialTick, PoseStack pose, Camera camera, Matrix4f projection,
+    @Override
+    void beforeBodies(ClientLevel level, float partialTick, PoseStack pose, Camera camera, Matrix4f projection,
             Runnable fog) {
-        if (!here(level) || camera.getFluidInCamera() != FogType.NONE || blind(camera)) {
-            return;
-        }
         float clear = (1 - level.getRainLevel(partialTick)) * (1 - NorthstarSky.aboveAir());
         float timeOfDay = level.getTimeOfDay(partialTick);
         float light = MarsAir.glow(Mth.cos(timeOfDay * Mth.TWO_PI)) * clear;
-        boolean pack = shaders();
+        boolean pack = Skies.shaderPack();
         if (pack && light <= 0) {
             return;
         }
@@ -134,11 +118,19 @@ public final class MarsSky {
     }
 
     /**
-     * In place of Northstar's stars on Mars: the map through the dust. The stars come out with the light the game
-     * gives its own for the time of day, the Milky Way once the sky is dark, and a dust storm hides both. In a
-     * rocket's flight the dust and the air are left below, and the map gains all of its light.
+     * The map through the dust. The stars come out with the light the game gives its own for the time of day, the
+     * Milky Way once the sky is dark, and a dust storm hides both. In a rocket's flight the dust and the air are
+     * left below, and the map gains all of its light.
      */
-    static void stars(Matrix4f pose, Matrix4f projection, ClientLevel level) {
+    @Override
+    boolean stars(ClientLevel level, Matrix4f pose, Matrix4f projection, boolean first) {
+        if (first) {
+            map(level, pose, projection);
+        }
+        return true;
+    }
+
+    private static void map(ClientLevel level, Matrix4f pose, Matrix4f projection) {
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         float clear = 1 - level.getRainLevel(partialTick);
         float above = NorthstarSky.aboveAir();
@@ -167,19 +159,8 @@ public final class MarsSky {
         return builder.buildOrThrow();
     }
 
-    /** With blindness or darkness the game hides the sky. */
-    private static boolean blind(Camera camera) {
-        return camera.getEntity() instanceof LivingEntity living
-                && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS));
-    }
-
-    /** Whether a shader pack is on. Iris is asked once a second. */
-    private static boolean shaders() {
-        long now = Util.getMillis();
-        if (now - shadersAskedAt > 1000) {
-            shadersAskedAt = now;
-            shaders = Boolean.TRUE.equals(Extras.shadersOn());
-        }
-        return shaders;
+    @Override
+    double sunWidth(ResourceLocation world) {
+        return MarsAir.SUN_WIDTH;
     }
 }

@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 import java.util.regex.Matcher;
+import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.gl.shader.StandardMacros;
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
 import net.irisshaders.iris.shaderpack.ShaderPack;
@@ -24,17 +25,19 @@ import net.irisshaders.iris.shaderpack.materialmap.NamespacedId;
 import net.irisshaders.iris.shaderpack.option.OptionSet;
 import net.irisshaders.iris.shaderpack.programs.ProgramSet;
 import net.irisshaders.iris.shaderpack.properties.ShaderProperties;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 
 /**
  * Gives a planet its own version of the shader pack in use. Iris (1.8) builds one set of programs per world; for a world
  * that {@link ShaderPatches} knows, this reads the pack a second time with the options for that planet, changes its code
  * and hands Iris those programs. The player's own settings of the pack stay as they are and count there too. A pack this
- * mod doesn't know, or one that fails, is drawn as without this. Only classes of the Iris mixins use it, so a game
- * without Iris never loads it.
+ * mod doesn't know, or one that fails, is drawn as without this. Only classes of the Iris mixins use it, and
+ * {@link Skies} while a shader pack is on, so a game without Iris never loads it.
  *
  * <p>The Overworld gets the same for its stars alone. No option is set there, so the pack is not read a second time:
- * its code as Iris read it is changed.
+ * its code as Iris read it is changed. With the switch of such a world's sky off ({@link Skies#draws}), the pack keeps
+ * its own stars there.
  */
 public final class PlanetShaders {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -80,6 +83,9 @@ public final class PlanetShaders {
             names.addAll(options.getStringOptions().keySet());
             Optional<ShaderPatches.Pack> known = patches.pack(names);
             boolean home = kind.get().equals(ShaderPatches.HOME);
+            if (home && !Skies.draws(world.toString())) {
+                return chosen;
+            }
             if (known.isEmpty()) {
                 if (!home) {
                     LOGGER.info("No planet settings for this shader pack; {} is drawn like the Overworld", world);
@@ -127,6 +133,22 @@ public final class PlanetShaders {
                     known.name(), String.join(" | ", unused));
         }
         return programs;
+    }
+
+    /**
+     * Has Iris make the programs of the world in view again, as it does after a change of the pack's options: the
+     * switch of a sky that a pack leaves its own stars out for has changed.
+     */
+    static void again() {
+        try {
+            Iris.getPipelineManager().destroyPipeline();
+            if (Minecraft.getInstance().level != null) {
+                Iris.getPipelineManager().preparePipeline(Iris.getCurrentDimension());
+            }
+        } catch (RuntimeException | LinkageError e) {
+            LOGGER.warn("The shader pack's programs could not be made again; a sky's switch counts from the next "
+                    + "time the pack is loaded", e);
+        }
     }
 
     /**

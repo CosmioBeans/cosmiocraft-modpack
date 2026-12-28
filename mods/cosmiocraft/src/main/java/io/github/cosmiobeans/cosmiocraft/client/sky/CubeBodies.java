@@ -2,12 +2,9 @@ package io.github.cosmiobeans.cosmiocraft.client.sky;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
-import io.github.cosmiobeans.cosmiocraft.integration.Extras;
-import java.util.Map;
-import net.minecraft.Util;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -20,34 +17,31 @@ import org.slf4j.Logger;
  *
  * <p>Northstar gives the sun nearly one size in every world. Here it has the width it has from the real planet,
  * against its width from Earth: more than two and a half times from Mercury, where it also has a corona, larger
- * over Venus and smaller from Mars.
+ * over Venus and smaller from Mars. Each world's sky says it ({@link WorldSky#sunWidth}).
+ *
+ * <p>With the switch for the cubes off, every body goes on as Northstar made it.
  */
 public final class CubeBodies {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Taken TAKEN = new Taken();
     private static boolean told;
-    private static boolean glow = true;
-    private static long glowAskedAt;
     /** A sun stands still, turned so that three faces show. */
     private static final double SUN_TURN = Math.toRadians(35);
     /** Game ticks in which a planet or a moon turns once: two of the game's days. */
     private static final double TURN_TICKS = 48000;
     private static final float[] WHITE = {1, 1, 1};
-    /** The sun's width in Northstar's worlds against its width from Earth, by the world's name; 1 where none. */
-    private static final Map<String, Double> SUN_WIDTHS = Map.of("mercury", 2.6, "mercury_orbit", 2.6,
-            "venus_orbit", 1.4, "mars", 0.66, "mars_orbit", 0.66);
 
     private CubeBodies() {
     }
 
     /** Takes the square of the sun that Northstar is about to draw. */
     public static VertexConsumer sun(VertexConsumer buffer) {
-        return TAKEN.start(buffer, true);
+        return ClientSettings.SKY_CUBES.get() ? TAKEN.start(buffer, true) : buffer;
     }
 
     /** Takes the square of a planet or a moon that Northstar is about to draw. */
     public static VertexConsumer body(VertexConsumer buffer) {
-        return TAKEN.start(buffer, false);
+        return ClientSettings.SKY_CUBES.get() ? TAKEN.start(buffer, false) : buffer;
     }
 
     /** After Northstar has drawn a body: its cube goes to the buffer. */
@@ -58,19 +52,6 @@ public final class CubeBodies {
     /** True while a body's square is being taken: the Moon then shows its whole face, and the sun makes its phase. */
     public static boolean making() {
         return TAKEN.buffer != null;
-    }
-
-    /**
-     * Whether the sun has its light drawn around it: not with a shader pack, which makes a bright thing glow by
-     * itself. Iris is asked once a second.
-     */
-    private static boolean glow() {
-        long now = Util.getMillis();
-        if (now - glowAskedAt > 1000) {
-            glowAskedAt = now;
-            glow = !Boolean.TRUE.equals(Extras.shadersOn());
-        }
-        return glow;
     }
 
     /** Where the sun stands as the camera sees it: the game's and Northstar's suns follow the time of day alike. */
@@ -113,14 +94,12 @@ public final class CubeBodies {
             float[] faces;
             boolean corona = false;
             if (shines) {
-                ResourceLocation world = level.dimension().location();
-                double width = "northstar".equals(world.getNamespace())
-                        ? SUN_WIDTHS.getOrDefault(world.getPath(), 1.0) : 1.0;
-                corona = world.getPath().startsWith("mercury") && width > 1;
+                double width = Skies.sunWidth(level);
+                corona = Skies.corona(level);
                 // The corona's time runs through an hour of the clock, so its steps stay fine.
                 double seconds = (level.getGameTime() % 72000 + partialTick) / 20.0;
                 faces = SkyCubes.faces(width == 1 ? square : SkyCubes.sized(square, width), null, SUN_TURN,
-                        !glow() ? null : corona ? SkyCubes.corona(seconds) : SkyCubes.GLOW);
+                        Skies.shaderPack() ? null : corona ? SkyCubes.corona(seconds) : SkyCubes.GLOW);
             } else {
                 double turn = (level.getDayTime() % (long) TURN_TICKS + partialTick) / TURN_TICKS * Math.PI * 2;
                 faces = SkyCubes.faces(square, sun(level, partialTick), turn, false);
