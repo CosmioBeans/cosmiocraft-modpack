@@ -5,6 +5,29 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.2] - 2026-12-27
+
+The main menu has a Continue button and the pause menu has music buttons. The game's other menus have the main menu's
+band, the waits between worlds are the pack's loading screen, and an advancement's plaque is in the dark look, with the
+CosmioCraft mod 0.2.25.
+
+### For Players
+
+- The main menu has a **Continue** button: it joins the server or opens the world played last, and a line over the
+  copyright names it and says whether that server is online and how many players are on it ("Last Played: Friends,
+  Online, 2 Players"). **Continue Button** on the mod's settings screen switches it off (CosmioCraft mod 0.2.25).
+- The pause menu has music buttons: **Skip** and **Stop** after the name of the song that plays, and **Play** while none
+  does. Skip starts another song at once, Stop ends the song until the next one comes by itself, and Play starts one
+  without the wait. The line names the game's own songs too ("Now Playing: Sweden, by C418"), and in a world of one's
+  own the music goes on while the pause menu is open. **Music Buttons** on the mod's settings screen switches them off
+  (CosmioCraft mod 0.2.25).
+- Options, the lists of worlds and servers and the game's other menus have the main menu's dark band behind their title
+  and behind their buttons. **Menu Bands** on the mod's settings screen switches it off (CosmioCraft mod 0.2.25).
+- While a world loads and between worlds, the game shows the pack's loading screen with its green bar, in place of the
+  blurred menu picture. **World Loading Screens** on the mod's settings screen switches it off (CosmioCraft mod 0.2.25).
+- An advancement's plaque is in the night blue of the dark look, with its copper, silver or gold rim, and its first line
+  is light (CosmioCraft mod 0.2.25).
+
 ## [1.12.1] - 2026-12-27
 
 Squids drop their ink sacs again, the crafting grid makes the game's stews, every creeper drops gunpowder and the game's
@@ -1649,6 +1672,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.11.0
