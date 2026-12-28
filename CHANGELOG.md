@@ -5,6 +5,82 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.4] - 2026-12-28
+
+The quest book is in the pack's night blue, each sky the pack draws and more of its own additions have a switch, the
+chat ends above the bars and the oxygen left in a space suit is a row above the food, with the CosmioCraft mod 0.2.26. A
+hanging sign of Vinery's dark cherry wood no longer crashes the game, and a rollback undoes an update that changed none
+of the server's files.
+
+### For Players
+
+- **A line of chat no longer covers the armor.** The chat on the HUD ends above the hearts, the armor and the food; the
+  game itself ends it in the armor's row. **Chat Above Bars**, under HUD on the CosmioCraft mod's settings screen
+  (**Mods**, **CosmioCraft**, **Config**), switches this off. The CosmioCraft mod 0.2.26 does it.
+- **The oxygen left in a space suit is a row above the food**, as the air is under water. Right of the hotbar, where
+  Northstar draws it, a held gun's picture lay on the time on most screens. **Oxygen Row** on the same settings screen
+  puts it back there.
+- **The faces of a voice chat group stand in a row in the lower left corner**, beside the microphone icon. Below the
+  minimap, where the pack had them, the minimap covered them on an interface set smaller than the game's own choice. The
+  app sets the new place at the next update; a place chosen in the voice chat's own settings is kept.
+- **More of the pack's own additions can be switched off**, each on its own, on the CosmioCraft mod's settings screen
+  (**Mods**, **CosmioCraft**, **Config**): the pack's main menu, its pause menu and its loading screen, the item links
+  in the chat, and the two lines the mod writes into the chat (after a pack update, and when voice chat doesn't
+  connect). All are on.
+- **Six more windows are dark:** the Bumblezone's honey cocoon and crystalline flower, the archeology table of Better
+  Archeology, the cannon of Supplementaries, and Create's toolbox and redstone requester. They were orange, parchment,
+  tan and brown, and the toolbox's title could not be read on its gold bar. The CosmioCraft mod 0.2.26 does it.
+- **The quest book is in the pack's night blue.** The ground behind the quests is the night sky with its stars, and the
+  chapter list and a quest's page are windows like the pack's others, a dark sky under a rim of grass. A quest's rim
+  says where it stands: green when done, gold when begun, starlight when open, a dim blue when locked. The lines between
+  quests are a calm blue; under the mouse, the ones a quest needs are starlight and the ones it opens are gold. It was
+  gray, with pink lines. **Dark Look** on the CosmioCraft mod's settings screen switches it off with the windows. The
+  book's search and a reward's choices, which FTB Library draws by itself, keep their gray-blue. The CosmioCraft mod
+  0.2.26 does it.
+- **Each sky the pack draws has a switch.** Under the new group Skies on the CosmioCraft mod's settings screen
+  (**Mods**, **CosmioCraft**, **Config**): **The Overworld**, **Space**, **Mars**, **Venus**, **The Aether** and **The
+  End**, and **Cube Suns and Planets** for the cubes in Northstar's skies. Off, a world keeps the sky of its own mod,
+  from the next frame: the white stars of ATMOSPHERICS and Northstar, the one color of Northstar's fog on Mars and
+  Venus, the Aether's white stars, flat squares for suns, planets and moons. All are on. The CosmioCraft mod 0.2.26 does
+  it.
+- **A hanging sign of Vinery's dark cherry wood no longer crashes the game.** With [Let's Do] Foundation 1.1.3 and
+  Lithium, both in the pack, the world stopped with an error as such a sign was set. Foundation 1.1.5 has its authors'
+  fix.
+
+### For Servers
+
+- An update that changes none of the server's files, as the one to 1.12.3, keeps a backup of what it replaces: the
+  release's own files, the recorded version and the server list message. `--rollback` undoes it like any other update.
+  Before, such an update kept none, and `--rollback` after it put back the files of the update before. `--rollback` now
+  changes nothing where the newest backup is not of the installed release, and names the `--version` that goes back; the
+  World page marks a backup as the one that undoing uses by the same rule.
+
+### For Contributors
+
+- A new check for the HUD, `tools/check-hud.py`: a test game of the pack measures what each part of the HUD draws (the
+  DevSteps step `hudmap`) in five scenes at five window and interface sizes, and the check names every two parts that
+  share a place and are not accepted in the new `pack/hud.json`. It found the chat on the armor and the oxygen display
+  under a held gun's picture. The pairs that stay are in that file with their reasons. One of them is not solved: FTB
+  Quests' pinned quests and what a held compass writes meet on a small interface, and the pack's settings can't write
+  FTB Quests' file.
+- The chapter list of the quest book has two rules, which `tools/build-quests.py --check` holds it to (docs/quests.md,
+  "The Chapter List"): every chapter has a picture of its own, an item, and inside a group no quest needs a quest of a
+  chapter listed below its own. The 40 chapters keep both as they are. `tools/draw-brand.py` draws the quest book's
+  three pictures, its sky, its panels and their frame.
+- The skies of the pack's own mod are one list (`client/sky/Skies` in `mods/cosmiocraft`): each world's sky is a class
+  with a line there, and the hooks in the game, Northstar, ATMOSPHERICS and the Aether hand their place to the list,
+  where each named its worlds before. A new world's sky is a class and a line, with the world in `planet_shaders.json`
+  where the shader packs don't know it. The mod's unit tests hold the list against that file and against the switches'
+  texts (mods/README.md, "The Skies").
+- A new check for the windows, `tools/check-windows.py`: a test game of the pack sets one block of every kind that can
+  have a window in a dark room (663 kinds among the pack's 15,391 blocks), opens it and measures how many of a thousand
+  pixels inside the window are light (the DevSteps step `windowmap`). The check names every window over the limit that
+  is not accepted in the new `pack/windows.json`. 207 windows opened, and nearly all have 10 to 30 light pixels of a
+  thousand. Six were light or partly light and take the dark look now; four stay with their reasons: a cartography
+  table's map, which is paper, and three dark windows whose light is their text or a film's edge. The run also found the
+  hanging sign's crash above. Windows that no block opens (from an item, a mob or a key) and blocks that open only under
+  conditions are not measured.
+
 ## [1.12.3] - 2026-12-28
 
 The recipe book button of the inventory and the crafting table opens the game's recipe book, beside EMI's panels. App
@@ -1690,6 +1766,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
 [1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3
 [1.12.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.1
