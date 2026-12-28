@@ -391,6 +391,25 @@ export const en = {
     noKey: 'No Key',
     keyUnusable: 'The game cannot use that key.',
     keySet: 'Key changed. The change takes effect at the next game start.',
+    /** The keys on one sheet of paper: its two buttons, where a saved one is, and the sheet's own texts. */
+    sheet: {
+      print: 'Print Keys',
+      save: 'Save as PDF',
+      saving: 'Saving',
+      saved: {
+        desktop: 'Saved to the Desktop as',
+        downloads: 'Saved to the Downloads folder as',
+      },
+      show: 'Show in Folder',
+      title: 'CosmioCraft Keys',
+      listed: (n: number) => plural(n, '1 Key', `${n} Keys`),
+      leftOut: (n: number) =>
+        plural(
+          n,
+          '1 action has no key and is not listed.',
+          `${n} actions have no key and are not listed.`,
+        ),
+    },
   },
 
   install: {

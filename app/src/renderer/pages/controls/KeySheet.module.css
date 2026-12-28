@@ -1,0 +1,105 @@
+/*
+ * The key sheet is paper: black on white, sized in points and millimetres, with no background to print. It is laid
+ * out in four columns for a landscape page (src/main/paper.ts asks for one); design/base.css hides the app's window
+ * in print, and this hides the sheet on screen.
+ */
+.sheet {
+  display: none;
+}
+
+@media print {
+  .sheet {
+    display: block;
+    color: #000;
+    font: 400 8pt/1.25 var(--font-body);
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8mm;
+    margin-bottom: 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1.5pt solid #000;
+  }
+
+  .title {
+    margin: 0;
+    font: 400 18pt/1 var(--font-display);
+    font-variant-ligatures: none;
+  }
+
+  .facts {
+    display: flex;
+    gap: 6mm;
+    margin: 0;
+    font-size: 8.5pt;
+  }
+
+  .columns {
+    column-count: 4;
+    column-gap: 5mm;
+    column-rule: 0.5pt solid #bbb;
+  }
+
+  .groupName {
+    margin: 0 0 0.8mm;
+    padding-bottom: 0.5mm;
+    border-bottom: 0.75pt solid #000;
+    font: 700 9pt/1.2 var(--font-body);
+    break-after: avoid;
+  }
+
+  .group + .group .groupName {
+    margin-top: 3mm;
+  }
+
+  .keys {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5mm;
+    padding: 0.35mm 0;
+    break-inside: avoid;
+  }
+
+  .action {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .caps {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6mm;
+  }
+
+  /* A key as on the screen: a block with a thicker bottom edge, in outline. */
+  .cap {
+    min-width: 4mm;
+    padding: 0.4mm 1mm 0.2mm;
+    border: 0.75pt solid #000;
+    border-bottom-width: 1.75pt;
+    font: 500 7pt/1.1 var(--font-mono);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .plus {
+    font-size: 7pt;
+  }
+
+  .foot {
+    margin: 3mm 0 0;
+    color: #444;
+    font-size: 7.5pt;
+  }
+}

@@ -133,3 +133,21 @@ a:hover {
     transition: none !important;
   }
 }
+
+/*
+ * Paper: the app prints one thing, the key sheet of the Controls page, which is a part of its own beside the app's
+ * window (pages/controls/KeySheet.tsx). In print the window is left out, and the page takes the height of what is
+ * on it instead of the window's.
+ */
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  #root {
+    display: none;
+  }
+}

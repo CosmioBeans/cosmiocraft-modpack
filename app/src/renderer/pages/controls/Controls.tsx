@@ -12,7 +12,16 @@ import {
 } from 'react';
 import { heldModifier, keyCode, modifierOfKey, mouseCode } from './capture.ts';
 import styles from './Controls.module.css';
-import { getControls, resetKeys, restorePackKey, setKey } from '../../api.ts';
+import { KeySheet } from './KeySheet.tsx';
+import {
+  getControls,
+  printKeySheet,
+  resetKeys,
+  restorePackKey,
+  saveKeySheet,
+  setKey,
+  showKeySheet,
+} from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
 import { Confirm } from '../../design/Confirm.tsx';
@@ -38,6 +47,7 @@ import type {
   Language,
   Outcome,
   PackText,
+  SavedReport,
 } from '../../../shared/types.ts';
 
 /** The key Minecraft writes for an action that has none. */
@@ -45,7 +55,7 @@ const NOT_SET = 'key.keyboard.unknown';
 
 /**
  * The page: how many keys differ from the pack's layout and how many clash, the reset of all of them to the pack's
- * layout (asked first), then the list. One key is recorded at a time.
+ * layout (asked first), the keys on a sheet of paper, then the list. One key is recorded at a time.
  */
 export function Controls() {
   const t = useTexts();
@@ -59,6 +69,9 @@ export function Controls() {
   const [keySet, setKeySet] = useState(false);
   // The key being recorded: its options.txt name.
   const [recording, setRecording] = useState<string | null>(null);
+  // The key sheet: 'print' or 'save' while one of them runs, and where the last saved sheet is.
+  const [sheetJob, setSheetJob] = useState<'print' | 'save' | null>(null);
+  const [sheetSaved, setSheetSaved] = useState<SavedReport | null>(null);
   const state = after ?? request.value;
 
   // Runs a change of keys and takes the keys as they are after it; false when it failed.
@@ -75,6 +88,21 @@ export function Controls() {
       return false;
     } finally {
       setBusy(false);
+    }
+  };
+
+  // Prints the sheet or saves it as a PDF. A print dialog the player closed is no problem.
+  const sheet = async (job: 'print' | 'save') => {
+    setSheetJob(job);
+    setProblem(null);
+    try {
+      const outcome = job === 'print' ? await printKeySheet() : await saveKeySheet();
+      if (!outcome.ok) setProblem(outcome.problem);
+      else if (typeof outcome.value !== 'boolean') setSheetSaved(outcome.value);
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setSheetJob(null);
     }
   };
 
@@ -132,7 +160,43 @@ export function Controls() {
               {t.controls.reset}
             </Button>
           )}
+          <div className={styles.sheetButtons}>
+            <Button
+              size="small"
+              disabled={sheetJob !== null}
+              onClick={() => {
+                void sheet('print');
+              }}
+            >
+              {t.controls.sheet.print}
+            </Button>
+            <Button
+              size="small"
+              disabled={sheetJob !== null}
+              onClick={() => {
+                void sheet('save');
+              }}
+            >
+              {sheetJob === 'save' ? t.controls.sheet.saving : t.controls.sheet.save}
+            </Button>
+          </div>
         </div>
+        {sheetSaved !== null && (
+          <p className={styles.saved} role="status">
+            <span>
+              {t.controls.sheet.saved[sheetSaved.folder]}{' '}
+              <span className={styles.mono}>{sheetSaved.fileName}</span>
+            </span>
+            <Button
+              size="small"
+              onClick={() => {
+                void showKeySheet();
+              }}
+            >
+              {t.controls.sheet.show}
+            </Button>
+          </p>
+        )}
         {clashing > 0 && <Status tone="warning">{t.controls.clashes(clashing)}</Status>}
         {asking && (
           <Confirm
@@ -187,6 +251,7 @@ export function Controls() {
           void act(() => restorePackKey(name));
         }}
       />
+      <KeySheet rows={state.rows} />
     </Page>
   );
 }

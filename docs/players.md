@@ -116,7 +116,9 @@ pack needs. The instance's memory is set in that launcher.
   shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
   Medium and High bring them back. At every level the pack has the game load item and block models only when they are
   needed, which saves about 0.5 GB of memory and shortens the start.
-- **Controls** shows and changes the pack's keys.
+- **Controls** shows and changes the pack's keys. **Print Keys** and **Save as PDF** put the keys as they are now on one
+  sheet of paper, by group; the saved sheet is `CosmioCraft Keys.pdf` on the desktop, or in the downloads folder where
+  there is no desktop. An action without a key has no line on the sheet.
 - **Performance** and **Help** are described below.
 - **Settings** holds the launcher, game folder, game memory, server address, language, and Maintenance.
 

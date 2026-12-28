@@ -34,6 +34,7 @@ import { APP_NAME } from '../shared/app.ts';
 import type { Emit } from '../shared/ipc.ts';
 import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '../shared/types.ts';
 import { connectRequests } from './ipc.ts';
+import { createPagePaper } from './paper.ts';
 import { lockDown } from './security.ts';
 import { appPageUrl, createMainWindow, devServerUrl, loadWindowState } from './window.ts';
 
@@ -213,6 +214,7 @@ async function start(): Promise<void> {
     checksFolder: join(app.getPath('userData'), 'performance', 'checks'),
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
+    paper: createPagePaper(),
     computer: { ...computer, system: `${osType()} ${release()}` },
     onQuit: (step) => {
       app.on('will-quit', step);

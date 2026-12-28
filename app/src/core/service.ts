@@ -20,7 +20,7 @@ import { getPackStatus } from './pack/status.ts';
 import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
 import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts';
-import { controlsHandlers } from './service/controls.ts';
+import { controlsHandlers, type PagePaper } from './service/controls.ts';
 import { crashFixes } from './service/crash-fix.ts';
 import { logUploadHandlers } from './service/log-upload.ts';
 import { readVoiceChat } from './game/voice-chat.ts';
@@ -98,6 +98,8 @@ export interface ServiceParts {
   logFolder: string;
   /** Where problem reports are saved: the desktop when there is one, else downloads. */
   reportFolders: { desktop: string | null; downloads: string };
+  /** The window's page on paper, for the key sheet. Without it (in tests), no sheet is printed or saved. */
+  paper?: PagePaper;
   /** The computer, for suggestions that suit it. */
   computer: { totalMemoryBytes: number; cpuCores: number; system: string };
   /** The app's own updates; without them (in tests), the app never updates itself. */
@@ -291,7 +293,14 @@ export function createService(parts: ServiceParts): Handlers {
       return undefined;
     },
 
-    ...controlsHandlers(game, tasks, log),
+    ...controlsHandlers({
+      game,
+      tasks,
+      log,
+      paper: parts.paper,
+      reportFolders: parts.reportFolders,
+      showItem: parts.showItem,
+    }),
     ...memoryRequests,
     ...crash.handlers,
     ...logUploadHandlers({ settings, http, homeDir: parts.dirs.home, log }),

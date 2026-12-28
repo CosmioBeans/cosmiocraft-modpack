@@ -71,21 +71,26 @@ describe('the sample pages', () => {
     }
   });
 
-  it.runIf(hasReleaseZip)("install the repository's own pack from dist/", async () => {
-    const own = await loadSamplePacks('99.0.0');
-    expect(own.from).toMatch(/^dist\//);
-    const computer = await createComputer(await tempFolder(), own, {
-      appVersion: '99.0.0',
-      language: null,
-    });
-    await computer.install(OLDER);
-    await computer.install(CURRENT);
-    expect(await computer.handlers['files:check']()).toMatchObject({
-      ok: true,
-      value: { missing: [], changed: [], extra: [], neoForge: null },
-    });
-    expect(await computer.handlers['guide:get']('en')).toMatchObject({ state: 'ready' });
-  });
+  it.runIf(hasReleaseZip)(
+    "install the repository's own pack from dist/",
+    async () => {
+      const own = await loadSamplePacks('99.0.0');
+      expect(own.from).toMatch(/^dist\//);
+      const computer = await createComputer(await tempFolder(), own, {
+        appVersion: '99.0.0',
+        language: null,
+      });
+      await computer.install(OLDER);
+      await computer.install(CURRENT);
+      expect(await computer.handlers['files:check']()).toMatchObject({
+        ok: true,
+        value: { missing: [], changed: [], extra: [], neoForge: null },
+      });
+      expect(await computer.handlers['guide:get']('en')).toMatchObject({ state: 'ready' });
+      // Two installs of every file of the real pack take about five seconds, which is the usual limit of a test.
+    },
+    30_000,
+  );
 
   it.each(STATES.map((state) => state.name))('%s answers every page', async (name) => {
     const { handlers } = await made(name);

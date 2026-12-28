@@ -81,6 +81,12 @@ export interface Requests {
   'keys:use-pack-key': { args: [name: string]; result: Outcome<ControlsState> };
   /** Sets every key back to the pack's layout. */
   'keys:reset': { args: []; result: Outcome<ControlsState> };
+  /** Opens the system's print dialog for the key sheet; false when the player closed it. */
+  'keys:print-sheet': { args: []; result: Outcome<boolean> };
+  /** Saves the key sheet as a PDF, where the reports go. */
+  'keys:save-sheet': { args: []; result: Outcome<SavedReport> };
+  /** Shows the saved key sheet in the computer's file manager. */
+  'keys:show-sheet': { args: []; result: undefined };
   'help:get': { args: []; result: HelpState };
   /** Gathers the logs and crash reports, without personal details, into one zip for the server's owner. */
   'help:make-report': { args: []; result: Outcome<SavedReport> };
@@ -225,6 +231,9 @@ const CHANNEL_SET: Record<Channel, true> = {
   'keys:set': true,
   'keys:use-pack-key': true,
   'keys:reset': true,
+  'keys:print-sheet': true,
+  'keys:save-sheet': true,
+  'keys:show-sheet': true,
   'help:get': true,
   'help:make-report': true,
   'help:show-report': true,

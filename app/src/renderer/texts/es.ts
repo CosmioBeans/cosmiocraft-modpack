@@ -385,6 +385,24 @@ export const es: Texts = {
     noKey: 'Sin tecla',
     keyUnusable: 'El juego no puede usar esa tecla.',
     keySet: 'Tecla cambiada. El cambio se aplica la próxima vez que se inicie el juego.',
+    sheet: {
+      print: 'Imprimir teclas',
+      save: 'Guardar como PDF',
+      saving: 'Guardando',
+      saved: {
+        desktop: 'Guardado en el Escritorio como',
+        downloads: 'Guardado en la carpeta Descargas como',
+      },
+      show: 'Mostrar en la carpeta',
+      title: 'Teclas de CosmioCraft',
+      listed: (n) => plural(n, '1 tecla', `${n} teclas`),
+      leftOut: (n) =>
+        plural(
+          n,
+          '1 acción no tiene tecla y no figura en la hoja.',
+          `${n} acciones no tienen tecla y no figuran en la hoja.`,
+        ),
+    },
   },
 
   install: {

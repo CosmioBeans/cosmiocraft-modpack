@@ -35,6 +35,9 @@ export const setKey = (name: string, key: string, modifier: string) =>
   window.cosmio.invoke('keys:set', name, key, modifier);
 export const restorePackKey = (name: string) => window.cosmio.invoke('keys:use-pack-key', name);
 export const resetKeys = () => window.cosmio.invoke('keys:reset');
+export const printKeySheet = () => window.cosmio.invoke('keys:print-sheet');
+export const saveKeySheet = () => window.cosmio.invoke('keys:save-sheet');
+export const showKeySheet = () => window.cosmio.invoke('keys:show-sheet');
 export const getHelp = () => window.cosmio.invoke('help:get');
 export const makeReport = () => window.cosmio.invoke('help:make-report');
 export const showReport = () => window.cosmio.invoke('help:show-report');

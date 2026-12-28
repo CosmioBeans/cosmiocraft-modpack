@@ -1,22 +1,62 @@
-// The Controls page: the pack's key layout next to the player's keys, changing a key, and putting keys back to the
-// pack's.
+// The Controls page: the pack's key layout next to the player's keys, changing a key, putting keys back to the
+// pack's, and the keys on a sheet of paper.
 import { ownData, type GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
+import { createReportFiles, type ReportFolders } from './reports.ts';
 import { applyClientSettings } from '../game/client-settings.ts';
 import { backupStamp, readOptions } from '../game/options.ts';
 import { isValidBinding, keyRows, resetKey, resetKeys, setKey } from '../keys/layout.ts';
 import type { Log } from '../log.ts';
 import { RequestError } from '../request-error.ts';
 import type { Tasks } from '../tasks.ts';
+import { PACK_NAME } from '../../shared/app.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import type { ControlsState } from '../../shared/types.ts';
 
 type ControlsHandlers = Pick<
   Handlers,
-  'keys:get' | 'keys:set' | 'keys:use-pack-key' | 'keys:reset'
+  | 'keys:get'
+  | 'keys:set'
+  | 'keys:use-pack-key'
+  | 'keys:reset'
+  | 'keys:print-sheet'
+  | 'keys:save-sheet'
+  | 'keys:show-sheet'
 >;
 
-export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): ControlsHandlers {
+/**
+ * The window's page on paper. In print the page shows the key sheet alone (the Controls page lays it out), so what
+ * is printed here is that sheet.
+ */
+export interface PagePaper {
+  /** Opens the system's print dialog; false when the player closed it. Rejects when printing failed. */
+  print(): Promise<boolean>;
+  /** The page as the bytes of a PDF file. */
+  pdf(): Promise<Uint8Array>;
+}
+
+/** The saved sheet's file name: one file, replaced by the next sheet. */
+export const KEY_SHEET_FILE = `${PACK_NAME} Keys.pdf`;
+
+export interface ControlsParts {
+  game: GameAccess;
+  tasks: Tasks;
+  log: Log;
+  /** Without it (in tests), no sheet is printed or saved. */
+  paper?: PagePaper | undefined;
+  reportFolders: ReportFolders;
+  showItem: (path: string) => void;
+}
+
+export function controlsHandlers(parts: ControlsParts): ControlsHandlers {
+  const { game, tasks, log } = parts;
+  const sheets = createReportFiles({ folders: parts.reportFolders, showItem: parts.showItem });
+
+  function paper(): PagePaper {
+    if (parts.paper === undefined) throw new Error('This app has no page to print');
+    return parts.paper;
+  }
+
   async function state(): Promise<ControlsState> {
     const found = await game.find();
     if (found.state !== 'ready') return { state: found.state };
@@ -91,6 +131,18 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
           found.pack.settings.clientLow,
         );
       }),
+
+    'keys:print-sheet': () => attempt(log, 'Printing the key sheet', () => paper().print()),
+
+    'keys:save-sheet': () =>
+      attempt(log, 'Saving the key sheet', async () =>
+        sheets.save(KEY_SHEET_FILE, await paper().pdf()),
+      ),
+
+    'keys:show-sheet': () => {
+      sheets.show();
+      return Promise.resolve(undefined);
+    },
   };
 }
 

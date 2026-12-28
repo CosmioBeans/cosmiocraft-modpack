@@ -18,6 +18,27 @@
   gap: 4px 24px;
 }
 
+/* The key sheet's two buttons end the line, clear of the status and its reset. */
+.sheetButtons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--size-detail);
+}
+
+.mono {
+  font: 500 var(--size-note)/1.5 var(--font-mono);
+}
+
 /*
  * The groups run down the left; the keys take the rest. Both are framed lists that fill the window's height and
  * scroll inside. On a narrow window the groups go on top and each list has a fixed height.

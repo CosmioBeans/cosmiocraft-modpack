@@ -547,6 +547,11 @@ export async function createComputer(
     },
     logFolder: join(app, 'logs'),
     reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
+    // A browser has no page to hand over: the print dialog counts as used, and the saved sheet is a few bytes.
+    paper: {
+      print: () => Promise.resolve(true),
+      pdf: () => Promise.resolve(Buffer.from('%PDF-1.4\n% The key sheet of the sample pages.\n')),
+    },
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8, system: 'Sample 1.0' },
     checkServer: (address) =>
       Promise.resolve(address === null ? { state: 'no-address' } : world.server(address)),
