@@ -8,13 +8,13 @@ Electron, TypeScript and React. How players use it is in the [players' guide](..
 | Path | What It Is |
 | --- | --- |
 | `src/core/` | The work: the pack's releases and data, installs, updates and repairs, launchers and game folders, keys and settings, the server's status, crashes and the crash rules, game sessions, performance readings, and the app's own updates. Plain Node, never Electron |
-| `src/main/` | Electron's main process: opens the window, locks it down (`security.ts`) and connects the core to the screens (`ipc.ts`) |
+| `src/main/` | Electron's main process: opens the window, locks it down (`security.ts`), connects the core to the screens (`ipc.ts`), and shows the tray icon and the system's notices (`tray.ts`) |
 | `src/preload/` | Gives the screens the requests in `src/shared/ipc.ts`, and nothing else |
 | `src/renderer/` | The screens (React): the pages in `pages/`, the shell, the design tokens and parts in `design/`, and every text in `texts/` |
 | `src/shared/` | What both sides use: the types, the list of requests (`ipc.ts`) and facts about the app and the pack |
 | `tests/` | Vitest tests: the core against stand-in game folders, a stand-in GitHub and the real data in `pack/` |
 | `scripts/` | `npm run dev`, `npm run build` and `npm run pages` (its made-up computer and named states are in `pages/`), how Vite builds each part (`targets.ts`), and the installer's THIRD-PARTY-NOTICES.txt from what the build bundles (`notices.ts`) |
-| `build/` | The icons the installers use (drawn by `tools/draw-brand.py`), and `installer.nsh`, the Windows uninstaller's own step |
+| `build/` | The icons the installers use and the tray icon, which is built into the main process (all drawn by `tools/draw-brand.py`), and `installer.nsh`, the Windows uninstaller's own step |
 | `electron-builder.yml` | The installers: a one-click Windows setup, a Mac `.dmg` and `.zip` for Apple Silicon and Intel, and a Linux AppImage |
 | `CHANGELOG.md` | The app's own versions (tags `app-vX.Y.Z`) |
 

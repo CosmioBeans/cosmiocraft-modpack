@@ -78,6 +78,7 @@ export class SettingsStore {
       launcher: LAUNCHER_IDS.find((l) => l === d.launcher) ?? null,
       gameDir: stringOrNull(d.gameDir),
       minecraftDir: stringOrNull(d.minecraftDir),
+      serverNotices: d.serverNotices === true,
     };
   }
 

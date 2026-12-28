@@ -5,13 +5,14 @@ import { useState } from 'react';
 import { AddressForm } from './AddressForm.tsx';
 import { AppDataRow, CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
 import styles from './Settings.module.css';
-import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
+import { getMemory, openGameFolder, setLanguage, setMemory, setServerNotices } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page, Row, Section } from '../../design/Page.tsx';
 import { Slider } from '../../design/Slider.tsx';
 import { Status } from '../../design/Status.tsx';
+import { Switch } from '../../design/Switch.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { TEXTS, useTexts } from '../../texts/index.tsx';
@@ -40,6 +41,7 @@ export function Settings() {
 
       <Section title={t.settings.server}>
         <ServerRow />
+        {settings.serverAddress !== null && <NoticesRow />}
       </Section>
 
       <Section title={t.settings.app}>
@@ -54,6 +56,28 @@ export function Settings() {
         {info.platform !== 'windows' && <AppDataRow />}
       </Section>
     </Page>
+  );
+}
+
+/** System notices about the server; with them on, the app stays open after its window closes. */
+function NoticesRow() {
+  const t = useTexts();
+  const { info, settings, updateSettings } = useAppData();
+
+  return (
+    <Row
+      label={t.settings.notices}
+      detail={t.settings.noticesDetail[info.platform]}
+      action={
+        <Switch
+          label={t.settings.notices}
+          on={settings.serverNotices}
+          onChange={(on) => {
+            void setServerNotices(on).then(updateSettings);
+          }}
+        />
+      }
+    />
   );
 }
 

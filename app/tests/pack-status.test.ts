@@ -12,6 +12,7 @@ const NO_SETTINGS: Settings = {
   launcher: null,
   gameDir: null,
   minecraftDir: null,
+  serverNotices: false,
 };
 
 const latest = (version: string): Release => ({

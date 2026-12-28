@@ -8,7 +8,7 @@ import {
   type LauncherPlaces,
   type StartProgram,
 } from './game/open-launcher.ts';
-import type { SystemProbe } from './game/running.ts';
+import { checkGame, type SystemProbe } from './game/running.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
 import { packChanges } from './pack/changes.ts';
@@ -33,6 +33,7 @@ import { helpHandlers } from './service/help.ts';
 import { installHandlers } from './service/install.ts';
 import { reinstallHandlers } from './service/reinstall.ts';
 import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
+import { noticeHandlers, type AppTray } from './service/notices.ts';
 import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
 import { createReportFiles } from './service/reports.ts';
@@ -107,6 +108,8 @@ export interface ServiceParts {
   /** Closes the window the player asked to close while a job ran (see app:close). */
   closeWindows?: () => void;
   checkServer?: typeof checkServer;
+  /** The app's tray icon and the system's notices; without it the server notices are only a setting. */
+  tray?: AppTray;
   /** Runs a step when the app quits; synchronous, as the app doesn't wait. */
   onQuit?: (step: () => void) => void;
   now?: () => number;
@@ -284,6 +287,20 @@ export function createService(parts: ServiceParts): Handlers {
     },
 
     'server:status': () => check(settings.current.serverAddress),
+
+    ...noticeHandlers({
+      settings,
+      check,
+      playing: async () => {
+        const { gameDir } = settings.current;
+        if (gameDir === null) return false;
+        return (await checkGame(parts.appInfo.platform, gameDir, parts.probe)).state === 'running';
+      },
+      emit: parts.emit,
+      log,
+      tray: parts.tray,
+      onQuit: parts.onQuit,
+    }),
 
     'link:open': async (url) => {
       if (typeof url !== 'string' || !isAllowedLink(url)) {

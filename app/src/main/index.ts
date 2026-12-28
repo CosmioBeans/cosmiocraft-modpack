@@ -36,6 +36,7 @@ import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '..
 import { connectRequests } from './ipc.ts';
 import { createPagePaper } from './paper.ts';
 import { lockDown } from './security.ts';
+import { createAppTray } from './tray.ts';
 import { appPageUrl, createMainWindow, devServerUrl, loadWindowState } from './window.ts';
 
 /** electron-builder.yml's appId. */
@@ -43,6 +44,8 @@ const APP_ID = 'io.github.cosmiobeans.cosmiocraft';
 
 // The same data folder in development and in the installed app.
 app.setName(APP_NAME);
+// Windows shows a notice only for a program whose id matches a Start Menu shortcut: the setup's shortcut has this one.
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
 function platform(): Platform {
   if (process.platform === 'win32') return 'windows';
@@ -91,6 +94,19 @@ async function start(): Promise<void> {
   // The job running now, as the core tells the screens: the window doesn't close under it without asking.
   let job: RunningTask | null = null;
   let closeAllowed = false;
+  // With the server notices on, a closed window leaves the app running; Quit, from the icon's menu or the system,
+  // closes it.
+  let quitting = false;
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+  const tray = createAppTray({
+    platform: platform(),
+    showWindow,
+    quit: () => {
+      app.quit();
+    },
+  });
   const emit: Emit = (event, payload) => {
     if (event === 'task:state') job = payload as RunningTask | null;
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(event, payload);
@@ -99,8 +115,16 @@ async function start(): Promise<void> {
   app.on('browser-window-created', (_, window) => {
     closeAllowed = false;
     window.on('close', (event) => {
+      if (tray.stays && !quitting && !closeAllowed) {
+        event.preventDefault();
+        window.hide();
+        return;
+      }
       if (job === null || closeAllowed) return;
       event.preventDefault();
+      // The question is asked in the window, and a quit waits for its answer.
+      quitting = false;
+      window.show();
       window.webContents.send('app:close-asked', job);
     });
   });
@@ -215,6 +239,7 @@ async function start(): Promise<void> {
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     paper: createPagePaper(),
+    tray,
     computer: { ...computer, system: `${osType()} ${release()}` },
     onQuit: (step) => {
       app.on('will-quit', step);
@@ -301,6 +326,18 @@ function desktopFolder(): string | null {
   }
 }
 
+/** The app's window in front: shown again when it was hidden or minimized, opened when there is none. */
+function showWindow(): void {
+  const window = BrowserWindow.getAllWindows()[0];
+  if (window === undefined) {
+    createMainWindow();
+    return;
+  }
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
 function macMenu(): Electron.MenuItemConstructorOptions[] {
   return [{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }];
 }
@@ -308,17 +345,13 @@ function macMenu(): Electron.MenuItemConstructorOptions[] {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // A second start shows the app that is already running, also when its window was closed to the tray.
   app.on('second-instance', () => {
-    const window = BrowserWindow.getAllWindows()[0];
-    if (window === undefined) return;
-    if (window.isMinimized()) window.restore();
-    window.focus();
+    if (app.isReady()) showWindow();
   });
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
   });
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
-  });
+  app.on('activate', showWindow);
   void app.whenReady().then(start);
 }

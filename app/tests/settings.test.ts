@@ -15,6 +15,7 @@ describe('settings', () => {
       launcher: null,
       gameDir: null,
       minecraftDir: null,
+      serverNotices: false,
     });
     await store.update({ language: 'es', serverAddress: 'play.example.com' });
     const again = await SettingsStore.open(file);

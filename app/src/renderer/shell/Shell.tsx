@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloseQuestion } from './CloseQuestion.tsx';
 import { NavigationContext, type PagePart } from './navigation.ts';
+import { useServerNotices } from './notices.ts';
 import { PageError } from './PageError.tsx';
 import styles from './Shell.module.css';
 import { Sidebar } from './Sidebar.tsx';
@@ -28,6 +29,7 @@ export function Shell() {
   const main = useRef<HTMLElement>(null);
   const opened = useRef(false);
   const pageTitle = PAGES[current].title(t);
+  useServerNotices();
 
   // The window's title names the page.
   useEffect(() => {

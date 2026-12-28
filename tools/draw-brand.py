@@ -5,6 +5,7 @@ pixel letters, cream with a grass top, whose depth below is the same sky. Both a
 pixel, its color in PALETTE. Change a pixel here, run this tool, and every picture follows:
 
   app/build/icon.png, icon-mac.png           the app's installers (Windows and Linux; a Mac's dark tile)
+  app/build/tray.png, tray@2x.png            the app's icon in the system's tray
   app/src/renderer/shell/brand/*.svg         the app's sidebar
   server/dashboard/web/icon.svg              the dashboard's tab icon
   mods/cosmiocraft/.../textures/menu/        the game's main menu, pause menu and loading screen
@@ -246,6 +247,9 @@ def outputs():
     return [
         ('app/build/icon.png', block_png(1024)),
         ('app/build/icon-mac.png', mac_icon()),
+        # the app's icon in the system's tray, at the usual size and at twice it
+        ('app/build/tray.png', block_png(16)),
+        ('app/build/tray@2x.png', block_png(32)),
         ('app/src/renderer/shell/brand/block.svg', block),
         ('app/src/renderer/shell/brand/wordmark.svg', wordmark_svg()),
         ('server/dashboard/web/icon.svg', block),

@@ -120,7 +120,12 @@ pack needs. The instance's memory is set in that launcher.
   sheet of paper, by group; the saved sheet is `CosmioCraft Keys.pdf` on the desktop, or in the downloads folder where
   there is no desktop. An action without a key has no line on the sheet.
 - **Performance** and **Help** are described below.
-- **Settings** holds the launcher, game folder, game memory, server address, language, and Maintenance.
+- **Settings** holds the launcher, game folder, game memory, server address, language, and Maintenance. **Server
+  Notices**, off at first, has the system show a notice when the server is online again after it was down and when a
+  player joins, by name where the server shares the names; none comes while the game runs on the same computer. With
+  notices on, the app stays open after its window closes and looks at the server once a minute: on Windows and Linux its
+  icon stays in the notification area or system tray, with **Open CosmioCraft** and **Quit** in its menu, and on macOS
+  it stays in the Dock. The app does not start with the computer.
 
 Under Maintenance, **Clean Up Old Files** moves what earlier installs left behind (downloaded releases, helper
 scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle
@@ -267,6 +272,7 @@ server's owner, with:
 - **The app:** on Windows, Settings, **Apps**, **Installed apps**, then **...** next to CosmioCraft, then
   **Uninstall** (on Windows 10: **Apps & features**, CosmioCraft, **Uninstall**). On macOS, move CosmioCraft from
   Applications to the Trash; on Linux, delete the AppImage. This removes the app, not the pack: to remove both,
-  uninstall the pack first. On Windows the uninstall also deletes the app's data folder and log. On macOS and Linux,
+  install the pack first. On Windows the uninstall also deletes the app's data folder and log, and Windows' record of
+  whether the app's notices are allowed. On macOS and Linux,
   delete them before the app itself with **Settings**, Maintenance, **App Data**, which closes the app (what they hold
   is in [privacy.md](privacy.md#what-it-keeps-on-the-computer)).

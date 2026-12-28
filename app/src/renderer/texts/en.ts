@@ -142,6 +142,37 @@ export const en = {
   launcher,
   /** The window's title: the page, then the app. */
   windowTitle: (page: string) => `${page} - CosmioCraft`,
+  /** The menu of the app's icon in the system's tray. */
+  tray: {
+    open: 'Open CosmioCraft',
+    quit: 'Quit',
+  },
+  /** The system's notices about the server. */
+  notices: {
+    back: {
+      title: 'The Server Is Online',
+      body: (address: string, players: number) =>
+        players === 0
+          ? `${address} answers again. Nobody is online yet.`
+          : `${address} answers again. ${players === 1 ? '1 player is' : `${players} players are`} online.`,
+    },
+    joined: {
+      /** The first players by name, and how many more; without names, all of them are counted. */
+      title: (names: readonly string[], others: number) => {
+        if (names.length === 0) {
+          return others === 1
+            ? 'A Player Joined the Server'
+            : `${others} Players Joined the Server`;
+        }
+        if (others > 0) return `${names.join(', ')} and ${others} More Joined the Server`;
+        const last = names.at(-1) ?? '';
+        if (names.length === 1) return `${last} Joined the Server`;
+        return `${names.slice(0, -1).join(', ')} and ${last} Joined the Server`;
+      },
+      body: (address: string, players: number) =>
+        `${players === 1 ? '1 player is' : `${players} players are`} online at ${address}.`,
+    },
+  },
   jobs: {
     kinds: {
       install: 'Installing the Pack',
@@ -666,6 +697,14 @@ export const en = {
     memorySaved: (gb: number) => `Saved. The game uses ${gb} GB from its next start.`,
     server: 'Server',
     serverAddress: 'Server Address',
+    notices: 'Server Notices',
+    noticesDetail: {
+      windows:
+        'A system notice when the server is online again or a player joins, except while the game runs on this computer. With notices on, the app stays in the notification area after its window closes; its icon there has Quit.',
+      mac: 'A system notice when the server is online again or a player joins, except while the game runs on this computer. With notices on, the app stays open in the Dock after its window closes.',
+      linux:
+        'A system notice when the server is online again or a player joins, except while the game runs on this computer. With notices on, the app stays in the system tray after its window closes; its icon there has Quit.',
+    } satisfies Record<Platform, string>,
     change: 'Change',
     app: 'App',
     language: 'Language',

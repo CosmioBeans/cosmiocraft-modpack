@@ -71,6 +71,8 @@ export interface Settings {
   gameDir: string | null;
   /** A Minecraft folder other than the usual one, or null for the usual one. */
   minecraftDir: string | null;
+  /** System notices about the server; with them on, the app stays open after its window closes. */
+  serverNotices: boolean;
 }
 
 /** One change of a release, as plain text, with the points listed under it. */
@@ -150,6 +152,25 @@ export type ServerStatus =
       day: number | null;
     }
   | { state: 'offline'; address: string; problem: ServerProblem };
+
+/** What the app's watch of the server found worth telling, for the screens to word. */
+export type ServerNotice =
+  /** The server answers again after it was down or in maintenance. */
+  | { kind: 'back'; address: string; playersOnline: number }
+  /** Players joined: the first of them by name, the rest counted. Without names, all of them are counted. */
+  | { kind: 'joined'; address: string; playersOnline: number; names: string[]; others: number };
+
+/** A notice as the system shows it. */
+export interface NoticeText {
+  title: string;
+  body: string;
+}
+
+/** The menu of the app's icon in the system's tray. */
+export interface TrayLabels {
+  open: string;
+  quit: string;
+}
 
 /** What changes from the installed version to another, by name, for Home to show before it is installed. */
 export interface PackChanges {

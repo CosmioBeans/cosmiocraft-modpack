@@ -137,6 +137,34 @@ export const es: Texts = {
   launcher,
   /** The window's title: the page, then the app. */
   windowTitle: (page) => `${page} - CosmioCraft`,
+  tray: {
+    open: 'Abrir CosmioCraft',
+    quit: 'Salir',
+  },
+  notices: {
+    back: {
+      title: 'El servidor está en línea',
+      body: (address, players) => {
+        if (players === 0) return `${address} responde de nuevo. Todavía no hay nadie en línea.`;
+        return `${address} responde de nuevo. Hay ${players === 1 ? '1 jugador' : `${players} jugadores`} en línea.`;
+      },
+    },
+    joined: {
+      title: (names, others) => {
+        if (names.length === 0) {
+          return others === 1
+            ? 'Entró un jugador al servidor'
+            : `Entraron ${others} jugadores al servidor`;
+        }
+        if (others > 0) return `${names.join(', ')} y ${others} más entraron al servidor`;
+        const last = names.at(-1) ?? '';
+        if (names.length === 1) return `${last} entró al servidor`;
+        return `${names.slice(0, -1).join(', ')} y ${last} entraron al servidor`;
+      },
+      body: (address, players) =>
+        `Hay ${players === 1 ? '1 jugador' : `${players} jugadores`} en línea en ${address}.`,
+    },
+  },
   jobs: {
     kinds: {
       install: 'Instalando el pack',
@@ -662,6 +690,14 @@ export const es: Texts = {
     memorySaved: (gb) => `Guardado. El juego usa ${gb} GB a partir del próximo inicio.`,
     server: 'Servidor',
     serverAddress: 'Dirección del servidor',
+    notices: 'Avisos del servidor',
+    noticesDetail: {
+      windows:
+        'Un aviso del sistema cuando el servidor vuelve a estar en línea o entra un jugador, salvo mientras el juego está abierto en esta computadora. Con los avisos activados, la aplicación queda en el área de notificaciones al cerrar la ventana; su ícono ahí tiene Salir.',
+      mac: 'Un aviso del sistema cuando el servidor vuelve a estar en línea o entra un jugador, salvo mientras el juego está abierto en esta computadora. Con los avisos activados, la aplicación queda abierta en el Dock al cerrar la ventana.',
+      linux:
+        'Un aviso del sistema cuando el servidor vuelve a estar en línea o entra un jugador, salvo mientras el juego está abierto en esta computadora. Con los avisos activados, la aplicación queda en la bandeja del sistema al cerrar la ventana; su ícono ahí tiene Salir.',
+    },
     change: 'Cambiar',
     app: 'Aplicación',
     language: 'Idioma',

@@ -25,6 +25,7 @@ import type {
   LeftoverView,
   LiveState,
   MemoryInfo,
+  NoticeText,
   Outcome,
   PackChanges,
   PackStatus,
@@ -37,10 +38,12 @@ import type {
   ReinstallSummary,
   SavedReport,
   ScreenshotsState,
+  ServerNotice,
   ServerStatus,
   SessionsState,
   Settings,
   TaskProgress,
+  TrayLabels,
   UninstallInfo,
   UninstallSummary,
 } from './types.ts';
@@ -63,6 +66,12 @@ export interface Requests {
   'settings:set-language': { args: [language: Language]; result: Settings };
   /** null forgets the address. */
   'settings:set-server-address': { args: [address: string | null]; result: Settings };
+  /** Turns the system notices about the server on or off, and with them the app's stay after its window closes. */
+  'settings:set-server-notices': { args: [on: boolean]; result: Settings };
+  /** The menu of the app's tray icon, in the player's language. */
+  'tray:set-labels': { args: [labels: TrayLabels]; result: undefined };
+  /** Shows a notice the screens worded from a 'server:notice'. */
+  'notice:show': { args: [notice: NoticeText]; result: undefined };
   'pack:status': { args: []; result: PackStatus };
   /** What changes from the installed version to another; null when either one's data can't be had. */
   'pack:changes': { args: [version: string]; result: PackChanges | null };
@@ -222,6 +231,9 @@ const CHANNEL_SET: Record<Channel, true> = {
   'settings:get': true,
   'settings:set-language': true,
   'settings:set-server-address': true,
+  'settings:set-server-notices': true,
+  'tray:set-labels': true,
+  'notice:show': true,
   'pack:status': true,
   'pack:release': true,
   'pack:changes': true,
@@ -310,6 +322,8 @@ export interface Events {
   'app:close-asked': RunningTask;
   'app-update:state': AppUpdateState;
   'performance:state': PerformanceState;
+  /** The watch of the server found something to tell; the screens word it and ask for the notice. */
+  'server:notice': ServerNotice;
 }
 
 export type EventName = keyof Events;
@@ -319,6 +333,7 @@ const EVENT_SET: Record<EventName, true> = {
   'task:state': true,
   'app:close-asked': true,
   'app-update:state': true,
+  'server:notice': true,
   'performance:state': true,
 };
 

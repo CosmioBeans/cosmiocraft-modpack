@@ -30,12 +30,14 @@ Mojang's and NeoForge's servers. The Minecraft launcher is a separate program wi
 
 ### The Server's Status
 
-With a server address saved, Home asks that server for its status every minute while Home is open, as the game's
-server list does: a Minecraft status request over TCP, not a web request. As in the game, a name without a port may
-first be looked up in DNS for the server's own record. The answer holds whether the server is online, who is playing,
-and its message and icon; CosmioCraft server tools add a `cosmiocraft` object with the pack version, a planned
-restart, the maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds
-nothing private. The server sees the computer's IP address.
+With a server address saved, Home asks that server for its status every minute while Home is open, as the game's server
+list does: a Minecraft status request over TCP, not a web request. As in the game, a name without a port may first be
+looked up in DNS for the server's own record. The answer holds whether the server is online, who is playing, and its
+message and icon; CosmioCraft server tools add a `cosmiocraft` object with the pack version, a planned restart, the
+maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds nothing private.
+The server sees the computer's IP address. With **Server Notices** on in Settings, the app asks the same once a minute
+for as long as it runs, also after its window closes; a notice is made on the computer from the answer and goes nowhere
+else.
 
 ### The Log Upload
 
@@ -60,8 +62,8 @@ longer than mclo.gs keeps (25,000 lines) is sent as its first 2,000 lines and it
 
 - **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
   macOS, `~/.config/CosmioCraft` on Linux):
-  - `settings.json`: the language, server address, launcher, and game and Minecraft folders (a file the app can't
-    read is kept beside it as `settings.json.damaged`);
+  - ettings.json`: the language, server address, launcher, game and Minecraft folders, and whether server notices are on
+    (a file the app can't read is kept beside it as `settings.json.damaged`);
   - `window.json`: the window's size and place;
   - `cache`: each release's pack data (for use while GitHub can't be reached), GitHub's list of releases, and the
     NeoForge installer;

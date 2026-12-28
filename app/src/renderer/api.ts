@@ -1,15 +1,18 @@
 // The screens' only way to the computer: the requests in src/shared/ipc.ts, through the preload.
 import type { CosmioApi } from '../shared/ipc.ts';
 import type {
-  CrashFix,
   CheckKind,
+  CrashFix,
   GraphicsLevel,
-  PerformanceState,
   InstallAnswers,
   InstallChoice,
   Language,
+  NoticeText,
+  PerformanceState,
   RunningTask,
+  ServerNotice,
   TaskProgress,
+  TrayLabels,
 } from '../shared/types.ts';
 import type { AppUpdateState } from '../shared/update.ts';
 
@@ -25,6 +28,13 @@ export const setLanguage = (language: Language) =>
   window.cosmio.invoke('settings:set-language', language);
 export const setServerAddress = (address: string | null) =>
   window.cosmio.invoke('settings:set-server-address', address);
+export const setServerNotices = (on: boolean) =>
+  window.cosmio.invoke('settings:set-server-notices', on);
+export const setTrayLabels = (labels: TrayLabels) =>
+  window.cosmio.invoke('tray:set-labels', labels);
+export const showNotice = (notice: NoticeText) => window.cosmio.invoke('notice:show', notice);
+export const onServerNotice = (listener: (notice: ServerNotice) => void) =>
+  window.cosmio.on('server:notice', listener);
 export const getPackStatus = () => window.cosmio.invoke('pack:status');
 export const checkRelease = (version: string) => window.cosmio.invoke('pack:release', version);
 export const getPackChanges = (version: string) => window.cosmio.invoke('pack:changes', version);
