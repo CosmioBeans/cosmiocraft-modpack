@@ -15,7 +15,9 @@ Reads every Markdown file that git tracks. This fails (exit 1) when:
   - a heading or a table's header cell is not in Title Case (tools/titles.py has the rule). Code spans, file names
     and the small words inside a name stay as written;
   - a name in bold is a label of the app or of the dashboard written in other letters than the screen has it
-    (**Open the launcher** for the button Open the Launcher): a reader looks for the name as the guide gives it.
+    (**Open the launcher** for the button Open the Launcher): a reader looks for the name as the guide gives it;
+  - the short changelog, docs/changes.md, lacks a release of a changelog, gives one another date, or has a line
+    that is not of its one form (tools/changes.py has the rule).
 
 Changelogs are history: their links and headings are checked, and their paths and commands are not, since a past
 entry names files that were there then.
@@ -25,6 +27,7 @@ documents (docs/keys.md, docs/mods.md) in step with the pack's data.
 """
 import json, os, re, subprocess, sys
 
+import changes   # tools/changes.py
 from titles import problems as name_problems, title_case   # tools/titles.py
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -286,6 +289,7 @@ def main():
             problems += path_problems(doc, text, files, dirs, git_ignored)
             problems += command_problems(doc, text, files, read, npm_scripts)
             problems += label_problems(doc, text, known)
+    problems += changes.problems(read)
     for problem in problems:
         print(problem)
     print(f"guides: {len(docs)} documents, {links} links, {paths} paths and {commands} commands checked, "

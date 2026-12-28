@@ -131,7 +131,7 @@ def repository(args):
 def changelog_top(dev=False):
     """The newest dated section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
     "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes. Only a dev
-    build may have an "## [Unreleased]" section above it."""
+    build may have an "## [Unreleased]" section above it. The version must have its section in docs/changes.md."""
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         text = f.read()
     heads = list(re.finditer(r"^## .*$", text, re.M))
@@ -157,6 +157,11 @@ def changelog_top(dev=False):
     if not link or not re.fullmatch(want, link.group(1)):
         sys.exit(f"CHANGELOG.md needs the link reference '[{version}]: https://github.com/OWNER/NAME/releases/tag/"
                  f"v{version}' at the end, next to the others.")
+    short = load_module("changes", "changes.py")
+    with open(os.path.join(ROOT, *short.FILE.split("/")), encoding="utf-8") as f:
+        if not short.has_section(f.read(), "pack", version, m.group(2)):
+            sys.exit(f"{short.FILE} needs the section '{short.heading('pack', version, m.group(2))}', with one line "
+                     f"for each change of this release (tools/changes.py has the form).")
     end = heads[1].start() if len(heads) > 1 else len(text)
     body = text[heads[0].end():end].strip()
     return version, re.sub(r"(\n\[[^\]]+\]: \S+[ \t]*)+$", "", body).strip() + "\n"

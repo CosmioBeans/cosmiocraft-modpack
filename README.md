@@ -69,6 +69,48 @@ The [server guide](docs/server.md) covers each of these.
   and in space, each with a music disc; generated from [`pack/music.json`](pack/music.json).
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.
 
+## Changelog
+
+The newest release of the pack and of the app, with one line for each change. [Changes in Short](docs/changes.md) has
+every release this way, and [CHANGELOG.md](CHANGELOG.md) and [app/CHANGELOG.md](app/CHANGELOG.md) have the notes in
+full.
+
+<!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
+
+### Pack 1.12.4 (2026-12-28)
+
+With the CosmioCraft mod 0.2.26.
+
+- **Fixed** (Players): The chat no longer covers the armor: it ends above the hearts, the armor and the food. [1.12.4]
+- **Changed** (Players): The oxygen left in a space suit is a row above the food, clear of a held gun's picture.
+  [1.12.4]
+- **Changed** (Players): The faces of a voice chat group stand in the lower left corner, clear of the minimap. [1.12.4]
+- **Added** (Players): Switches for the pack's main menu, pause menu, loading screen, item links and its two chat notes.
+  [1.12.4]
+- **Changed** (Players): Six more windows are dark: the Bumblezone's two, Better Archeology's table, Supplementaries'
+  cannon, Create's toolbox and redstone requester. [1.12.4]
+- **Changed** (Players): The quest book is drawn in the pack's night blue. [1.12.4]
+- **Added** (Players): A switch for each sky the pack draws, and one for the cube suns and planets. [1.12.4]
+- **Fixed** (Players): A hanging sign of Vinery's dark cherry wood no longer crashes the game ([Let's Do] Foundation
+  1.1.5). [1.12.4]
+- **Fixed** (Servers): An update that changes none of the server's files keeps a backup, so a rollback undoes that
+  update and not the one before it. [1.12.4]
+- **Added** (Contributors): A check of the HUD, `tools/check-hud.py`, names parts that share a place. [1.12.4]
+- **Added** (Contributors): A check holds the quest book's chapter list to a picture per chapter and one order inside a
+  group. [1.12.4]
+- **Changed** (Contributors): The mod's skies are one list: a new world's sky is one class and one line. [1.12.4]
+- **Added** (Contributors): A check of the windows, `tools/check-windows.py`, measures how light every block's window
+  is. [1.12.4]
+
+### App 0.7.17 (2026-12-28)
+
+- **Added** (App): The pack's settings reach EMI's settings file. [app 0.7.17]
+
+[1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
+[app 0.7.17]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.17
+
+<!-- changes:end -->
+
 ## Repository Layout
 
 | Path | Contents |
@@ -78,7 +120,7 @@ The [server guide](docs/server.md) covers each of these.
 | `server/` | The server's install, update, uninstall and dashboard scripts, and the dashboard and updater (`server/dashboard/`, Java) |
 | `mods/` | The pack's own two mods, `cosmiocraft` (both sides) and `cosmiocraft_server` (server tools) |
 | `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs and check the guides, and build and sign releases |
-| `docs/` | Guides for players and server owners, and the generated mod, key and music lists |
+| `docs/` | Guides for players and server owners, the short changelog, and the generated mod, key and music lists |
 
 Releases are built by GitHub Actions from version tags; see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems
 are reported privately: see [SECURITY.md](SECURITY.md).

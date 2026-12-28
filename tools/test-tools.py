@@ -12,7 +12,8 @@ app, the dashboard and the server scripts hold, and the sample releases in tools
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
 tools/sign-release.py compares a release with a build, what tools/check-keys.py makes of a game's key list, and
 what tools/check-hud.py makes of a game's measurements of the HUD and tools/check-windows.py of its
-measurements of the windows, and the pictures tools/draw-brand.py draws for the quest book.
+measurements of the windows, the pictures tools/draw-brand.py draws for the quest book, and the form of the short
+changelog, docs/changes.md, with its block in README.md.
 """
 import copy, gzip, hashlib, importlib.util, io, json, os, re, shutil, sys, tarfile, tempfile, types, unittest, zipfile
 
@@ -43,6 +44,7 @@ words = load_module("words", "words.py")
 build_sources = load_module("build_sources", "build-sources.py")
 build_music = load_module("build_music", "build-music.py")
 check_crash_rules = load_module("check_crash_rules", "check-crash-rules.py")
+changes = load_module("changes", "changes.py")
 
 
 def read_json(*parts):
@@ -1308,6 +1310,109 @@ class Docs(unittest.TestCase):
         text = make_docs.mods_markdown(read_json("pack", "mods.json"))
         self.assertIn("## With an Optional Extra", text)
         self.assertIn("[Colorwheel](https://modrinth.com/mod/colorwheel)", text)
+
+
+class ShortChangelog(unittest.TestCase):
+    PAGE = "https://github.com/Owner/pack/releases/tag/"
+    SHORT = "\n".join([
+        "# Changes in Short", "", "- **Added** is new: this line explains the list and is no change.", "",
+        "## The Pack", "", "### Pack 1.2.0 (2026-12-31)", "", "With the mod 0.3.0.", "",
+        "- **Added** (Players): A new chapter with 27 quests. [1.2.0]",
+        "- **Fixed** (Servers): A rollback undoes the update before it, which runs on over",
+        "  a second line. [1.2.0]", "",
+        "### Pack 1.1.0 (2026-12-01)", "", "- **Removed** (Contributors): A tool nothing ran. [1.1.0]", "",
+        "## The App", "", "### App 0.2.0 (2026-12-30)", "", "- **Changed** (App): Home opens sooner. [app 0.2.0]", "",
+        f"[1.2.0]: {PAGE}v1.2.0", f"[1.1.0]: {PAGE}v1.1.0", f"[app 0.2.0]: {PAGE}app-v0.2.0", ""])
+    PACK = ("# Changelog\n\n## [Unreleased]\n\n## [1.2.0] - 2026-12-31\n\n## [1.1.0] - 2026-12-01\n\n"
+            "## [1.0.0] - 2026-11-01\n")
+    APP = "# Changelog\n\n## [0.2.0] - 2026-12-30\n\n## [0.1.0] - 2026-11-02\n"
+
+    def read(self, short=None, pack=None, app=None):
+        files = {"docs/changes.md": short or self.SHORT, "CHANGELOG.md": pack or self.PACK,
+                 "app/CHANGELOG.md": app or self.APP}
+        return files.__getitem__
+
+    def test_the_repository_s_list_is_in_order(self):
+        def read(path):
+            with open(os.path.join(ROOT, *path.split("/")), encoding="utf-8") as f:
+                return f.read()
+
+        self.assertEqual(changes.problems(read), [])
+        sections, _ = changes.parse(read(changes.FILE))
+        self.assertGreater(len(sections), 20)
+        # README.md shows the newest release of the pack and of the app as the list has them.
+        self.assertEqual(make_docs.readme_with_changes(read("README.md"), read(changes.FILE)), read("README.md"))
+
+    def test_sections_and_lines(self):
+        sections, problems = changes.parse(self.SHORT)
+        self.assertEqual(problems, [])
+        self.assertEqual([(s["kind"], s["version"], s["date"], len(s["lines"])) for s in sections],
+                         [("pack", "1.2.0", "2026-12-31", 2), ("pack", "1.1.0", "2026-12-01", 1),
+                          ("app", "0.2.0", "2026-12-30", 1)])
+        self.assertEqual(sections[0]["note"], ["With the mod 0.3.0."])
+        self.assertEqual(sections[0]["lines"][1], (
+            "Fixed", "Servers", "A rollback undoes the update before it, which runs on over a second line."))
+        # The releases before the list's first one are in the changelogs alone.
+        self.assertEqual(changes.problems(self.read()), [])
+
+    def test_a_line_of_another_form(self):
+        for good, bad, says in (
+                ("**Added** (Players)", "**New** (Players)", "the mark is one of"),
+                ("**Added** (Players)", "**Added** (Everyone)", "a change is for one of"),
+                ("**Added** (Players)", "**Added** (App)", "App is for the app's releases"),
+                ("**Changed** (App)", "**Changed** (Players)", "App is for the app's releases"),
+                ("27 quests. [1.2.0]", "27 quests [1.2.0]", "ends with a full stop"),
+                ("27 quests. [1.2.0]", "27 quests. [1.1.0]", "ends with its release's reference, [1.2.0]"),
+                ("27 quests. [1.2.0]", "27 quests.", "a line is '- **Mark** (For): One sentence. [reference]'"),
+                ("### Pack 1.1.0 (2026-12-01)", "### 1.1.0", "a release's heading is"),
+                ("### App 0.2.0 (2026-12-30)", "### Pack 0.2.0 (2026-12-30)", "stands under '## The Pack'")):
+            self.assertIn(good, self.SHORT)
+            problems = changes.parse(self.SHORT.replace(good, bad))[1]
+            self.assertTrue(any(says in problem for problem in problems), (bad, problems))
+        outside = self.SHORT.replace("### Pack 1.2.0 (2026-12-31)\n\nWith the mod 0.3.0.\n\n", "")
+        self.assertTrue(any("under no release's heading" in problem for problem in changes.parse(outside)[1]))
+
+    def test_the_list_follows_the_changelogs(self):
+        def problems(**files):
+            return changes.problems(self.read(**files))
+
+        newer = self.PACK.replace("## [1.2.0]", "## [1.3.0] - 2027-01-02\n\n## [1.2.0]")
+        self.assertEqual(problems(pack=newer), [
+            "docs/changes.md: CHANGELOG.md has 1.3.0 of 2027-01-02, which has no section "
+            "'### Pack 1.3.0 (2027-01-02)'"])
+        self.assertEqual(problems(app=self.APP.replace("2026-12-30", "2026-12-29")), [
+            "docs/changes.md: App 0.2.0 is of 2026-12-29 in app/CHANGELOG.md, not of 2026-12-30"])
+        self.assertEqual(problems(pack=self.PACK.replace("## [1.1.0] - 2026-12-01\n\n", "")), [
+            "docs/changes.md: Pack 1.1.0 is no dated section of CHANGELOG.md"])
+        swapped = self.SHORT.replace("### Pack 1.2.0", "### Pack 9.9.9").replace("### Pack 1.1.0", "### Pack 1.2.0") \
+            .replace("### Pack 9.9.9", "### Pack 1.1.0")
+        self.assertIn("docs/changes.md: the releases under '## The Pack' stand newest first, each once",
+                      problems(short=swapped))
+        self.assertEqual(problems(short=self.SHORT.replace(f"[1.1.0]: {self.PAGE}v1.1.0", "")), [
+            "docs/changes.md: Pack 1.1.0 needs the link reference '[1.1.0]: "
+            "https://github.com/OWNER/NAME/releases/tag/v1.1.0' at the end"])
+        self.assertIn("docs/changes.md: no release under '## The App'",
+                      problems(short=self.SHORT.split("## The App")[0]))
+        self.assertTrue(changes.has_section(self.SHORT, "pack", "1.2.0", "2026-12-31"))
+        self.assertFalse(changes.has_section(self.SHORT, "pack", "1.2.0", "2026-12-30"))
+        self.assertFalse(changes.has_section(self.SHORT, "app", "1.2.0", "2026-12-31"))
+
+    def test_the_block_in_the_readme(self):
+        block = changes.readme_block(self.SHORT)
+        self.assertEqual(block.split("\n"), [
+            changes.BLOCK_START, "", "### Pack 1.2.0 (2026-12-31)", "", "With the mod 0.3.0.", "",
+            "- **Added** (Players): A new chapter with 27 quests. [1.2.0]",
+            "- **Fixed** (Servers): A rollback undoes the update before it, which runs on over a second line. [1.2.0]",
+            "", "### App 0.2.0 (2026-12-30)", "", "- **Changed** (App): Home opens sooner. [app 0.2.0]", "",
+            f"[1.2.0]: {self.PAGE}v1.2.0", f"[app 0.2.0]: {self.PAGE}app-v0.2.0", "", changes.BLOCK_END])
+        readme = f"# Pack\n\n## Changelog\n\n{changes.BLOCK_START}\nold\n{changes.BLOCK_END}\n\n## License\n"
+        written = make_docs.readme_with_changes(readme, self.SHORT)
+        self.assertEqual(written, f"# Pack\n\n## Changelog\n\n{block}\n\n## License\n")
+        self.assertEqual(make_docs.readme_with_changes(written, self.SHORT), written)
+        with self.assertRaises(SystemExit):
+            make_docs.readme_with_changes("# Pack\n", self.SHORT)
+        long = changes.bullet("Changed", "Players", "word " * 40 + "end.", "1.2.0").split("\n")
+        self.assertTrue(all(len(line) <= changes.WIDTH for line in long) and long[1].startswith("  "))
 
 
 def other(kind="json", **more):

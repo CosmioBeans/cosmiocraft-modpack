@@ -81,6 +81,7 @@ What has gone wrong, and what catches it now:
 | A second word for a thing the screens already name (**Try Again** beside **Retry**, "latest" beside "newest") | `tools/test-tools.py`, with the list in `tools/words.py` |
 | A setting of the CosmioCraft mod's settings screen without its name or its explanation, in English or Spanish | `tools/test-tools.py` |
 | A world with a sky of the mod's that `planet_shaders.json` lacks or calls something else, a world that file gives the star map without a sky, or a sky without its switch's texts | the mod's unit test `SkiesTest` |
+| A release whose changes the short changelog lacks, a line there of another form, or a README that shows an older release as the newest | `tools/check-docs.py`, `tools/make-docs.py --check` and `tools/build-release.py`, by `tools/changes.py` |
 | A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
@@ -470,6 +471,14 @@ each mod's own `docs` folder. They describe what exists now, in the present tens
 makes wrong in the same commit, and the changelog says what changed. `docs/keys.md` and `docs/mods.md` are written
 by `tools/make-docs.py`, never by hand.
 
+[docs/changes.md](docs/changes.md) is the short changelog: every release with one line for each change, for a reader who
+looks the releases over. A line is written by hand with the release's notes and has one form, a mark (**Added**,
+**Changed**, **Fixed**, **Removed**), who the change is for (**Players**, **Servers**, **Contributors**, **App**), one
+or two plain sentences and the release's link reference: `- **Fixed** (Players): The chat no longer covers the armor.
+[1.12.4]`. `tools/changes.py` holds the form, `tools/check-docs.py` fails for a release of a changelog that has no
+section there, and `tools/make-docs.py` copies the newest release of the pack and of the app into the block of
+README.md's Changelog.
+
 `python tools/check-docs.py` reads every Markdown file and fails when a link leads to a file or a heading that isn't
 there, when a path in a code span leads nowhere, when a command names a script of `tools/` or an option the script
 doesn't read, when `npm run` names a script that `app/package.json` lacks, or when a name in bold is a label of the app
@@ -518,18 +527,23 @@ ones, which go in with a change of their own.
 1. Rename the `## [Unreleased]` section at the top of [CHANGELOG.md](CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or
    add that section), and add its link
    (`[x.y.z]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/vx.y.z`) at the bottom.
-2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
-3. The release workflow runs every check but the app's on macOS, builds the zip, the tar.gz and `SHA256SUMS`, and
+2. Add the release to [docs/changes.md](docs/changes.md) under The Pack, as `### Pack x.y.z (YYYY-MM-DD)` with one line
+   for each change and its link reference at the end ([Guides](#guides)), and run `python tools/make-docs.py`, which
+   puts that section on the front page. `tools/build-release.py` refuses a version without it.
+3. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
+4. The release workflow runs every check but the app's on macOS, builds the zip, the tar.gz and `SHA256SUMS`, and
    publishes them as the GitHub release with the changelog section as its notes. A pack release publishes no app,
    and its run would wait for as long as GitHub has no macOS runner free; the push to `main` runs the app's checks
    on all three systems.
-4. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
+5. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
    checks, signs and publishes it ([Signed Releases](#signed-releases)).
 
 The app has its own versions:
 
 1. Set `"version"` in `app/package.json` (and `app/package-lock.json`), and rename the `## [Unreleased]` section at
-   the top of [app/CHANGELOG.md](app/CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or add that section).
+   the top of [app/CHANGELOG.md](app/CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or add that section). Add the
+   release to [docs/changes.md](docs/changes.md) under The App, as `### App x.y.z (YYYY-MM-DD)`, with its link
+   reference `[app x.y.z]`.
 2. Commit, then tag and push: `git tag app-vx.y.z && git push origin main app-vx.y.z`. The tag must be on `main`.
 3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe`, the Mac `.dmg` and `.zip` for Apple
    Silicon and Intel and the Linux AppImage, with their `SHA256SUMS`, and publishes them as a separate release (a

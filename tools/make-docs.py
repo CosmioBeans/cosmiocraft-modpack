@@ -2,11 +2,14 @@
 """Writes the documents made from the pack's data, so they never drift from it.
 
     tools/make-docs.py           write docs/keys.md (from pack/keybinds.json), docs/mods.md (from pack/mods.json)
-                                 and docs/music.md (from pack/music.json)
+                                 and docs/music.md (from pack/music.json), and the newest releases' block of
+                                 README.md (from docs/changes.md)
     tools/make-docs.py --check   only report whether they are out of date (exit 1 if so; CI runs this)
 """
 import json, os, re, sys
 from urllib.parse import urlparse
+
+import changes   # tools/changes.py
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -243,6 +246,21 @@ def music_markdown(music, pack_name):
     return "\n".join(out)
 
 
+def read_text(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+def readme_with_changes(readme, short):
+    """README.md with the newest release of the pack and of the app, as docs/changes.md has them, between the
+    block's two marks."""
+    text = changes.with_block(readme, changes.readme_block(short))
+    if text is None:
+        sys.exit(f"README.md needs the block for the newest releases' changes: a line {changes.BLOCK_START!r} and, "
+                 f"below it, a line {changes.BLOCK_END!r}.")
+    return text
+
+
 def outputs():
     manifest = load("pack", "mods.json")
     keybinds = load("pack", "keybinds.json")
@@ -250,6 +268,7 @@ def outputs():
         os.path.join("docs", "keys.md"): keys_markdown(keybinds, manifest["name"]),
         os.path.join("docs", "mods.md"): mods_markdown(manifest),
         os.path.join("docs", "music.md"): music_markdown(load("pack", "music.json"), manifest["name"]),
+        "README.md": readme_with_changes(read_text("README.md"), read_text(*changes.FILE.split("/"))),
     }
 
 
