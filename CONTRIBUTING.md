@@ -19,7 +19,7 @@ python tools/make-docs.py                # regenerates docs/keys.md, docs/mods.m
 python tools/build-music.py --check      # the music list, and the mod's disc files against it
 python tools/build-sources.py            # regenerates where items come from, for the recipe viewer's pages
 python tools/check-docs.py               # the guides: every link, path, command and option they name exists
-python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
+python tools/draw-brand.py --check       # the pack's icon and name, and the quest book's night, as drawn
 python tools/test-tools.py               # the tools' own tests
 python tools/check-upkeep.py             # before a release: mods whose project was given up, and newer files
 python tools/build-release.py dev        # a test release in dist/
@@ -65,6 +65,7 @@ What has gone wrong, and what catches it now:
 | A quest for an item that nothing makes or drops | `tools/check-quests.py`; accepted in `pack/quests/item-sources.toml` |
 | A quest for an item that drops only with a certain tool, without a word about the tool | `tools/check-quests.py`; `pack/quests/tool-drops.toml` |
 | A broken quest book: a loop, a duplicate key, a bad reward, a text for a quest that is gone | `tools/build-quests.py --check` |
+| Two chapters with one picture in the quest book's list, or a chapter that needs one listed below it in its group | `tools/build-quests.py --check` |
 | A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | Two parts of the HUD in one place: a line of chat on the armor, one mod's display on another's | `tools/check-hud.py`, with the log of a test game; accepted in `pack/hud.json` |

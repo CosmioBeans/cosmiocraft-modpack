@@ -114,6 +114,11 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "!xaeroworldmap:*",
             "!tacz:*",
             "!lrtactical:*",
+            // FTB Quests draws a quest from white shapes that it colors itself, the same dark gray for every quest.
+            // Two of them take the night's blues (OWN_COLORS); the third, a quest's rim, takes its color from the
+            // mod's theme file for the quest book (QuestBookLook).
+            "ftbquests:textures/shapes/*/shape.png",
+            "ftbquests:textures/shapes/*/background.png",
             // Timeless and Classics Zero draws its display over the world and the screen that fits a gun dark by
             // itself. The two sheets of its table's menu are light panels: they take the look, and with them the
             // menus of every table that mods and gun packs add, which are drawn from the same sheets.
@@ -152,7 +157,12 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             // Create's requester: the tan of its row of slots and the dark frame around it become shades of the
             // panel's red-brown, the tan a little darker than a panel is, so the slots stay plain.
             own("create:textures/gui/requester.png", false, 0xB59370, 0xA87A68, 0xA27C60, 0xA27260, 0x603D39,
-                    0x604439, 0x4A2D31, 0x4A352D));
+                    0x604439, 0x4A2D31, 0x4A352D),
+            // FTB Quests' shapes of a quest are white. It draws the first at an eighth of its color, so the white
+            // becomes the sky's hue at its brightest, which that eighth turns into the night. The second lies over
+            // it as a sheen, and its white becomes the sky's lightest blue.
+            own("ftbquests:textures/shapes/*/shape.png", true, 0xFFFFFF, 0x4673FF),
+            own("ftbquests:textures/shapes/*/background.png", true, 0xFFFFFF, 0x2A477F));
 
     /**
      * Screens that stay light or write in dark colors on a color of their own: signs, books, and the pack's menus,

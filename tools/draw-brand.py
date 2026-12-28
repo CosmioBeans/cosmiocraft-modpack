@@ -9,6 +9,7 @@ pixel, its color in PALETTE. Change a pixel here, run this tool, and every pictu
   server/dashboard/web/icon.svg              the dashboard's tab icon
   mods/cosmiocraft/.../textures/menu/        the game's main menu, pause menu and loading screen
   mods/cosmiocraft/.../icons/                the game window's icon, and the server list's for a server without its own
+  mods/cosmiocraft/.../textures/gui/quest_book/   the quest book's night: its sky, its panels and their frame
 
   python tools/draw-brand.py           draw them all
   python tools/draw-brand.py --check   only say whether the files match these pixels
@@ -235,6 +236,7 @@ def social():
 
 MENU = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/menu/'
 ICONS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/icons/'
+QUEST_BOOK = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/quest_book/'
 BLUR = '{\n  "texture": {\n    "blur": true\n  }\n}\n'
 
 
@@ -260,7 +262,91 @@ def outputs():
         (ICONS + 'icon_mac.png', mac_icon().resize((512, 512), Image.LANCZOS)),
         # the server list's icon, which the game requires to be 64 by 64
         (ICONS + 'server_icon.png', block_png(64)),
+        # the quest book's night, named in the mod's quest_book_theme.txt
+        (QUEST_BOOK + 'sky.png', quest_sky()),
+        (QUEST_BOOK + 'panel.png', quest_panel()),
+        (QUEST_BOOK + 'frame.png', quest_frame()),
     ]
+
+
+# ---------------------------------------------------------------- the quest book's night
+
+# The colors of the mod's dark look (NightLook in mods/cosmiocraft), which paints the game's windows as it reads their
+# pictures. The quest book is drawn by FTB Quests from a theme file, so its night is drawn here, by the same rule.
+NIGHT = {
+    'line': '#04070e', 'shade': '#0a1226', 'light': '#2a477f',
+    'deep': '#0a1226', 'deep_light': '#0c1630', 'deep_dark': '#070c1a', 'deep_dim': '#1d3465', 'deep_star': '#8ea3cf',
+    'sky': '#142347', 'sky_light': '#182b55', 'sky_dark': '#101d3c',
+    'warm': '#d9a85a', 'grass': '#3fcb7e', 'grass_low': '#2a9a5c',
+}
+
+
+def night_noise(x, y, salt):
+    """NightLook.noise: a number from 0 to 65535 that is the same for a place every time."""
+    n = (x * 374761393 + y * 668265263 + salt * 0x7FFFFFFF) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (n ^ (n >> 16)) & 0xFFFF
+
+
+def night_field(size, base, light, dark, stars=0.0, dims=0.0, star=None, dim=None):
+    """A square of the night that repeats without a seam: two more blues scattered in the base as NightLook scatters
+    them in a window's panel, and stars where a share is given (one in four is warm)."""
+    img = Image.new('RGBA', (size, size))
+    for y in range(size):
+        for x in range(size):
+            n = night_noise(x, y, 0)
+            if n < stars * 65536:
+                color = NIGHT['warm'] if night_noise(x, y, 3) < 0.25 * 65536 else star
+            elif n < dims * 65536:
+                color = dim
+            elif n < 0.13 * 65536:
+                color = light
+            elif n < 0.22 * 65536:
+                color = dark
+            else:
+                color = base
+            img.putpixel((x, y), rgb(color) + (255,))
+    return img
+
+
+def quest_sky():
+    """The ground behind the quests, 256 by 256: the look's darkest blues with a few stars, so the quests and the
+    lines between them are a chart of the sky. FTB Quests repeats it; a smaller square would show its stars in rows."""
+    return night_field(256, NIGHT['deep'], NIGHT['deep_light'], NIGHT['deep_dark'], 0.0008, 0.004,
+                       NIGHT['deep_star'], NIGHT['deep_dim'])
+
+
+def quest_panel():
+    """The ground of a panel with text on it (the chapter list, a quest's page): a window's sky without its stars,
+    which would stand between the words as dots."""
+    return night_field(128, NIGHT['sky'], NIGHT['sky_light'], NIGHT['sky_dark'])
+
+
+def quest_frame():
+    """A panel's frame, 16 by 16 with corners of 4, drawn around the panel in nine parts: the dark line of a window
+    of the look, the grass on its top edge, the light on its left, the shade on its right and below. The parts
+    between the corners are stretched, so each row and column has one color."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            if edge == 0:
+                color = NIGHT['line']
+            elif edge > 2:
+                continue
+            elif y <= 2 and y <= x and y <= 15 - x:
+                color = NIGHT['grass'] if y == 1 else NIGHT['grass_low']
+            elif x <= 2 and x < y and y <= 15 - x:
+                color = NIGHT['light']
+            else:
+                color = NIGHT['shade']
+            img.putpixel((x, y), rgb(color) + (255,))
+    # round corners, as a window has: the outermost pixel is clear and the line steps in
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        img.putpixel((x, y), (0, 0, 0, 0))
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        img.putpixel((x, y), rgb(NIGHT['line']) + (255,))
+    return img
 
 
 def same_picture(path, img):

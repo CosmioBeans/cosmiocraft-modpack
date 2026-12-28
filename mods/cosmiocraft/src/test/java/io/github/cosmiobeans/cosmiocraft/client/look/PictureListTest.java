@@ -128,6 +128,23 @@ class PictureListTest {
     }
 
     /**
+     * FTB Quests draws its book itself and its pictures stay, but for the two white shapes it fills a quest with:
+     * they get the night's blues and nothing else of them changes. A quest's rim stays white, for the color the
+     * theme file gives it.
+     */
+    @Test
+    void aQuestsShapesGetTheNightsBluesAndFtbQuestsOtherPicturesStay() {
+        assertEquals(Answer.YES, pack("ftbquests:textures/shapes/circle/shape.png"));
+        assertEquals(Answer.YES, pack("ftbquests:textures/shapes/gear/background.png"));
+        assertEquals(Answer.NO, pack("ftbquests:textures/shapes/circle/outline.png"));
+        assertEquals(Answer.NO, pack("ftbquests:textures/gui/pin.png"));
+        assertEquals(Answer.NO, pack("ftblibrary:textures/gui/background_squares.png"));
+        assertTrue(LookSettings.ownColors("ftbquests", "textures/shapes/circle/shape.png").parts());
+        assertTrue(LookSettings.ownColors("ftbquests", "textures/shapes/rsquare/background.png").parts());
+        assertNull(LookSettings.ownColors("ftbquests", "textures/shapes/circle/outline.png"));
+    }
+
+    /**
      * Applied Energistics 2 keeps its windows in a folder no other mod uses, in blue-grays of its own. They take the
      * look after their colors are set to the game's; its sheet of signs and its buttons get the look's colors only.
      */

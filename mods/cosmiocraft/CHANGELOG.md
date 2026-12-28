@@ -30,6 +30,14 @@
   toolbox and redstone requester in browns. For Create's two, `OWN_COLORS` names a second color with the shade of the
   first that it becomes: the gold of the toolbox's title bar, on which the look's light title could not be read, and the
   tan of the requester's row of slots.
+- The quest book takes the dark look. FTB Quests draws it from a theme file that it reads from every pack after its own,
+  and the mod has one now (`assets/ftbquests/ftb_quests_theme.txt`): the ground behind the quests is the sky with its
+  stars, the chapter list, a quest's page and the list of keys are windows of the look without stars, and the rims of
+  quests and the lines between them have the look's green, gold and blues. `tools/draw-brand.py` draws the three
+  pictures the file names. The two white shapes that fill a quest get the night's blues as the game reads them
+  (`LookSettings.OWN_COLORS`). With the setting Dark Look off the mod's theme file is served empty (`QuestBookLook`),
+  and a resource pack's own theme file still has the last word. FTB Library's own windows keep its colors, which are in
+  its code.
 - For the pack's check of the windows (`tools/check-windows.py`), the DevSteps step `windowmap blocks` sets one block of
   every kind that can have a window in front of the player, opens it and logs how light the window is, with its screen,
   its menu and the pictures loaded for it. `windowmap skip somemod:block` leaves a block out, `windowmap only

@@ -1,0 +1,48 @@
+// The quest book in the pack's dark look: FTB Quests reads this file after its own theme, so each line here takes
+// the place of the same line there. The mod serves it empty when the setting Dark Look is off (QuestBookLook).
+// The colors are the dark look's (NightLook): the sky's blues, the stars' light, a warm star, the grass's greens and
+// the cream of a window's text. tools/draw-brand.py draws the three pictures.
+
+[*]
+// The ground behind the quests is the sky with its stars, so the quests and the lines between them are a chart of
+// it. A panel with text on it is a window of the look, a sky without stars under a rim of grass.
+background: cosmiocraft:textures/gui/quest_book/sky.png; color=#EBFFFFFF; tile_size=256
+chapter_panel_background: cosmiocraft:textures/gui/quest_book/panel.png; tile_size=128 + part:cosmiocraft:textures/gui/quest_book/frame.png; pos=0,0,16,16; corner=4; texture_w=16; texture_h=16
+key_reference_background: {{chapter_panel_background}}
+context_menu: {{chapter_panel_background}}
+selected_chapter_highlight_1: #802A477F
+selected_chapter_highlight_2: #401D3465
+
+text_color: #E6DFD0
+hover_text_color: #56D690
+disabled_text_color: #5873AB
+
+widget_border: #28447C
+widget_background: #66070C1A
+symbol_in: #3FCB7E
+symbol_out: #1F7A49
+
+pin_icon_on: ftbquests:textures/gui/pin.png; color=#FFC15E
+guide_icon: ftbquests:textures/gui/guide.png; color=#D9A85A
+shop_icon: ftbquests:textures/gui/shop.png; color=#D9A85A
+collect_rewards_icon: ftbquests:textures/gui/collect_rewards.png; color=#D9A85A
+
+// A quest's page.
+tasks_text_color: #8EA3CF
+rewards_text_color: #D9A85A
+quest_view_border: #28447C
+quest_view_title: #E6DFD0
+
+// A quest's rim says where it stands: done in the grass's green, begun in a warm star's gold, open in starlight,
+// locked in a dim star's blue. A chapter's name in the list takes the same green and gold.
+quest_completed_color: #E63FCB7E
+quest_started_color: #E6D9A85A
+quest_not_started_color: #C8C9D4F2
+quest_locked_color: #FF4A69A6
+
+// The lines between quests. Under the mouse, the lines a quest needs are starlight and the ones it opens are gold.
+dependency_line_completed_color: #2A9A5C
+dependency_line_uncompleted_color: #B45873AB
+dependency_line_unavailable_color: #644A69A6
+dependency_line_requires_color: #C9D4F2
+dependency_line_required_for_color: #D9A85A

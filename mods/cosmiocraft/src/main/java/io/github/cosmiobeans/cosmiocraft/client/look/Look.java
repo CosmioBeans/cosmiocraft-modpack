@@ -25,13 +25,14 @@ import org.slf4j.Logger;
  * The pack's dark look for the windows of the game and its mods: every window is a face of the pack's block, the
  * night sky under a rim of grass.
  *
- * <p>It has four parts. Pictures are repainted as the game reads them from its resource packs
+ * <p>It has five parts. Pictures are repainted as the game reads them from its resource packs
  * ({@link #picture}, {@link NightLook}), so a window and its parts are dark whoever draws them. The dark text of a
  * window turns light while a screen is drawn, and so does the text of the notes at the top of the window while
  * they are drawn ({@link #text}, {@link #toasts}, {@link LabelColor}). The box around an item's
  * description takes the night's colors, and the slot under the mouse a thin starlight in place of the game's half
- * white. The setting {@link ClientSettings#DARK_LOOK} turns it on and off, and {@link LookSettings} says which
- * pictures and screens.
+ * white. The quest book, which FTB Quests draws from a theme file, takes the look from a theme file of the mod
+ * ({@link #file}, {@link QuestBookLook}). The setting {@link ClientSettings#DARK_LOOK} turns it all on and off,
+ * and {@link LookSettings} says which pictures and screens.
  *
  * <p>With the mod Mindful Darkness in the game the look stays off: two dark looks would paint over each other.
  */
@@ -100,9 +101,21 @@ public final class Look {
     }
 
     /**
-     * The way to read a picture of a resource pack: the given one, or for a picture of the list one that repaints
-     * it. Called for every file the game reads from its packs, from any thread.
+     * The way to read a file of a resource pack: the given one, for a picture of the list one that repaints it, and
+     * for the mod's own theme file of the quest book an empty one while the look is off. Called for every file the
+     * game reads from its packs, from any thread.
+     *
+     * @param pack the name of the pack the file is in
      */
+    public static IoSupplier<InputStream> file(String pack, ResourceLocation location,
+            IoSupplier<InputStream> stream) {
+        if (QuestBookLook.isOwnTheme(pack, location)) {
+            return Settings.ON ? stream : QuestBookLook::noTheme;
+        }
+        return picture(location, stream);
+    }
+
+    /** The way to read a picture of a resource pack: the given one, or one that repaints a picture of the list. */
     public static IoSupplier<InputStream> picture(ResourceLocation location, IoSupplier<InputStream> stream) {
         String path = location.getPath();
         if (!path.startsWith("textures/") || !path.endsWith(".png") || !Settings.ON) {

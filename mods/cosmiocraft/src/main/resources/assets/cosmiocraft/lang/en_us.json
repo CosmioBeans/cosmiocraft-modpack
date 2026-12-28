@@ -270,5 +270,5 @@
   "cosmiocraft.configuration.windows": "Windows",
   "cosmiocraft.configuration.windows.tooltip": "The windows of the game and of its mods.",
   "cosmiocraft.configuration.darkLook": "Dark Look",
-  "cosmiocraft.configuration.darkLook.tooltip": "Inventories, chests, machines and the other windows are drawn in the pack's dark look. Off, they keep the game's light gray. Read as the game starts."
+  "cosmiocraft.configuration.darkLook.tooltip": "Inventories, chests, machines, the other windows and the quest book are drawn in the pack's dark look. Off, the windows keep the game's light gray and the quest book its own colors. Read as the game starts."
 }

@@ -12,14 +12,15 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
  * A player's game only: every file the game takes from its resource packs passes {@link Look}, which repaints the
- * pictures of windows. The method is the one place where a pack's file becomes a resource, whether the game asks for
- * one file or lists a folder, so one hook reaches single pictures and the sheets the game builds from many.
+ * pictures of windows and serves the quest book's theme file only while the look is on. The method is the one place
+ * where a pack's file becomes a resource, whether the game asks for one file, lists a folder or takes a file from
+ * every pack that has it, so one hook reaches single pictures, the sheets the game builds from many, and that file.
  */
 @Mixin(FallbackResourceManager.class)
 abstract class FallbackResourceManagerMixin {
     @ModifyVariable(method = "createResource", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private static IoSupplier<InputStream> cosmiocraft$darkLook(IoSupplier<InputStream> stream, PackResources source,
             ResourceLocation location) {
-        return Look.picture(location, stream);
+        return Look.file(source.packId(), location, stream);
     }
 }

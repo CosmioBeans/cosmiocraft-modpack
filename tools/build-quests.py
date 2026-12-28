@@ -640,6 +640,7 @@ def load_book(folder, kept_checks=None):
             problems.add("quests/no-quests.toml", f"{slug} needs a reason")
         book.no_quests[slug] = reason
     resolve(book, problems)
+    check_chapter_list(book, problems)
     check_english(book, problems, ENGLISH_CHECKS_KEPT if kept_checks is None else kept_checks)
     load_translations(folder, book, problems)
     return book, problems
@@ -711,6 +712,29 @@ def resolve(book, problems):
                 problems.add(q.where, f"checks the {'party' if t.team else 'player'} stage {t.value}, but the book "
                              f"only gives it as a {'player' if t.team else 'party'} stage (team = "
                              f"{'false' if t.team else 'true'} on its [[quest.stage]])")
+
+
+def check_chapter_list(book, problems):
+    """The chapter list reads as one list: every chapter has a picture of its own, an item as the game draws it, and
+    inside a group the chapters stand in the order a player reaches them, so no quest needs one of a chapter listed
+    below its own in the same group. Between groups there is no such order: a group is a subject, not a step."""
+    pictures = {}
+    for chapter in book.chapters:
+        w = f"quests/chapters/{chapter.key}.toml"
+        if not isinstance(chapter.icon, str) or not RID.match(chapter.icon) or chapter.icon.startswith("#"):
+            problems.add(w, 'needs icon = "mod:item", the item that is its picture in the chapter list')
+        elif chapter.icon in pictures:
+            problems.add(w, f"has the picture of chapter {pictures[chapter.icon]}, {chapter.icon}: every chapter "
+                         f"has one of its own")
+        else:
+            pictures[chapter.icon] = chapter.key
+    place = {chapter.key: at for at, chapter in enumerate(book.chapters)}
+    for q in book.quests():
+        for d in getattr(q, "deps", []):
+            if d.chapter.group is q.chapter.group and place[d.chapter.key] > place[q.chapter.key]:
+                problems.add(q.where, f"needs {d.chapter.key}:{d.key}, a quest of a chapter listed below this one "
+                             f"in the group {q.chapter.group.key}: inside a group the chapters stand in the order "
+                             f"a player reaches them")
 
 
 def english_where(path):
@@ -1133,6 +1157,7 @@ chapters = ["c"]
 '''
 TEST_CHAPTER = '''title = "Chapter"
 subtitle = "Sub"
+icon = "minecraft:stone"
 
 [[quest]]
 key = "works"
@@ -1219,7 +1244,18 @@ TEST_BROKEN = [
     ("chapter", 'kill = "#minecraft:raiders*10"', 'kill = "minecraft:pillager*10"', "this quest has none"),
     ("chapter", 'kill_title = "Raiders of Any Kind"', 'kill_title = "Your raiders"', "never addresses the reader"),
     ("lang", 'kill_title = "Asaltantes de cualquier tipo"', 'kill_title = ["A", "B"]', "must be a string"),
+    ("chapter", 'icon = "minecraft:stone"\n', "", 'needs icon = "mod:item"'),
+    ("chapter", 'icon = "minecraft:stone"', 'icon = "textures/gui/stone.png"', 'needs icon = "mod:item"'),
 ]
+# A second chapter of the test book's group, for the rules of the chapter list.
+TEST_SECOND = '''title = "Second"
+icon = "minecraft:dirt"
+
+[[quest]]
+key = "start"
+title = "Start"
+check = ["Seen"]
+'''
 
 
 def self_test():
@@ -1227,13 +1263,17 @@ def self_test():
     import tempfile
     failures = []
 
-    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml", kept=frozenset(), book=TEST_BOOK):
+    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml", kept=frozenset(), book=TEST_BOOK,
+              second=None):
         folder = tempfile.mkdtemp(prefix="cosmiocraft-quests-test-")
         try:
             os.makedirs(os.path.join(folder, "chapters"))
             os.makedirs(os.path.join(folder, "lang"))
+            if second is not None:
+                book = book.replace('chapters = ["c"]', 'chapters = ["c", "d"]')
             for name, text in (("book.toml", book), ("chapters/c.toml", chapter),
-                               ("lang/" + lang_name, lang), ("no-quests.toml", "")):
+                               ("lang/" + lang_name, lang), ("no-quests.toml", "")) \
+                    + ((("chapters/d.toml", second),) if second is not None else ()):
                 with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
                     f.write(text)
             return load_book(folder, kept)
@@ -1300,6 +1340,16 @@ def self_test():
     expect(not problems, f"a listed check text was reported: {problems}")
     _, problems = build(kept={("c", "works", "You next")})
     expect(any("matches no check text" in p for p in problems), f"a stale listed check text was taken: {problems}")
+    # The chapter list: a picture of its own for every chapter, and inside a group no quest that needs a chapter
+    # listed below its own.
+    _, problems = build(second=TEST_SECOND)
+    expect(not problems, f"a second chapter was reported: {problems}")
+    _, problems = build(second=TEST_SECOND.replace("minecraft:dirt", "minecraft:stone"))
+    expect(any("has the picture of chapter c" in p for p in problems), f"a shared picture was taken: {problems}")
+    _, problems = build(chapter=TEST_CHAPTER.replace('needs = "works"', 'needs = ["works", "d:start"]', 1),
+                        second=TEST_SECOND)
+    expect(any("a quest of a chapter listed below this one" in p for p in problems),
+           f"a quest that needs a chapter below its own was taken: {problems}")
     return failures
 
 
@@ -1313,7 +1363,7 @@ def main():
             print("  TEST FAILED:", f)
         if failures:
             sys.exit(f"build-quests.py's self-test: {len(failures)} failures")
-        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 2} broken books caught, the test book built right")
+        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 4} broken books caught, the test book built right")
         if args == ["--test"]:
             return
     book, problems = load_book(os.path.join(ROOT, "pack", "quests"))

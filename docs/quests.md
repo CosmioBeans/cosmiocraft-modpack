@@ -42,10 +42,11 @@ The tools (in `tools/`; Python 3.11 or newer):
 Every content mod gets quests. When a mod goes into `mods.json`:
 
 1. Run `tools/check-quests.py --ids <slug>` to see what it adds.
-2. Add a chapter for a big mod (and list it in a `[[group]]` in `book.toml`), or a few quests in the chapter it fits
-   best: a new biome mod in `biomes.toml`, a structure mod in `structures.toml` or `dungeons.toml`, a mob mod in
-   `wildlife.toml`. Give bosses a rematch in `boss_rematches.toml` and common monsters a repeatable hunt in
-   `bounties.toml` (the "Monster Hunts" chapter; Bountiful's boards have their own, `bounty_boards.toml`).
+2. Add a chapter for a big mod (list it in a `[[group]]` in `book.toml` and give it a picture of its own: [The Chapter
+   List](#the-chapter-list)), or a few quests in the chapter it fits best: a new biome mod in `biomes.toml`, a structure
+   mod in `structures.toml` or `dungeons.toml`, a mob mod in `wildlife.toml`. Give bosses a rematch in
+   `boss_rematches.toml` and common monsters a repeatable hunt in `bounties.toml` (the "Monster Hunts" chapter;
+   Bountiful's boards have their own, `bounty_boards.toml`).
 3. A mod with nothing to put in a task (a library, a performance or client-only mod, a mechanic like Carry On) either
    goes in `no-quests.toml` with the reason, or is named in a quest's (or chapter's) `mods = [...]` when a quest
    explains it. The checker refuses `no-quests.toml` for a mod that adds items, mobs, structures, biomes or
@@ -146,6 +147,20 @@ others) needs `elevate_perms = true`; the check reports one without it.
 | `icon`, `shape`, `size` | Looks: an item id; circle, square, rsquare, diamond, pentagon, hexagon, octagon, heart, gear; 1.0 is normal |
 | `x`, `y` | Place the quest by hand (both). Otherwise the build lays the chapter out by dependency |
 | `mods = ["slug"]` | Mods this quest covers without naming their ids |
+
+## The Chapter List
+
+The list at the book's left shows the groups of `book.toml` and their chapters, in the file's order, each chapter with
+its picture and title. `tools/build-quests.py --check` holds the list to two rules:
+
+- **A picture of its own.** Every chapter names an `icon`, an item id, and no two chapters name the same one. The game
+  draws the item, so every picture in the list is of one kind.
+- **One order inside a group.** The chapters of a group stand in the order a player reaches them: no quest needs a quest
+  of a chapter listed below its own in the same group. Between groups there is no such order. A group is a subject, and
+  the kitchen's quests need the Nether's.
+
+In the game the book is drawn in the pack's dark look, the night sky of the pack's windows, by the pack's own mod ([The
+Dark Look](../mods/README.md#the-dark-look)).
 
 ## Languages
 

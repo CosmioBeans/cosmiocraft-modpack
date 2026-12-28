@@ -402,6 +402,22 @@ class NightLookTest {
     }
 
     /**
+     * A quest's shape is white with soft edges. Its white becomes the blue named for it, and each pixel stays as
+     * clear as it was, so the edge stays soft.
+     */
+    @Test
+    void aQuestsWhiteShapeBecomesBlueAndKeepsItsSoftEdge() {
+        int[] shape = {0xFFFFFFFF, 0x80FFFFFF, 0x00FFFFFF};
+        NightLook.recolor(shape, LookSettings.ownColors("ftbquests", "textures/shapes/circle/shape.png").pairs());
+        assertEquals(0xFF4673FF, shape[0]);
+        assertEquals(0x804673FF, shape[1]);
+        assertEquals(0, shape[2] >>> 24);
+        int[] sheen = {0x79FFFFFF};
+        NightLook.recolor(sheen, LookSettings.ownColors("ftbquests", "textures/shapes/gear/background.png").pairs());
+        assertEquals(0x792A477F, sheen[0]);
+    }
+
+    /**
      * A toolbox as Create draws it: a panel in two dark browns and a title bar in gold with a lighter edge at its
      * top. As a window in a color of its own, the gold stays, and a title in the look's light color can't be read on
      * it. Named as shades of the brown, the bar and its edge become the sky's blues, lighter than the panel.

@@ -112,8 +112,9 @@ public final class ClientSettings {
         builder.comment("The windows of the game and of its mods.").push("windows");
         // The look repaints the pictures as the game reads them, so a change counts from the next start.
         DARK_LOOK = builder
-                .comment("Inventories, chests, machines and the other windows are drawn in the pack's dark look. Off, "
-                        + "they keep the game's light gray. Read as the game starts.")
+                .comment("Inventories, chests, machines, the other windows and the quest book are drawn in the pack's "
+                        + "dark look. Off, the windows keep the game's light gray and the quest book its own colors. "
+                        + "Read as the game starts.")
                 .gameRestart()
                 .define("darkLook", true);
         builder.pop();

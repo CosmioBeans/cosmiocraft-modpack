@@ -270,5 +270,5 @@
   "cosmiocraft.configuration.windows": "Ventanas",
   "cosmiocraft.configuration.windows.tooltip": "Las ventanas del juego y de sus mods.",
   "cosmiocraft.configuration.darkLook": "Aspecto oscuro",
-  "cosmiocraft.configuration.darkLook.tooltip": "Los inventarios, los cofres, las máquinas y las demás ventanas se dibujan con el aspecto oscuro del pack. Desactivado, conservan el gris claro del juego. Se lee al iniciar el juego."
+  "cosmiocraft.configuration.darkLook.tooltip": "Los inventarios, los cofres, las máquinas, las demás ventanas y el libro de misiones se dibujan con el aspecto oscuro del pack. Desactivado, las ventanas conservan el gris claro del juego y el libro de misiones sus propios colores. Se lee al iniciar el juego."
 }

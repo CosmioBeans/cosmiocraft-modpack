@@ -12,7 +12,7 @@ app, the dashboard and the server scripts hold, and the sample releases in tools
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
 tools/sign-release.py compares a release with a build, what tools/check-keys.py makes of a game's key list, and
 what tools/check-hud.py makes of a game's measurements of the HUD and tools/check-windows.py of its
-measurements of the windows.
+measurements of the windows, and the pictures tools/draw-brand.py draws for the quest book.
 """
 import copy, gzip, hashlib, importlib.util, io, json, os, re, shutil, sys, tarfile, tempfile, types, unittest, zipfile
 
@@ -2704,6 +2704,53 @@ class GameWindows(unittest.TestCase):
                                     "example:chest: its window opened and could not be measured",
                                     "example:chset: named with --blocks, and the game has no such block"])
         self.assertIn("Blocks that moved the player (put back each time): example:gate", notes)
+
+
+class QuestBookPictures(unittest.TestCase):
+    """The night that tools/draw-brand.py draws for the quest book: its sky, its panels and their frame."""
+
+    def setUp(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        self.draw = load_module("draw_brand", "draw-brand.py")
+
+    def colors(self, picture):
+        return {"#%02x%02x%02x" % color[:3] for _, color in picture.getcolors(picture.width * picture.height)
+                if color[3]}
+
+    def test_the_noise_is_the_dark_looks(self):
+        # NightLook.noise in the mod, by hand for two places: the pictures follow the windows only while both agree.
+        self.assertEqual(0, self.draw.night_noise(0, 0, 0))
+        n = (3 * 374761393 + 5 * 668265263 + 1 * 0x7FFFFFFF) & 0xFFFFFFFF
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+        self.assertEqual((n ^ (n >> 16)) & 0xFFFF, self.draw.night_noise(3, 5, 1))
+
+    def test_the_sky_has_stars_and_a_panel_has_none(self):
+        night = self.draw.NIGHT
+        sky, panel = self.draw.quest_sky(), self.draw.quest_panel()
+        self.assertEqual(((256, 256), (128, 128)), (sky.size, panel.size))
+        self.assertEqual({night["deep"], night["deep_light"], night["deep_dark"], night["deep_dim"],
+                          night["deep_star"], night["warm"]}, self.colors(sky))
+        self.assertEqual({night["sky"], night["sky_light"], night["sky_dark"]}, self.colors(panel))
+        self.assertEqual(sky.tobytes(), self.draw.quest_sky().tobytes())
+
+    def test_the_frame_has_grass_on_top_and_one_color_along_each_edge(self):
+        night = self.draw.NIGHT
+        frame = self.draw.quest_frame()
+        self.assertEqual((16, 16), frame.size)
+        rgb = lambda name: self.draw.rgb(night[name]) + (255,)
+        # the parts between the corners of 4 are stretched: every pixel of a row or column there is the same
+        for at in range(4, 12):
+            self.assertEqual([rgb("line"), rgb("grass"), rgb("grass_low")], [frame.getpixel((at, y)) for y in range(3)])
+            self.assertEqual([rgb("line"), rgb("light"), rgb("light")], [frame.getpixel((x, at)) for x in range(3)])
+            self.assertEqual([rgb("shade"), rgb("shade"), rgb("line")], [frame.getpixel((x, at)) for x in (13, 14, 15)])
+            self.assertEqual([rgb("shade"), rgb("shade"), rgb("line")], [frame.getpixel((at, y)) for y in (13, 14, 15)])
+            self.assertEqual(0, frame.getpixel((at, at))[3])
+        # round corners
+        self.assertEqual(0, frame.getpixel((0, 0))[3])
+        self.assertEqual(rgb("line"), frame.getpixel((1, 1)))
 
 
 if __name__ == "__main__":

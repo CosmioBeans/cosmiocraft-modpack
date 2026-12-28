@@ -488,7 +488,7 @@ python scripts\make-panorama.py cosmiocraft\run\pack-client\screenshots --name p
 ## The Dark Look
 
 Every window of the game and its mods is a face of the pack's block: the night sky with a few stars, under a rim of
-grass along its top edge (`client/look`). The look has four parts, all in a player's game only.
+grass along its top edge (`client/look`). The look has five parts, all in a player's game only.
 
 - **Pictures.** `FallbackResourceManagerMixin` passes every file the game takes from its resource packs to `Look`, and
   the pictures the list names are repainted before the game sees them (`NightLook`): the panels' gray becomes the sky, a
@@ -523,6 +523,17 @@ grass along its top edge (`client/look`). The look has four parts, all in a play
   the blocks to choose from in Chipped's workbench, gets the same starlight (`SlotHighlightMixin`). The list of pieces
   in Quark's enchanting table, whose ground its code fills in with a plain gray, gets the look's color the same way
   (`QuarkPieceListMixin`).
+- **The quest book.** FTB Quests draws its book from a theme file, `ftb_quests_theme.txt`, which it reads from every
+  pack after its own, and from white shapes that it colors itself. The mod has such a file, in `assets/ftbquests`: the
+  ground behind the quests is the sky with its stars, so the quests and the lines between them are a chart of it, and a
+  panel with text on it (the chapter list, a quest's page, the list of keys) is a window of the look, a sky without
+  stars under a rim of grass. A quest's rim says where it stands: done in the grass's green, begun in a warm star's
+  gold, open in starlight, locked in a dim star's blue. `tools/draw-brand.py` draws the three pictures the file names
+  (`textures/gui/quest_book`), and the two shapes that fill a quest take the night's blues as the game reads them
+  (`LookSettings.OWN_COLORS`). With the look off, `Look` serves the mod's file empty and the book keeps FTB Quests' own
+  colors (`QuestBookLook`); a resource pack's theme file comes after the mod's and has the last word. The windows FTB
+  Library draws by itself (the book's search, a reward's choices, the party's screen) keep its gray-blue: their colors
+  are in its code.
 
 `LookSettings` holds the pack's list of pictures. An entry names files in a resource pack, `namespace:path` with `*` for
 any run of characters; one without a namespace holds for every mod. Entries are read in order and the last one that fits
@@ -559,7 +570,7 @@ The same class names the screens whose text keeps its colors (signs, books, the 
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.
 
 The setting **Dark Look**, under Windows on the mod's settings screen (Mods, CosmioCraft, Config; `windows.darkLook` in
-`config/cosmiocraft-client.toml`), turns all four parts on and off. It is read as the game starts, and the screen says
+`config/cosmiocraft-client.toml`), turns all five parts on and off. It is read as the game starts, and the screen says
 so when it is changed. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each
 other.
 
