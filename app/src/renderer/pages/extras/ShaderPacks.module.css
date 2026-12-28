@@ -1,0 +1,65 @@
+.note {
+  max-width: 76ch;
+  color: var(--text-2);
+}
+
+/* The list of shader packs, and beside it the place as the chosen one draws it. */
+.compare {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 20px 28px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.list {
+  min-width: 0;
+}
+
+.view {
+  min-width: 0;
+}
+
+/* The game's own picture; the frame keeps a dark scene apart from the panel. */
+.picture,
+.none {
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--row-line);
+  background: var(--field);
+}
+
+.picture {
+  display: block;
+  height: auto;
+  object-fit: cover;
+}
+
+.none {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/*
+ * A narrow window: the picture above the list and no higher than two fifths of the window, so that most of the list
+ * is on the screen with it.
+ */
+@media (max-width: 1099px) {
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view {
+    order: -1;
+  }
+
+  .picture,
+  .none {
+    width: min(100%, 720px, 40vh * 16 / 9);
+  }
+}

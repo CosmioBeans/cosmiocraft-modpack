@@ -24,7 +24,12 @@ import {
   type QuestBookInfo,
 } from './quests.ts';
 import { isModPage, isWikiLink, PACK_NAME } from '../../shared/app.ts';
-import { LANGUAGES, type Language, type PackText } from '../../shared/types.ts';
+import {
+  LANGUAGES,
+  type Language,
+  type PackText,
+  type ShaderPackView,
+} from '../../shared/types.ts';
 
 export type PackDataProblem =
   /** A file isn't in the release or the folder. */
@@ -938,6 +943,13 @@ export function comingWith(data: PackData, slug: string): ModEntry[] {
   return data.mods.mods.filter(
     (mod) => comesWithExtra(mod) && mod.comesWith.some((s) => s.toLowerCase() === extra),
   );
+}
+
+/** The shader packs that come with an extra, as the screens show them. */
+export function shaderPacksWith(data: PackData, slug: string): ShaderPackView[] {
+  return comingWith(data, slug)
+    .filter((mod) => mod.type === 'shaderpack')
+    .map((mod) => ({ slug: mod.slug, name: mod.name, about: mod.about }));
 }
 
 /** The mods every player's game gets, in mods.json order. */

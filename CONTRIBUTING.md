@@ -172,9 +172,11 @@ Rules:
 10. **Every mod players get has a line or is a library:** an `included` or `optional` mod on the `client` or `both` side
     has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;
     `tools/build-release.py` refuses to build without them.
-11. **Shader packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip
-    with a `shaders` folder. No quests. Its look on the planets is set in the CosmioCraft mod
-    ([mods/README.md](mods/README.md#shader-packs-on-planets)).
+11. **Shader Packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip with
+    a `shaders` folder. No quests. Its look on the planets is set in the CosmioCraft mod
+    ([mods/README.md](mods/README.md#shader-packs-on-planets)). The app shows each with a picture of one place, so a new
+    shader pack gets its picture in the same change
+    ([app/README.md](app/README.md#pictures-of-worlds-and-shader-packs)).
 12. **Gun packs:** `gunpack`, side `both`, `included`, requiring `timeless-and-classics-zero`, with `about` and
     `about_es`; a zip with `gunpack.meta.json` at its top (TaCZ 1.1 format). They get quests (a quest with the slug
     in `mods`) or a `no-quests.toml` entry.

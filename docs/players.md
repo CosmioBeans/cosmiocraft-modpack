@@ -109,13 +109,17 @@ pack needs. The instance's memory is set in that launcher.
 
 - **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
   Launcher**; see [Updating](#updating)), and the server's status (see [On a Server](#on-a-server)).
-- **Pack Guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki or
-  documentation where the mod has one. The quest chapters are in the app's language where the pack has them in it, and
-  in English otherwise.
+- **Pack Guide** describes the pack's mods, quests and worlds. A mod's row opens its page in the browser, and its own
+  wiki or documentation where the mod has one. The quest chapters are in the app's language where the pack has them in
+  it, and in English otherwise. **Worlds** lists the Overworld, the Nether, the End and the worlds the pack's mods add
+  (the Aether, the Twilight Forest, the Undergarden, the Bumblezone, the Otherside, the Moon, Mars, Venus and Mercury),
+  each with a picture of it as the pack draws it, the way in, and a button that opens its quest chapter.
 - **Extras & Graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
-  shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
-  Medium and High bring them back. At every level the pack has the game load item and block models only when they are
-  needed, which saves about 0.5 GB of memory and shortens the start.
+  shader pack menu. Under the optional mods, **Shader Packs** lists the shader packs that come with Iris and shows one
+  place in the Overworld as the chosen one draws it, so two are compared by switching between them. Low also thins out
+  the weather and turns off haze, fireflies and other particles in the air; Medium and High bring them back. At every
+  level the pack has the game load item and block models only when they are needed, which saves about 0.5 GB of memory
+  and shortens the start.
 - **Controls** shows and changes the pack's keys. **Print Keys** and **Save as PDF** put the keys as they are now on one
   sheet of paper, by group; the saved sheet is `CosmioCraft Keys.pdf` on the desktop, or in the downloads folder where
   there is no desktop. An action without a key has no line on the sheet.

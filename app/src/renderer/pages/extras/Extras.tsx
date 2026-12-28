@@ -2,6 +2,7 @@
 // mods, shader packs and gun packs a player can add to the pack. Nothing changes in the game until Apply.
 import { useState } from 'react';
 import styles from './Extras.module.css';
+import { ShaderPacks } from './ShaderPacks.tsx';
 import { getExtras, getGraphics, setGraphics } from '../../api.ts';
 import { ExtraLine, InstallView, missingNeeds } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
@@ -17,11 +18,15 @@ import { useRequest } from '../../useRequest.ts';
 import {
   GRAPHICS_LEVELS,
   type ActionProblem,
+  type ExtraView,
   type GraphicsLevel,
   type GraphicsState,
 } from '../../../shared/types.ts';
 
-/** The page: the graphics levels, then the optional mods. Both need the pack installed. */
+/**
+ * The page: the graphics levels, then the optional mods, and under them the shader packs that come with one, each
+ * with a picture. All need the pack installed.
+ */
 export function Extras() {
   const t = useTexts();
   const request = useRequest(getGraphics);
@@ -127,7 +132,7 @@ function OptionalMods() {
           {state.extras.map((extra) => (
             <ExtraLine
               key={extra.slug}
-              extra={extra}
+              extra={withoutShaderPacks(extra)}
               all={state.extras}
               on={chosen.has(extra.slug)}
               disabled={working}
@@ -172,8 +177,20 @@ function OptionalMods() {
           install.begin({ kind: 'extras', extras: [...chosen] }, true);
         }}
       />
+      {state.extras
+        .filter((extra) => extra.shaderPacks.length > 0)
+        .map((extra) => (
+          <ShaderPacks key={extra.slug} extra={extra.name} packs={extra.shaderPacks} />
+        ))}
     </div>
   );
+}
+
+/** An extra without the names of its shader packs: the panel under the list shows those, each with a picture. */
+function withoutShaderPacks(extra: ExtraView): ExtraView {
+  if (extra.shaderPacks.length === 0) return extra;
+  const shown = new Set(extra.shaderPacks.map((pack) => pack.name));
+  return { ...extra, comesWith: extra.comesWith.filter((name) => !shown.has(name)) };
 }
 
 interface GraphicsProps {

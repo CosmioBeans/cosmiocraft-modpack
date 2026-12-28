@@ -254,9 +254,9 @@ function Preview({ preview, onStart, onCancel }: PreviewProps) {
   );
 }
 
-/** What an extra does, in the player's language: Spanish where the pack has it, else English. */
-function aboutLine(
-  extra: ExtraView,
+/** What an extra or a shader pack does, in the player's language: Spanish where the pack has it, else English. */
+export function aboutLine(
+  extra: Pick<ExtraView, 'about'>,
   language: Language,
 ): { text: string; lang: string | undefined } {
   if (language === 'es' && extra.about.es !== '') return { text: extra.about.es, lang: undefined };

@@ -650,6 +650,16 @@ export const es: Texts = {
     saved: 'Guardado. Se aplica la próxima vez que se inicie el juego.',
     mods: 'Mods opcionales',
     modsFailed: 'No se pudieron leer los mods opcionales.',
+    shaders: {
+      title: 'Packs de shaders',
+      count: (n) => plural(n, '1 pack de shaders', `${n} packs de shaders`),
+      note: (extra) =>
+        `Se instalan con ${extra}. Cada imagen muestra el mismo lugar del mundo normal con ese pack de shaders y sus propios ajustes. El pack de shaders se elige en el juego, en el menú de packs de shaders de Iris.`,
+      choose: 'Pack de shaders',
+      off: 'Sin pack de shaders',
+      offDetail: 'El juego como lo dibuja el pack.',
+      noPicture: 'Todavía no hay una imagen de este pack de shaders.',
+    },
     modsOffline:
       'No se pudo descargar de GitHub la lista de mods opcionales del pack. Revisar la conexión a internet.',
     applyMods: (n) => plural(n, 'Aplicar 1 cambio', `Aplicar ${n} cambios`),
@@ -1039,7 +1049,63 @@ export const es: Texts = {
     latest: (version) =>
       `CosmioCraft ${version}, la versión más reciente. El pack todavía no está instalado.`,
     view: 'Vista',
-    views: { mods: 'Mods', chapters: 'Capítulos de misiones' },
+    views: { mods: 'Mods', chapters: 'Capítulos de misiones', worlds: 'Mundos' },
+    worlds: {
+      title: 'Mundos',
+      count: (n) => plural(n, '1 mundo', `${n} mundos`),
+      note: 'Cada mundo como lo dibuja el pack, con la forma de llegar y el capítulo de misiones que lleva hasta él.',
+      chapter: (title) => `Capítulo de misiones: ${title}`,
+      list: {
+        overworld: {
+          name: 'El mundo normal',
+          way: 'Todos los jugadores empiezan acá, y desde acá se llega a los demás mundos.',
+        },
+        nether: {
+          name: 'El Nether',
+          way: 'Un marco de obsidiana de 4 bloques por 5, encendido.',
+        },
+        end: {
+          name: 'El End',
+          way: 'Un ojo de ender lanzado vuela hacia la fortaleza más cercana. Los ojos de ender completan el marco del portal en su sala del portal.',
+        },
+        aether: {
+          name: 'El Aether',
+          way: 'Un marco de piedra luminosa con la misma forma que un portal del Nether, con agua vertida adentro.',
+        },
+        twilight_forest: {
+          name: 'El Bosque Crepuscular',
+          way: 'Un estanque de agua en el mundo normal, de dos bloques por dos y uno de profundidad, con flores u otras plantas en todo el borde. Un diamante arrojado al agua abre el portal.',
+        },
+        undergarden: {
+          name: 'El Undergarden',
+          way: 'Un marco de ladrillos de piedra o de pizarra profunda, armado como un portal del Nether y encendido con el catalizador.',
+        },
+        bumblezone: {
+          name: 'La Bumblezone',
+          way: 'Una perla de ender tirada a un nido de abejas o a una colmena.',
+        },
+        otherside: {
+          name: 'El Más Allá',
+          way: 'El Corazón de las profundidades, que suelta el Warden, usado en el marco del portal que hay en el centro de una ciudad antigua.',
+        },
+        moon: {
+          name: 'La Luna',
+          way: 'En cohete. La estación de cohetes ensambla el cohete, y el Space Atlas que guarda fija el destino. La Luna requiere 2 de ciencia en el atlas.',
+        },
+        mars: {
+          name: 'Marte',
+          way: 'En cohete, con 5 de ciencia en el Space Atlas.',
+        },
+        venus: {
+          name: 'Venus',
+          way: 'En cohete, con 6 de ciencia en el Space Atlas. Su aire es denso y abrasador.',
+        },
+        mercury: {
+          name: 'Mercurio',
+          way: 'En cohete, con 6 de ciencia en el Space Atlas. Abrasador de día, helado de noche.',
+        },
+      },
+    },
     mods: 'Mods',
     libraries: 'Bibliotecas',
     find: 'Buscar un mod',
@@ -1480,14 +1546,14 @@ export const es: Texts = {
       score: (score, next) => (next === null ? `${score}, todos superados` : `${score} de ${next}`),
     },
     firstIn: {
-      'minecraft:overworld': 'Primero en el Overworld',
+      'minecraft:overworld': 'Primero en el mundo normal',
       'minecraft:the_nether': 'Primero en el Nether',
       'minecraft:the_end': 'Primero en el End',
       'aether:the_aether': 'Primero en el Aether',
       'twilightforest:twilight_forest': 'Primero en el Bosque Crepuscular',
       'undergarden:undergarden': 'Primero en el Undergarden',
       'the_bumblezone:the_bumblezone': 'Primero en la Bumblezone',
-      'deeperdarker:otherside': 'Primero en el Otherside',
+      'deeperdarker:otherside': 'Primero en el Más Allá',
       'northstar:moon': 'Primero en la Luna',
       'northstar:mars': 'Primero en Marte',
       'northstar:venus': 'Primero en Venus',

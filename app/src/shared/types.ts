@@ -688,6 +688,16 @@ export interface ExtraView {
   requires: string[];
   /** The names of what comes with it: shader packs and mods that are installed and removed with it. */
   comesWith: string[];
+  /** The shader packs among them, for the pictures on Extras & Graphics. */
+  shaderPacks: ShaderPackView[];
+}
+
+/** A shader pack that comes with an extra. */
+export interface ShaderPackView {
+  slug: string;
+  name: string;
+  /** What it looks like and costs, from the pack's mods.json (about and about_es); empty when the pack has none. */
+  about: { en: string; es: string };
 }
 
 /** Something that stops the install as planned. */

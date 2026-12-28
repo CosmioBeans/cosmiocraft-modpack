@@ -32,7 +32,7 @@ import {
   type InstallRequest,
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
-import { comingWith, extraMods } from '../pack/data.ts';
+import { comingWith, extraMods, shaderPacksWith } from '../pack/data.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import type { LatestPack, PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
@@ -227,6 +227,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
           ask: true,
           requires: mod.requires,
           comesWith: comingWith(found.pack, mod.slug).map((other) => other.name),
+          shaderPacks: shaderPacksWith(found.pack, mod.slug),
         })),
       };
     },
@@ -400,6 +401,7 @@ function preview(plan: InstallPlan): InstallPreview {
       ask: question?.ask ?? false,
       requires: mod.requires,
       comesWith: comingWith(plan.request.pack, mod.slug).map((other) => other.name),
+      shaderPacks: shaderPacksWith(plan.request.pack, mod.slug),
     };
   });
   // Shader packs and gun packs count with the mods.

@@ -17,6 +17,7 @@ import type {
   TaskStep,
 } from '../../shared/types.ts';
 import type { AppUpdateProblem } from '../../shared/update.ts';
+import type { WorldKey } from '../../shared/worlds.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
@@ -657,6 +658,17 @@ export const en = {
     saved: 'Saved. Takes effect at the next game start.',
     mods: 'Optional Mods',
     modsFailed: 'Optional mods could not be read.',
+    /** The shader packs that come with an extra, each with a picture of the same place. */
+    shaders: {
+      title: 'Shader Packs',
+      count: (n: number) => plural(n, '1 Shader Pack', `${n} Shader Packs`),
+      note: (extra: string) =>
+        `Installed with ${extra}. Each picture shows the same place in the Overworld with that shader pack at its own settings. A shader pack is chosen in the game, in Iris's shader pack menu.`,
+      choose: 'Shader Pack',
+      off: 'No Shader Pack',
+      offDetail: 'The game as the pack draws it.',
+      noPicture: 'No picture of this shader pack yet.',
+    },
     modsOffline:
       "The pack's optional mod list could not be downloaded from GitHub. Check the internet connection.",
     applyMods: (n: number) => plural(n, 'Apply 1 Change', `Apply ${n} Changes`),
@@ -1042,7 +1054,64 @@ export const en = {
       `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
     cached: (version: string) => `CosmioCraft ${version}, as the app last downloaded it.`,
     view: 'View',
-    views: { mods: 'Mods', chapters: 'Quest Chapters' },
+    views: { mods: 'Mods', chapters: 'Quest Chapters', worlds: 'Worlds' },
+    /** The pack's worlds: each with a picture of its sky as the pack draws it, the way in and its quest chapter. */
+    worlds: {
+      title: 'Worlds',
+      count: (n: number) => plural(n, '1 World', `${n} Worlds`),
+      note: 'Each world as the pack draws it, with the way in and the quest chapter that leads there.',
+      chapter: (title: string) => `Quest Chapter: ${title}`,
+      list: {
+        overworld: {
+          name: 'The Overworld',
+          way: 'Every player starts here, and every other world is reached from it.',
+        },
+        nether: {
+          name: 'The Nether',
+          way: 'An obsidian frame, 4 blocks by 5, lit with flint and steel.',
+        },
+        end: {
+          name: 'The End',
+          way: 'A thrown eye of ender flies toward the nearest stronghold. Eyes of ender fill the portal frame in its portal room.',
+        },
+        aether: {
+          name: 'The Aether',
+          way: 'A portal frame of glowstone, the same shape as a Nether portal, with water poured into it.',
+        },
+        twilight_forest: {
+          name: 'The Twilight Forest',
+          way: 'A pool of water in the Overworld, two blocks by two and one deep, with flowers or other plants all around its edge. A diamond thrown into the water opens the portal.',
+        },
+        undergarden: {
+          name: 'The Undergarden',
+          way: 'A frame of stone bricks or deepslate bricks, built like a Nether portal and lit with the Catalyst.',
+        },
+        bumblezone: {
+          name: 'The Bumblezone',
+          way: 'An ender pearl thrown at a bee nest or a beehive.',
+        },
+        otherside: {
+          name: 'The Otherside',
+          way: 'The Heart of the Deep, which the Warden drops, used on the portal frame in the middle of an ancient city.',
+        },
+        moon: {
+          name: 'The Moon',
+          way: 'By rocket. The rocket station assembles the rocket, and the Space Atlas in it sets the destination. The Moon needs 2 science in the atlas.',
+        },
+        mars: {
+          name: 'Mars',
+          way: 'By rocket, with 5 science in the Space Atlas.',
+        },
+        venus: {
+          name: 'Venus',
+          way: 'By rocket, with 6 science in the Space Atlas. Its air is dense and searing.',
+        },
+        mercury: {
+          name: 'Mercury',
+          way: 'By rocket, with 6 science in the Space Atlas. It is scorching by day and frozen by night.',
+        },
+      } satisfies Record<WorldKey, { name: string; way: string }>,
+    },
     mods: 'Mods',
     libraries: 'Libraries',
     find: 'Find a Mod',

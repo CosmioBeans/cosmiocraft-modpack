@@ -1,7 +1,8 @@
 // The Pack Guide: the pack's mods and the quest book's chapters, as two lists, read from the release the installed
 // pack was built from.
-import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
+import { WorldList } from './Worlds.tsx';
 import { getGuide, openModPage, openModWiki } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
@@ -19,11 +20,11 @@ import { useRequest } from '../../useRequest.ts';
 import type { GuideGroup, GuideMod, GuideQuest, GuideQuestTask } from '../../../shared/types.ts';
 
 /** The guide's two lists. */
-type View = 'mods' | 'chapters';
+type View = 'mods' | 'chapters' | 'worlds';
 
 /**
- * The page: one of the two lists. A mod's row has buttons that open its page and its wiki in the browser. The page
- * opens on the list it was left on.
+ * The page: one of the three lists. A mod's row has buttons that open its page and its wiki in the browser, and a
+ * world's row a button that opens its quest chapter in the chapters' list. The page opens on the list it was left on.
  */
 export function Guide() {
   const t = useTexts();
@@ -32,6 +33,8 @@ export function Guide() {
   const load = useCallback(() => getGuide(language), [language]);
   const request = useRequest(load, language);
   const [view, setView] = useKeptView<View>('guide', 'mods');
+  // The chapter a world's button asked for: the chapters' list opens with it unfolded and in view.
+  const [openAt, setOpenAt] = useState<string | null>(null);
   const state = request.value;
 
   if (state === undefined || state.state === 'no-pack-data') {
@@ -68,9 +71,13 @@ export function Guide() {
           options={[
             { value: 'mods', label: t.guide.views.mods },
             { value: 'chapters', label: t.guide.views.chapters },
+            { value: 'worlds', label: t.guide.views.worlds },
           ]}
           value={view}
-          onChange={setView}
+          onChange={(next) => {
+            setOpenAt(null);
+            setView(next);
+          }}
         />
         <p className={styles.version}>
           {state.installed
@@ -83,8 +90,17 @@ export function Guide() {
       <div className={styles.frame}>
         {view === 'mods' ? (
           <ModList mods={state.mods} version={state.version} marksNew={state.marksNew} />
+        ) : view === 'chapters' ? (
+          <ChapterList groups={state.groups} version={state.version} openAt={openAt} />
         ) : (
-          <ChapterList groups={state.groups} version={state.version} />
+          <WorldList
+            mods={state.mods}
+            groups={state.groups}
+            onOpenChapter={(key) => {
+              setOpenAt(key);
+              setView('chapters');
+            }}
+          />
         )}
       </div>
     </Page>
@@ -309,9 +325,25 @@ function questText(t: Texts, quest: GuideQuest): string {
  * The quest book's chapters in their groups, each folded shut until opened, with a search over the quests' titles,
  * texts and tasks.
  */
-function ChapterList({ groups, version }: { groups: GuideGroup[]; version: string }) {
+function ChapterList({
+  groups,
+  version,
+  openAt,
+}: {
+  groups: GuideGroup[];
+  version: string;
+  /** A chapter to show unfolded and in view when the list opens. */
+  openAt: string | null;
+}) {
   const t = useTexts();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(openAt === null ? [] : [openAt]),
+  );
+  useEffect(() => {
+    if (openAt !== null) {
+      document.getElementById(chapterId(openAt))?.scrollIntoView({ block: 'start' });
+    }
+  }, [openAt]);
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
   const chapters = groups.reduce((n, g) => n + g.chapters.length, 0);
@@ -402,6 +434,11 @@ function ChapterList({ groups, version }: { groups: GuideGroup[]; version: strin
   );
 }
 
+/** The id of a chapter's row, by which the list scrolls to it. */
+function chapterId(key: string): string {
+  return `chapter-${key}`;
+}
+
 /** One group of chapters: a row per chapter, and under an open one its quests. */
 function GroupRows({
   group,
@@ -464,7 +501,7 @@ function GroupRows({
         }
         const expanded = open.has(chapter.key);
         return (
-          <li key={chapter.key} className={styles.chapter}>
+          <li key={chapter.key} id={chapterId(chapter.key)} className={styles.chapter}>
             <button
               type="button"
               className={styles.chapterHead}

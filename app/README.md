@@ -62,15 +62,31 @@ core that the sample can't follow fails `npm run check`.
 The sample has no running game, so it shows no live figures and runs no performance check (`up-to-date` holds three
 finished ones, at two graphics levels), and the app's own update is not part of it.
 
+## Pictures of Worlds and Shader Packs
+
+The Pack Guide's worlds and the shader packs on Extras & Graphics are shown with pictures taken in a game with the
+pack's mods (`mods/README.md`, "With the Pack's Mods", with `--extras iris`): a window of 1,280 by 720, `hud off`, `fov
+70`, spectator mode, clear weather and `gamerule doDaylightCycle false`, each saved as WebP. A world's picture is 640 by
+360 and has no shader pack; `tests/worlds.test.ts` holds the folder to the list in `src/shared/worlds.ts`, and that list
+to the pack's mods and quest chapters. The shader packs' pictures are 960 by 540 and show one view at one time of day,
+`off.webp` without a shader pack and one file for each shader pack by its slug in `pack/mods.json`; They are taken in
+the scripted game's own world (`singleplayer <name>`, which always has the same seed) from one spot: `execute positioned
+50.5 0 -119.5 positioned over world_surface run tp @s ~ ~2 ~`, then `tp @s ~ ~ ~ 300 -4`, at `time set 9500` with `world
+12`, and about half a minute after `shaders <file>`, once the shader pack's light has settled.
+`tests/shader-pictures.test.ts` holds the folder to the pack's shader packs, so a new shader pack needs its picture.
+
 ## Rules
 
 - **The core never uses Electron.** The screens reach the computer only through the requests in
   `src/shared/ipc.ts`, and the main process checks every argument again: the screens are never trusted.
 - **Nothing to install for players, and never administrator rights.** The installers install for the current user,
   and the app touches only the player's own folders.
-- **The pack data is the source of truth.** The app reads `mods.json`, `release.json`, `keybinds.json`,
-  `settings.json`, the quest book and `crash-rules.json` from the release. It never hard-codes mod names or
-  versions.
+- **The pack data is the source of truth.** The app reads `mods.json`, `release.json`, `keybinds.json`, `settings.json`,
+  the quest book and `crash-rules.json` from the release. It never hard-codes mod names or versions. The pictures of the
+  worlds and of the shader packs are the app's own (`src/renderer/pages/guide/worlds/` and
+  `src/renderer/pages/extras/shaders/`), as are the worlds' names and ways in, which are texts; the release decides what
+  is shown: a world when the pack has the mod that adds it (`src/shared/worlds.ts`), and a shader pack's picture by its
+  slug.
 - **Every download is checked.** Only the hosts in `ALLOWED_HOSTS` (`src/core/http.ts`), over HTTPS; the main
   process refuses every other request, redirects included. Every file is checked against its hash before it is
   moved into place. Once `src/core/release-keys.ts` lists a key, a pack release and a newer app version are taken
