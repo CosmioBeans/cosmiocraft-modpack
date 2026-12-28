@@ -29,12 +29,16 @@ import org.slf4j.Logger;
  * The pack's loading screen, which the game shows while it loads its mods and whenever it reloads its resources, on
  * the menus' dark ground: the cube and the pack's name, a green bar, and under it a line with the stage on the left
  * and how far it got on the right. Slanted stripes run along the bar's filled part as long as the game draws frames,
- * so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five rows with what loads now ({@link LoadingParts}): a green square marks a row that is
- * worked on, a grey one a row whose turn comes next, and when more is loading than fits, the last row counts the
- * rest. The note to leave the mouse and keyboard alone is at the foot of the window, in smaller letters where the
- * window is large enough for them. Until the game's own font and texts have loaded, late in the first load,
- * {@link EarlyText} draws the texts. The name is loaded once, straight from the resources, so a reload of the textures
- * doesn't take it away while it shows.
+ * so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five
+ * rows with what loads now ({@link LoadingParts}): a green square marks a row that is worked on, a grey one a row
+ * whose turn comes next, and when more is loading than fits, the last row counts the rest. The note to leave the
+ * mouse and keyboard alone is at the foot of the window, in smaller letters where the window is large enough for
+ * them. Until the game's own font and texts have loaded, late in the first load, {@link EarlyText} draws the texts.
+ * The name is loaded once, straight from the resources, so a reload of the textures doesn't take it away while it
+ * shows.
+ *
+ * <p>The waits between worlds are the same screen without the list and the note ({@link #between},
+ * {@link WorldLoading}).
  */
 public final class LoadingLook {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -184,23 +188,7 @@ public final class LoadingLook {
         // The note first: the list gets the rows that fit between the line and the note.
         int noteTop = pen == null ? window.getHeight() : note(graphics, pen, window, pixels, guiPixel, contentAlpha);
         int rowsFit = (noteTop - window.getHeight() / 2) / pixels - ROWS_TOP - LINE_HEIGHT / 2;
-        float factor = pixels * guiPixel;
-        graphics.pose().pushPose();
-        graphics.pose().translate(window.getWidth() / 2 * guiPixel, window.getHeight() / 2 * guiPixel, 0);
-        graphics.pose().scale(factor, factor, 1);
-        if (brand(minecraft)) {
-            graphics.setColor(1, 1, 1, contentAlpha);
-            MenuLook.picture(graphics, BRAND, -128, BRAND_TOP, 256, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
-            graphics.setColor(1, 1, 1, 1);
-        }
-        int filled = Mth.ceil((BAR_WIDTH - 2) * Mth.clamp(progress, 0, 1));
-        graphics.fill(RenderType.guiOverlay(), LEFT, BAR_TOP, RIGHT, BAR_TOP + 10,
-                withAlpha(MenuLook.STRONG, contentAlpha));
-        graphics.fill(RenderType.guiOverlay(), LEFT + 1, BAR_TOP + 1, RIGHT - 1, BAR_TOP + 9,
-                withAlpha(MenuLook.FIELD, contentAlpha));
-        graphics.fill(RenderType.guiOverlay(), LEFT + 1, BAR_TOP + 1, LEFT + 1 + filled, BAR_TOP + 9,
-                withAlpha(MenuLook.ACCENT, contentAlpha));
-        stripes(graphics, LEFT + 1, BAR_TOP + 1, filled, 8, contentAlpha);
+        nameAndBar(graphics, minecraft, pixels, contentAlpha, progress);
         if (pen != null) {
             String name = pen.text(stage);
             if (name != null) {
@@ -213,6 +201,58 @@ public final class LoadingLook {
                     contentAlpha);
         }
         graphics.pose().popPose();
+    }
+
+    /**
+     * Draws the screen for a wait between worlds, over whatever is below it: the ground, the name, the bar and one
+     * line under it.
+     *
+     * @param stage    what the game does, in the player's language
+     * @param progress how far it got, from 0 to 1, or a negative number where the game can't tell: a piece of the
+     *                 bar then travels along it, and the line has no number
+     */
+    public static void between(GuiGraphics graphics, String stage, float progress) {
+        Minecraft minecraft = Minecraft.getInstance();
+        graphics.flush();
+        RenderSystem.clear(256, Minecraft.ON_OSX);
+        graphics.fill(RenderType.guiOverlay(), 0, 0, graphics.guiWidth(), graphics.guiHeight(), MenuLook.GROUND);
+        Window window = minecraft.getWindow();
+        int pixels = MenuSpace.pixelsPerUnit(window.getWidth(), window.getHeight(), BAR_WIDTH + 24);
+        nameAndBar(graphics, minecraft, pixels, 1, progress);
+        Pen pen = new GamePen(minecraft.font);
+        String percent = progress < 0 ? "" : Math.round(Mth.clamp(progress, 0, 1) * 100) + "%";
+        int room = BAR_WIDTH - (percent.isEmpty() ? 0 : pen.width(percent) + GAP);
+        pen.draw(graphics, fitted(pen, stage, room), LEFT, LINE_TOP, MenuLook.TEXT);
+        pen.draw(graphics, percent, RIGHT - pen.width(percent), LINE_TOP, MenuLook.TEXT_SOFT);
+        graphics.pose().popPose();
+    }
+
+    /**
+     * Moves to the middle of the window, in the screen's units of {@code pixels} window pixels each, and draws the
+     * name and the bar there. What is drawn after it is in the same units, until the caller takes the move back.
+     */
+    private static void nameAndBar(GuiGraphics graphics, Minecraft minecraft, int pixels, float alpha,
+            float progress) {
+        Window window = minecraft.getWindow();
+        float guiPixel = (float) (1 / window.getGuiScale());
+        float factor = pixels * guiPixel;
+        graphics.pose().pushPose();
+        graphics.pose().translate(window.getWidth() / 2 * guiPixel, window.getHeight() / 2 * guiPixel, 0);
+        graphics.pose().scale(factor, factor, 1);
+        if (brand(minecraft)) {
+            graphics.setColor(1, 1, 1, alpha);
+            MenuLook.picture(graphics, BRAND, -128, BRAND_TOP, 256, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
+            graphics.setColor(1, 1, 1, 1);
+        }
+        int inner = BAR_WIDTH - 2;
+        int[] filled = progress < 0 ? MenuSpace.travelling(Util.getMillis(), inner)
+                : new int[] {0, Mth.ceil(inner * Mth.clamp(progress, 0, 1))};
+        graphics.fill(RenderType.guiOverlay(), LEFT, BAR_TOP, RIGHT, BAR_TOP + 10, withAlpha(MenuLook.STRONG, alpha));
+        graphics.fill(RenderType.guiOverlay(), LEFT + 1, BAR_TOP + 1, RIGHT - 1, BAR_TOP + 9,
+                withAlpha(MenuLook.FIELD, alpha));
+        graphics.fill(RenderType.guiOverlay(), LEFT + 1 + filled[0], BAR_TOP + 1, LEFT + 1 + filled[1], BAR_TOP + 9,
+                withAlpha(MenuLook.ACCENT, alpha));
+        stripes(graphics, LEFT + 1 + filled[0], BAR_TOP + 1, filled[1] - filled[0], 8, alpha);
     }
 
     /** The game's font once it and the texts have loaded, {@link EarlyText} before that, nothing before either. */

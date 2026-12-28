@@ -29,8 +29,9 @@ the server, since a refused player's game has none of its files.
 - the `cosmiocraft:pack` network channel, whose version is the fingerprint of the mods both sides need, and a screen
   that explains a refused join;
 - the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
-  band with the pack's name and the buttons, the turning Moon behind the other menus, dark buttons and sliders
-  everywhere ([The Menus](#the-menus));
+  band with the pack's name and the buttons, the turning Moon behind the other menus with the same band behind their
+  titles and their buttons, the waits between worlds as the loading screen, dark buttons and sliders everywhere
+  ([The Menus](#the-menus));
 - the dark look of the windows of the game and its mods: the night sky under a rim of grass, painted onto their
   pictures as the game reads them ([The Dark Look](#the-dark-look));
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
@@ -398,27 +399,48 @@ Aether's menu) gives way to the pack's. The demo and the pause without a menu (F
 
 Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
 scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
-while the game loads its mods and whenever it reloads its resources, is on the same dark ground and in the same
-units. It has the pack's name, a green bar, and under the bar a line with the stage (**Loading Mods** or **Loading
-Resources**) on the left and the percentage on the right. Slanted stripes run along the bar's filled part with every
-frame the game draws, so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five rows with what loads now (`LoadingParts`): the steps NeoForge is
-on while it sets the mods up, each with its count, and the parts of the resource reload that are working. A part of
-the game is named by what it loads (**Textures**, **Models**, **Sounds**), a mod's part by the mod. The game reads
-the files of every part at once and then builds one part at a time: while it reads, the list has the parts still
-being read, and after that the part it builds, with a green square, and the parts that wait, with a grey one. When
-more is loading than fits, the last row counts the rest. The game itself reports one number for a whole reload, so
-`SimpleReloadInstanceMixin` keeps each part and its result beside the reload and hands a reload of the game's
-resources to the list once it is built. The list reads that one and not the reload the loading screen holds, because
-a mod may put a reload of its own in front of the game's (Moonlight Lib does). None of the three hooks is required,
-and without them the list has only NeoForge's steps. The note to leave the mouse and keyboard
-alone is at the foot of the window, dimmer, and in smaller letters where the window is large enough for them (three
-window pixels to a unit, a window 1,080 pixels high); where it needs two lines, they are about equally long. Until the game's own font and texts have loaded, late in the
-first load, the texts are drawn with the letters of the game's font pictures and the pack's language files, read
-straight from the resources (`EarlyText`); a language whose letters aren't in those pictures shows English until
-then, and a mod whose name has such letters is left out of the list. The early window before it is NeoForge's.
+while the game loads its mods and whenever it reloads its resources, is on the same dark ground and in the same units.
+It has the pack's name, a green bar, and under the bar a line with the stage (**Loading Mods** or **Loading Resources**)
+on the left and the percentage on the right. Slanted stripes run along the bar's filled part with every frame the game
+draws, so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five
+rows with what loads now (`LoadingParts`): the steps NeoForge is on while it sets the mods up, each with its count, and
+the parts of the resource reload that are working. A part of the game is named by what it loads (**Textures**,
+**Models**, **Sounds**), a mod's part by the mod. The game reads the files of every part at once and then builds one
+part at a time: while it reads, the list has the parts still being read, and after that the part it builds, with a green
+square, and the parts that wait, with a grey one. When more is loading than fits, the last row counts the rest. The game
+itself reports one number for a whole reload, so `SimpleReloadInstanceMixin` keeps each part and its result beside the
+reload and hands a reload of the game's resources to the list once it is built. The list reads that one and not the
+reload the loading screen holds, because a mod may put a reload of its own in front of the game's (Moonlight Lib does).
+None of the three hooks is required, and without them the list has only NeoForge's steps. The note to leave the mouse
+and keyboard alone is at the foot of the window, dimmer, and in smaller letters where the window is large enough for
+them (three window pixels to a unit, a window 1,080 pixels high); where it needs two lines, they are about equally long.
+Until the game's own font and texts have loaded, late in the first load, the texts are drawn with the letters of the
+game's font pictures and the pack's language files, read straight from the resources (`EarlyText`); a language whose
+letters aren't in those pictures shows English until then, and a mod whose name has such letters is left out of the
+list. The early window before it is NeoForge's.
 
-The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
-Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
+The waits between worlds are the same screen without the list and the note (`WorldLoading`, `LoadingLook.between`). A
+world of one's own that loads has **Loading World** under the bar with the percentage, in place of the game's map of
+chunks. Where the game can't tell how far it is, a piece of the bar travels along it and the line has no number:
+**Loading Terrain**, where the game would show the main menu's picture behind it, and the screens that hold one line,
+such as "Saving world", with that line. Through a Nether portal or an End portal "Loading terrain" keeps the portal's
+own picture, and a screen that a mod puts in place of one of these (the Aether's on the way up, the Undergarden's,
+Deeper and Darker's) is left alone. The game's screen still runs and draws, and the pack's is laid over it before
+anything else is drawn on it, so the tip at the foot stays. `worldLoading = false` under `gameMenus` in
+`config/cosmiocraft-client.toml` (**World Loading Screens** on the mod's settings screen) gives the game's screens back.
+
+The game's other menus have the band as well (`MenuBands`): Options and its screens, the lists of worlds, servers and
+resource packs, Statistics, Advancements, a mod's settings. Such a screen has a head with its title and a foot with its
+buttons, and both get the band's ground with its line toward the middle. A screen takes part by how it is built, not by
+its name: it lays itself out with the game's head and foot (`HeaderAndFooterLayoutMixin` tells of each such layout), or
+it holds a list as wide as the window. A question in the middle of the window, the death screen and a screen that a mod
+builds its own way stay as they are. The two lines the game draws above and below a list are the band's own two rows of
+pixels, so a list meets the band without a seam. `bands = false` under `gameMenus` (**Menu Bands**) leaves the bands
+out.
+
+The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders, fields to type in, title panorama
+(the turning Moon behind every other menu) and the lines above and below a list are replaced in
+`assets/minecraft/textures/gui`, below the player's resource packs.
 
 ### The Title Panorama
 
@@ -467,10 +489,14 @@ grass along its top edge (`client/look`). The look has four parts, all in a play
   to others first (`NightLook.recolor`, by the table `LookSettings.OWN_COLORS`): in a window to the game's gray for
   the same part, after which the window takes the look as one of the game's own, and in a part drawn over a window
   (its buttons, its scrollers, its sheet of signs) to the look's blues and nothing more, so a white sign stays
-  white. The same picture comes out the same every time.
+  white. An advancement's plaque from Advancement Plaques is such a part: its cream becomes the sky and the dark box
+  of its sign the look's darkest blue, and its copper, silver and gold rims, which tell a task, a goal and a challenge
+  apart, stay. The same picture comes out the same every time.
 - **Text.** While a screen is drawn, `FontMixin` passes the color of each text to `Look`, and a dark color turns light
-  (`LabelColor`): a gray or black becomes the menus' soft cream, a dark color keeps its hue. Text outside a screen, and
-  text that is light already, is not touched.
+  (`LabelColor`): a gray or black becomes the menus' soft cream, a dark color keeps its hue. The same holds while the
+  game draws its toasts, the notes that slide in at the top of the window (`ToastTextMixin`): their pictures are dark in
+  the look, and a new recipe's black line or the dark brown first line of a plaque would not read on them. Any other
+  text outside a screen, and text that is light already, is not touched.
 - **Descriptions.** The box around an item's description has the night behind it and a line in the sky's blue around it,
   unless another mod has colored it.
 - **Slots.** In a window with slots the one under the mouse has a thin starlight over it, in place of the game's half
@@ -707,8 +733,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
-- `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files, and
-  `close` closes the open screen.
+- `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files,
+  `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
 - `music` logs the song the game's music player holds, the pause menu's music row, and every sound channel the game
   holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's next
   one.

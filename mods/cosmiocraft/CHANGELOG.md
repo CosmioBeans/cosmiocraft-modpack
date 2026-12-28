@@ -24,6 +24,21 @@
   before.
 - A new setting, **Music Buttons** (`musicButtons` under `pauseMenu` in `config/cosmiocraft-client.toml`, on): off, the
   row is its line alone and the music pauses with the game.
+- The game's other menus have the main menu's band: Options and its screens, the lists of worlds, servers and resource
+  packs, Statistics, Advancements and a mod's settings have the band's dark ground behind their title and behind their
+  buttons, each with its line toward the middle, and the lines above and below a list are the band's own. A screen takes
+  part by how it is built, so a question in the middle of the window, the death screen and a screen that a mod builds
+  its own way stay as they are. A field to type in, such as the search over the list of worlds, has the dark ground and
+  the edge of the pack's sliders. A new setting, **Menu Bands** (`bands` under `gameMenus`, on), leaves the bands out.
+- The waits between worlds are drawn as the pack's loading screen: the dark ground, the pack's name and the green bar. A
+  world of one's own that loads has **Loading World** with the percentage in place of the map of chunks. **Loading
+  Terrain** and the screens of one line, such as "Saving world", have a piece of the bar that travels, since the game
+  can't tell how far it is. Through a Nether portal or an End portal the portal's own picture stays, and so does a
+  screen that a mod puts in place of the game's. A new setting, **World Loading Screens** (`worldLoading` under
+  `gameMenus`, on), gives the game's screens back.
+- The dark look reaches the notes at the top of the window. An advancement's plaque (Advancement Plaques) has the sky's
+  blue in place of its cream and keeps its copper, silver or gold rim. The dark text of a note turns light as a window's
+  does: the first line of a plaque, and a new recipe's lines on the game's own toast.
 
 ## 0.2.24
 

@@ -121,6 +121,10 @@ class PictureListTest {
         assertNotEquals(Answer.NO, pack("ae2:textures/gui/sprites/button.png"));
         assertNull(LookSettings.ownColors("ae2", "textures/block/controller.png"));
         assertNull(LookSettings.ownColors("minecraft", "textures/gui/container/furnace.png"));
+        // A plaque is a part: it gets its colors, and its flash of light beside it is left alone.
+        assertTrue(LookSettings.ownColors("advancementplaques", "textures/gui/plaques.png").parts());
+        assertNotEquals(Answer.NO, pack("advancementplaques:textures/gui/plaques.png"));
+        assertNull(LookSettings.ownColors("advancementplaques", "textures/gui/plaqueeffect.png"));
         for (LookSettings.OwnColors own : LookSettings.OWN_COLORS) {
             assertEquals(0, own.pairs().length % 2, "a color without the one it becomes");
         }

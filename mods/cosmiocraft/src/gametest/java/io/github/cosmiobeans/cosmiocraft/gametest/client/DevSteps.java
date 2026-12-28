@@ -20,6 +20,7 @@ import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
 import io.github.cosmiobeans.cosmiocraft.refusal.RefusalFacts;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -508,6 +509,12 @@ public final class DevSteps {
             }
             case "close" -> {
                 minecraft.setScreen(null);
+                yield true;
+            }
+            case "message" -> {
+                // The game's screen of one line, as it shows while it saves a world, with these words.
+                minecraft.setScreen(new GenericMessageScreen(
+                        Component.literal(String.join(" ", Arrays.copyOfRange(step, 1, step.length)))));
                 yield true;
             }
             case "key" -> {

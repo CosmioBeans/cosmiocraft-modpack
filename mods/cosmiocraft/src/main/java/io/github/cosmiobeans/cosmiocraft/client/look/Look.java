@@ -27,7 +27,8 @@ import org.slf4j.Logger;
  *
  * <p>It has four parts. Pictures are repainted as the game reads them from its resource packs
  * ({@link #picture}, {@link NightLook}), so a window and its parts are dark whoever draws them. The dark text of a
- * window turns light while a screen is drawn ({@link #text}, {@link LabelColor}). The box around an item's
+ * window turns light while a screen is drawn, and so does the text of the notes at the top of the window while
+ * they are drawn ({@link #text}, {@link #toasts}, {@link LabelColor}). The box around an item's
  * description takes the night's colors, and the slot under the mouse a thin starlight in place of the game's half
  * white. The setting {@link ClientSettings#DARK_LOOK} turns it on and off, and {@link LookSettings} says which
  * pictures and screens.
@@ -112,6 +113,14 @@ public final class Look {
             return stream;
         }
         return () -> repainted(location, stream, answer);
+    }
+
+    /**
+     * The game starts or ends drawing its toasts, the notes that slide in at the top of the window: their dark
+     * text is lifted as a window's is.
+     */
+    public static void toasts(boolean drawing) {
+        window = drawing && Settings.ON;
     }
 
     /** The color to write with, for the color a screen asks for. */

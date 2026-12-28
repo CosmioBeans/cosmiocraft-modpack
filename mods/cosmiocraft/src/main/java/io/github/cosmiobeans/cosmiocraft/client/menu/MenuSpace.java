@@ -36,6 +36,20 @@ public final class MenuSpace {
         return pixels;
     }
 
+    /**
+     * Where the piece of a bar is that travels along it while the game can't tell how far it got: a quarter of the
+     * bar wide, it comes in at the left, leaves at the right and starts over, one unit every ten milliseconds.
+     *
+     * @param millis the time, in milliseconds
+     * @param width  the bar's width inside its edge, in units
+     * @return where the piece starts and where it ends, both from 0 to {@code width}
+     */
+    public static int[] travelling(long millis, int width) {
+        int piece = Math.max(1, width / 4);
+        int start = (int) (millis / 10 % (width + piece)) - piece;
+        return new int[] {Math.max(0, start), Math.min(width, start + piece)};
+    }
+
     /** Units across the window. */
     public int width() {
         return width;

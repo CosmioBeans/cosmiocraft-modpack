@@ -6,7 +6,9 @@ import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
 import io.github.cosmiobeans.cosmiocraft.client.links.ClientLinks;
 import io.github.cosmiobeans.cosmiocraft.client.look.Look;
+import io.github.cosmiobeans.cosmiocraft.client.menu.MenuBands;
 import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
+import io.github.cosmiobeans.cosmiocraft.client.menu.WorldLoading;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
 import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
@@ -54,6 +56,8 @@ public final class CosmioCraftClient {
         });
         RefusalScreens.register();
         Menus.register();
+        MenuBands.register();
+        WorldLoading.register();
         VoiceChatHint.register();
         UpdateNote.register();
         Typing.register();

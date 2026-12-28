@@ -118,7 +118,8 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
      * another. In a window it becomes the game's gray for the same part (the panel, a slot, a light edge, a dark
      * edge), and the look then repaints the window as one of the game's own. In a part drawn over a window (a
      * button, a scroller, a sheet of signs) it becomes one of the look's blues, and that is all: the look leaves a
-     * part as it is, and a white sign stays white. The first entry that fits a picture counts.
+     * part as it is, and a white sign stays white. The same goes for a note drawn over the world in a color of its
+     * own, such as an advancement's plaque. The first entry that fits a picture counts.
      */
     static final List<OwnColors> OWN_COLORS = List.of(
             own("ae2:textures/guis/states.png", true, 0xADB0C4, 0x0C1630, 0xCBCCD4, 0x142347, 0x9A9FB4, 0x1D3465,
@@ -128,7 +129,11 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
                     0xFFFFFF, 0x878FA5, 0x555555, 0x696D88, 0x373737, 0x4D4D67, 0x373737, 0x413F54, 0x000000),
             own("ae2:textures/gui/sprites/*", true, 0x9A9FB4, 0x1D3465, 0xADB0C4, 0x2A477F, 0x696D88, 0x0C1630,
                     0x878FA5, 0x142347, 0x413F54, 0x04070E, 0xCBCCD4, 0x142347, 0xF2F2F2, 0x28447C, 0x9CD3FF,
-                    0x2A477F, 0xDAFFFF, 0x6C8FCB, 0x708CBA, 0x1D3465));
+                    0x2A477F, 0xDAFFFF, 0x6C8FCB, 0x708CBA, 0x1D3465),
+            // Advancement Plaques: the plaque's cream becomes the sky, the dark box of its sign the look's darkest
+            // blue. Its copper, silver and gold rims stay: they tell a task, a goal and a challenge apart.
+            own("advancementplaques:textures/gui/plaques.png", true, 0xD8C28A, 0x182B55, 0xB59865, 0x101D3C,
+                    0x8A734D, 0x0C1630, 0x2A1D0D, 0x0A1226));
 
     /**
      * Screens that stay light or write in dark colors on a color of their own: signs, books, and the pack's menus,

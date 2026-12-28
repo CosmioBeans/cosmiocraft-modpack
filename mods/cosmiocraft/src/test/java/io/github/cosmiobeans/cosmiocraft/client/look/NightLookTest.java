@@ -393,6 +393,14 @@ class NightLookTest {
         assertArrayEquals(new int[] {0xFFF2F2F2, 0x800C1630, 0xFFFFBEAA}, signs);
     }
 
+    /** An advancement's plaque gets the sky for its cream, and its copper rim and a clear pixel stay. */
+    @Test
+    void anAdvancementsPlaqueGetsTheSkyAndKeepsItsRim() {
+        int[] plaque = {0xFFD8C28A, 0xFFB59865, 0xFF2A1D0D, 0xFFB16F50, 0x00D8C28A};
+        NightLook.recolor(plaque, LookSettings.ownColors("advancementplaques", "textures/gui/plaques.png").pairs());
+        assertArrayEquals(new int[] {0xFF182B55, 0xFF101D3C, 0xFF0A1226, 0xFFB16F50, 0x00D8C28A}, plaque);
+    }
+
     @Test
     void aButtonInAWindowsOwnColorKeepsItsDrawing() {
         int side = 18;

@@ -17,6 +17,8 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue CONTINUE;
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
     public static final ModConfigSpec.BooleanValue MUSIC_BUTTONS;
+    public static final ModConfigSpec.BooleanValue MENU_BANDS;
+    public static final ModConfigSpec.BooleanValue WORLD_LOADING;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
 
     static {
@@ -51,6 +53,16 @@ public final class ClientSettings {
                 .comment("The pause menu has buttons for the music: Skip and Stop while a song plays, Play while none does. "
                         + "With them, the music goes on while that menu is open in a world of one's own.")
                 .define("musicButtons", true);
+        builder.pop();
+        builder.comment("The game's other menus and its loading screens.").push("gameMenus");
+        MENU_BANDS = builder
+                .comment("Options, the lists of worlds and servers and the other menus with a title above and buttons "
+                        + "below have the main menu's dark band behind both.")
+                .define("bands", true);
+        WORLD_LOADING = builder
+                .comment("The screens shown while a world loads, while the game moves between worlds and while it "
+                        + "saves are drawn as the pack's loading screen. Off, they are the game's own.")
+                .define("worldLoading", true);
         builder.pop();
         builder.comment("The windows of the game and of its mods.").push("windows");
         // The look repaints the pictures as the game reads them, so a change counts from the next start.
