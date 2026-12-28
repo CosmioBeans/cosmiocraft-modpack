@@ -1369,6 +1369,24 @@ class OtherSettings(unittest.TestCase):
         self.assertEqual(build_release.settings_problems({"client": [], "server": [],
                                                           "client_low": [dict(ini, normal="ENABLED")]}), [])
 
+    def test_css_rules(self):
+        css = {"format": "css", "file": "config/emi.css", "section": "ui", "key": "recipe-book-action",
+               "value": "default", "why": "The recipe book button opens the game's recipe book."}
+        self.assertEqual(self.problems(css, dict(css, key="right-sidebar-pages", value="index, craftables"),
+                                       dict(css, section="binds", key="focus-search", value='"ctrl key.keyboard.f"')),
+                         [])
+        for bad in (dict(css, file="config/emi.txt"), dict(css, file="../emi.css"), dict(css, section=""),
+                    dict(css, section="#ui"), dict(css, section="two words"), dict(css, key="a:b"),
+                    dict(css, value=""), dict(css, value=" x"), dict(css, value="a; b: c"), dict(css, value="a }"),
+                    dict(css, value="a /* b */"), dict(css, value='"a"b"'), dict(css, value="a\nb"),
+                    dict(css, why=" ")):
+            self.assertTrue(self.problems(bad), bad)
+        self.assertTrue(any("listed twice" in p for p in self.problems(css, dict(css, value="toggle-visibility"))))
+        # The server updaters don't know the format; the Low graphics level may use it.
+        self.assertTrue(any("players' games only" in p for p in self.problems(css, side="server_other")))
+        self.assertEqual(build_release.settings_problems({"client": [], "server": [],
+                                                          "client_low": [dict(css, normal="toggle-craftables")]}), [])
+
     def test_resource_pack_rules(self):
         pack = {"format": "resource_pack", "file": "options.txt", "value": "on", "why": "Bean models on ropes.",
                 "pack": "mod/culturaldelights:resourcepacks/supplementaries"}

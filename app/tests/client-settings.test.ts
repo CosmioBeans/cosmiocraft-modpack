@@ -52,6 +52,15 @@ const INI_SETTING: OtherClientSetting = {
   why: 'The search reads names, not tooltips.',
 };
 
+const CSS_SETTING: OtherClientSetting = {
+  format: 'css',
+  file: 'config/emi.css',
+  section: 'ui',
+  key: 'recipe-book-action',
+  value: 'default',
+  why: "The recipe book button opens the game's recipe book.",
+};
+
 const ROPES: OtherClientSetting = {
   format: 'resource_pack',
   file: 'options.txt',
@@ -188,6 +197,34 @@ describe('client settings', () => {
     );
     const report = await applyClientSettings(dir, [], 's2', [JSON_SETTING, LINES_SETTING]);
     expect(report).toEqual({ applied: [], kept: [JSON_SETTING, LINES_SETTING], backup: null });
+  });
+
+  it('set a key in its block of a style-sheet file, and keep the value the player chose later', async () => {
+    const dir = await tempFolder();
+    const file = join(dir, 'config', 'emi.css');
+    const first = await applyClientSettings(dir, [], 's1', [CSS_SETTING]);
+    expect(first.applied).toEqual([CSS_SETTING]);
+    expect(await readFile(file, 'utf8')).toBe('#ui {\n\trecipe-book-action: default;\n}\n');
+    expect(settingId(CSS_SETTING)).toBe('config/emi.css|ui|recipe-book-action');
+
+    // As EMI writes it, with its own default, which the pack has not set before: it becomes the pack's value.
+    const written =
+      '/** EMI Config */\n\n#general {\n\tenabled: true;\n}\n\n#ui {\n\t/**\n\t * Which action should be ' +
+      'performed when clicking the recipe book.\n\t */\n\trecipe-book-action: toggle-craftables;\n}\n';
+    const other = await tempFolder();
+    const otherFile = join(other, 'config', 'emi.css');
+    await mkdir(join(other, 'config'), { recursive: true });
+    await writeFile(otherFile, written);
+    const second = await applyClientSettings(other, [], 's1', [CSS_SETTING]);
+    expect(second.applied).toEqual([CSS_SETTING]);
+    expect(second.backup).not.toBeNull();
+    expect(await readFile(otherFile, 'utf8')).toBe(written.replace('toggle-craftables', 'default'));
+
+    // The player turns it back in EMI's settings: the next update leaves it.
+    await writeFile(otherFile, written);
+    const third = await applyClientSettings(other, [], 's2', [CSS_SETTING]);
+    expect(third).toEqual({ applied: [], kept: [CSS_SETTING], backup: null });
+    expect(await readFile(otherFile, 'utf8')).toBe(written);
   });
 
   it('set a key in its section of an INI file, and write the section into a new file', async () => {

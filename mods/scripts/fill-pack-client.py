@@ -15,8 +15,9 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 - options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay. A file
   without an onboardAccessibility line gets onboardAccessibility:false: the game's first start in a new folder would
   open its accessibility screen before the title screen, where the steps of --steps wait for the title screen.
-- config/: the client values of pack/settings.json, written into their TOML, JSON, INI and plain files (made when
-  missing), and its resource packs turned on or off in options.txt, below the player's own ("file/..."). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
+- config/: the client values of pack/settings.json, written into their TOML, JSON, INI, style-sheet and plain files
+  (made when missing), and its resource packs turned on or off in options.txt, below the player's own ("file/..."). A
+  JSON file is written again with two spaces per level, so its spacing can change; its values don't.
   --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
   settings in options.txt stay.
 - cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
@@ -206,6 +207,36 @@ def set_line(path, key, separator, value):
         f.write("\n".join(lines) + "\n")
 
 
+def set_css(path, block, key, value):
+    """As in the app: the value on the key's last line in its "#block { }", or a new line at the top of the block, or
+    a new block at the end of the file."""
+    lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+    pattern = re.compile(rf"^([ \t]*{re.escape(key)}[ \t]*:[ \t]*)(\"[^\"]*\"|'[^']*'|[^;]*?)[ \t]*(;.*)?$")
+    header, found = None, None
+    for i, line in enumerate(lines):
+        text = line.strip()
+        if header is None:
+            opened = re.fullmatch(r"[#.]?(\w+)\s*\{", text, re.ASCII)
+            if opened and opened.group(1) == block:
+                header = i
+        elif text.startswith("}"):
+            break
+        elif pattern.match(line):
+            found = i
+    if found is not None:
+        match = pattern.match(lines[found])
+        lines[found] = match.group(1) + value + (match.group(3) or ";")
+    elif header is not None:
+        indent = re.match(r"\s*", lines[header]).group(0)
+        lines.insert(header + 1, f"{indent}\t{key}: {value};")
+    else:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines += [f"#{block} {{", f"\t{key}: {value};", "}"]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def set_resource_pack(path, pack, on):
     """As in the app: a pack turned on goes below the first of the player's own ("file/..."), else at the end."""
     lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
@@ -245,6 +276,8 @@ def write_settings(settings, at_low):
         elif s.get("format") == "ini":
             # As in the app: "key = value" under a [section], which the TOML writer's lines are too.
             set_toml(path, s["section"], s["key"], s["value"])
+        elif s.get("format") == "css":
+            set_css(path, s["section"], s["key"], s["value"])
         else:
             set_toml(path, s.get("section", ""), s["key"], s["value"])
     print(f"settings: {len(settings['client'])} TOML values, {len(other)} others"

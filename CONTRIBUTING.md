@@ -263,6 +263,12 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
   that has sections, written as `key = value` under `[section]`; the section and the key are added when the file
   lacks them. For a mod that reads a key only in its section, as Just Enough Items does (the pack has no such
   setting at present). Earlier apps leave such an entry out, and the server updaters don't know the format.
+- `css` (`client_other` and `client_low` only, app 0.7.17 and later): one `key` in one `section` of a `.css` file
+  written as style-sheet rules, which is how EMI keeps its settings (`config/emi.css`): a `key: value;` line in the
+  block `#section { }`, the `section` being the block's name without its `#`. The `value` is written without its `;`,
+  and a text keeps its double quotes. The key's last line in the block changes, keeping its indent; a missing key is
+  added at the top of its block and a missing block at the end of the file. The pack sets EMI's `recipe-book-action`
+  this way. Earlier apps leave such an entry out, and the server updaters don't know the format.
 - `resource_pack` (`client_other` only, app 0.7.8 and later): one built-in resource pack, by its id in `options.txt`
   (`"pack": "mod/culturaldelights:resourcepacks/supplementaries"`), turned `on` or `off`; `file` is `options.txt`. A
   pack turned on goes below the player's own packs (`file/...`), which are never touched, and above the rest. The

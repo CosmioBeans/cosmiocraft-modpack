@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_other\" also sets one key in one [section] of an INI file (format ini; app 0.7.13 and later, earlier ones leave it out). \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_other\" also sets one key in one [section] of an INI file (format ini; app 0.7.13 and later, earlier ones leave it out) and one key in one \"#section { }\" block of a style-sheet file, as EMI's emi.css (format css; app 0.7.17 and later, earlier ones leave it out). \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -679,6 +679,14 @@
       "pack": "mod/atmospherics:resourcepacks/atmospherics_pack",
       "value": "on",
       "why": "ATMOSPHERICS' own sun and clouds, which its sky is drawn for."
+    },
+    {
+      "format": "css",
+      "file": "config/emi.css",
+      "section": "ui",
+      "key": "recipe-book-action",
+      "value": "default",
+      "why": "The recipe book button of the inventory and the crafting table opens the game's recipe book. EMI's own default uses the button to switch its panel to the items that can be crafted."
     }
   ],
   "server_other": [

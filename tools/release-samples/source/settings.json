@@ -58,6 +58,14 @@
       "key": "tooltipSearchMode",
       "value": "DISABLED",
       "why": "A sample setting in a section of an INI file."
+    },
+    {
+      "format": "css",
+      "file": "config/sample/client.css",
+      "section": "ui",
+      "key": "recipe-book-action",
+      "value": "default",
+      "why": "A sample setting in a block of a style-sheet file."
     }
   ],
   "server_other": [

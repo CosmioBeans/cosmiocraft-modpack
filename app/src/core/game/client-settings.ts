@@ -1,12 +1,13 @@
 // The pack's settings in mods' config files in a player's game folder: TOML files (the "client" list of
-// pack/settings.json), and JSON, plain "key: value" and INI files (its "client_other" list). A value the player changed
-// is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
-// JSON is left alone. "client_other" also turns built-in resource packs on or off, one by one, in options.txt's list;
-// the player's own packs stay as they are. Its "client_low" list is for the Low graphics level alone: Medium and High
-// put the mods' own values back, and with the player's own mix of video settings they stay as they are. What the pack
-// set is recorded with the keys (see keys/record.ts). The game must be closed meanwhile, or a mod may write its own
-// file over these when the game quits.
+// pack/settings.json), and JSON, plain "key: value", INI and style-sheet files (its "client_other" list). A value the
+// player changed is kept: only a value that is missing, or still what the pack set last time, is changed. A file that
+// isn't valid JSON is left alone. "client_other" also turns built-in resource packs on or off, one by one, in
+// options.txt's list; the player's own packs stay as they are. Its "client_low" list is for the Low graphics level
+// alone: Medium and High put the mods' own values back, and with the player's own mix of video settings they stay as
+// they are. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed meanwhile, or a
+// mod may write its own file over these when the game quits.
 import { join } from 'node:path';
+import { getCssValue, setCssValue } from './css-config.ts';
 import { readPackRecord, recordName, writePackRecord } from '../keys/record.ts';
 import {
   BACKUPS_FOLDER,
@@ -35,7 +36,7 @@ export interface ClientSetting {
   why: string;
 }
 
-/** A setting in a JSON, plain or INI file (the "client_other" list of pack/settings.json). */
+/** A setting in a JSON, plain, INI or style-sheet file (the "client_other" list of pack/settings.json). */
 export type OtherClientSetting = PackOtherSetting;
 
 /** A setting of the Low graphics level (the "client_low" list of pack/settings.json). */
@@ -52,12 +53,13 @@ export interface SettingsReport {
 }
 
 /**
- * How a setting is named in the record: "file|section|key" for TOML and INI, "file|name.name" (the JSON path),
- * "file|key" for plain files and "options.txt|resourcePacks|id" for a resource pack. The file's ending keeps them
- * apart.
+ * How a setting is named in the record: "file|section|key" for TOML, INI and style-sheet files, "file|name.name" (the
+ * JSON path), "file|key" for plain files and "options.txt|resourcePacks|id" for a resource pack. The file's ending
+ * keeps them apart.
  */
 export function settingId(setting: ClientSetting | OtherClientSetting): string {
-  if (inSection(setting)) return `${setting.file}|${setting.section}|${setting.key}`;
+  if (inBlock(setting) || inSection(setting))
+    return `${setting.file}|${setting.section}|${setting.key}`;
   if (setting.format === 'resource_pack')
     return `${setting.file}|${RESOURCE_PACKS}|${setting.pack}`;
   return setting.format === 'json'
@@ -124,11 +126,22 @@ function inSection(
   return !('format' in setting) || setting.format === 'ini';
 }
 
+/**
+ * A setting written as "key: value;" in a "#section { }" block of a style-sheet file, which EMI's emi.css is. It is
+ * asked for before inSection, whose answer covers by its shape every setting that has a section and a key.
+ */
+function inBlock(
+  setting: ClientSetting | OtherClientSetting,
+): setting is Extract<OtherClientSetting, { format: 'css' }> {
+  return 'format' in setting && setting.format === 'css';
+}
+
 /** The value as the file has it: null when it isn't there, undefined when the file isn't valid JSON. */
 function valueNow(
   file: LinesFile,
   setting: ClientSetting | OtherClientSetting,
 ): string | null | undefined {
+  if (inBlock(setting)) return getCssValue(file.lines, setting.section, setting.key);
   if (inSection(setting)) return getTomlValue(file.lines, setting.section, setting.key);
   if (setting.format === 'lines') return getLineValue(file.lines, setting.key);
   if (setting.format === 'resource_pack') {
@@ -148,7 +161,8 @@ function setValue(
   setting: ClientSetting | OtherClientSetting,
   value: string,
 ): void {
-  if (inSection(setting)) setTomlValue(file.lines, setting.section, setting.key, value);
+  if (inBlock(setting)) setCssValue(file.lines, setting.section, setting.key, value);
+  else if (inSection(setting)) setTomlValue(file.lines, setting.section, setting.key, value);
   else if (setting.format === 'lines')
     setLineValue(file.lines, setting.key, setting.separator, value);
   else if (setting.format === 'resource_pack') setResourcePack(file, setting.pack, value === 'on');
@@ -161,7 +175,7 @@ function sameValue(setting: ClientSetting | OtherClientSetting, a: string, b: st
 
 /**
  * A JSON value that isn't there yet waits for the mod to make its file: ATMOSPHERICS takes whatever a file lacks as
- * off, its whole sky included. Mods fill in what a TOML or plain file lacks.
+ * off, its whole sky included. Mods fill in what a file of another kind lacks.
  */
 function leftToMod(setting: LowSetting): boolean {
   return 'format' in setting && setting.format === 'json';
@@ -188,7 +202,7 @@ export async function lowSettingsMissing(
 }
 
 /**
- * Sets the pack's client settings in a game folder: `settings` in TOML files, `other` in JSON and plain files, and
+ * Sets the pack's client settings in a game folder: `settings` in TOML files, `other` in files of the other kinds, and
  * `low` as the folder's graphics level asks. `stamp` names the backup folder (see backupStamp).
  */
 export async function applyClientSettings(

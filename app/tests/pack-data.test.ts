@@ -504,6 +504,14 @@ describe('the pack data', () => {
             value: 'DISABLED',
             why: 'w',
           },
+          {
+            format: 'css',
+            file: 'config/emi.css',
+            section: 'ui',
+            key: 'recipe-book-action',
+            value: 'default',
+            why: 'w',
+          },
           { format: 'yaml', file: 'config/x.yml', key: 'a', value: 'b' },
         ],
         server_other: [
@@ -536,6 +544,14 @@ describe('the pack data', () => {
         value: 'DISABLED',
         why: 'w',
       },
+      {
+        format: 'css',
+        file: 'config/emi.css',
+        section: 'ui',
+        key: 'recipe-book-action',
+        value: 'default',
+        why: 'w',
+      },
     ]);
     expect(read.serverOther).toHaveLength(1);
   });
@@ -561,6 +577,15 @@ describe('the pack data', () => {
       { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: 'b\nc = d' },
       { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: ' b' },
       { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: '' },
+      { format: 'css', file: 'config/a.txt', section: 's', key: 'a', value: 'b' },
+      { format: 'css', file: '../a.css', section: 's', key: 'a', value: 'b' },
+      { format: 'css', file: 'config/a.css', section: '', key: 'a', value: 'b' },
+      { format: 'css', file: 'config/a.css', section: 's {\n}\n#t', key: 'a', value: 'b' },
+      { format: 'css', file: 'config/a.css', section: 's', key: 'two words', value: 'b' },
+      { format: 'css', file: 'config/a.css', section: 's', key: 'a', value: 'b; c: d' },
+      { format: 'css', file: 'config/a.css', section: 's', key: 'a', value: 'b\n}' },
+      { format: 'css', file: 'config/a.css', section: 's', key: 'a', value: ' b' },
+      { format: 'css', file: 'config/a.css', section: 's', key: 'a', value: '' },
       { format: 'resource_pack', file: 'config/options.txt', pack: 'mod/a:b', value: 'on' },
       { format: 'resource_pack', file: 'options.txt', pack: 'file/Music.zip', value: 'on' },
       { format: 'resource_pack', file: 'options.txt', pack: 'two words', value: 'on' },

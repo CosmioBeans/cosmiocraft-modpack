@@ -75,9 +75,12 @@ TYPE_RULES = {
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
 # settings.json's "client_other" and "server_other": settings in JSON files (one value, found by the member names
 # leading to it) and in plain "key<separator>value" files, which the app and the server updaters edit the same way.
-# "client_other" also sets one key in one [section] of an INI file ("ini"; the server updaters don't know it) and
-# turns built-in resource packs on or off in options.txt, one pack each ("resource_pack").
-OTHER_FORMATS = ("json", "lines", "ini", "resource_pack")
+# "client_other" also sets one key in one [section] of an INI file ("ini") and one key in one "#section { }" block of
+# a style-sheet file, as EMI's emi.css ("css"), neither of which the server updaters know, and turns built-in resource
+# packs on or off in options.txt, one pack each ("resource_pack").
+OTHER_FORMATS = ("json", "lines", "ini", "css", "resource_pack")
+# The two formats for players' games only, and what each is called in a problem's line.
+CLIENT_FORMATS = {"ini": "an ini", "css": "a css"}
 # A resource pack's id as options.txt lists it, such as "mod/culturaldelights:resourcepacks/supplementaries". The
 # player's own packs ("file/...") stay theirs.
 RESOURCE_PACK_ID = re.compile(r'(?!file/)[^\s"\\]+')
@@ -86,6 +89,9 @@ LINES_KEY = re.compile(r"[^\s:=#!][^\s:=]*")
 LINES_SEPARATOR = re.compile(r" *[:=] *")
 INI_NAME = re.compile(r"[A-Za-z0-9_.-]+")
 INI_VALUE = re.compile(r"[^\s#;](?:[^#;]*[^\s#;])?")
+# A style-sheet file's block ("#ui {" is "ui") and a value in it: a text in its quotes, or bare without ; { } " and '.
+CSS_BLOCK = re.compile(r"[A-Za-z0-9_]+")
+CSS_VALUE = re.compile(r"\"[^\"]*\"|[^\s;{}\"'](?:[^;{}\"']*[^\s;{}\"'])?")
 JSON_NAME = re.compile(r'[ !#-\[\]-~]+')   # printable ASCII but " and \, which the server updaters' readers rely on
 # A section's or key's name, bare or quoted with spaces, as the mod writes it ("Portal Settings", "Enables random
 # trivia"): the app and the server updater find a name exactly as written.
@@ -454,8 +460,8 @@ def low_settings_problems(settings):
 def other_settings_problems(side, entries):
     """settings.json's "client_other" or "server_other": each entry a JSON setting (format json: file, path, value,
     why), a plain-file one (format lines: file, key, separator, value, why) or, in "client_other", one key in one
-    section of an INI file (format ini: file, section, key, value, why) or a built-in resource pack turned on or off
-    (format resource_pack: file options.txt, pack, value on or off, why)."""
+    section of an INI file or of a style-sheet file (format ini or css: file, section, key, value, why) or a built-in
+    resource pack turned on or off (format resource_pack: file options.txt, pack, value on or off, why)."""
     if not isinstance(entries, list):
         return [f"settings.json: \"{side}\" must be a list"]
     problems, seen = [], set()
@@ -473,12 +479,12 @@ def other_settings_problems(side, entries):
         if kind == "resource_pack" and side != "client_other":
             problems.append(f"{where}: resource packs are turned on or off in players' games only (client_other)")
             continue
-        if kind == "ini" and side != "client_other":
-            problems.append(f"{where}: an ini setting is for players' games only (client_other): the server updaters "
-                            f"don't know the format")
+        if kind in CLIENT_FORMATS and side != "client_other":
+            problems.append(f"{where}: {CLIENT_FORMATS[kind]} setting is for players' games only (client_other): the "
+                            f"server updaters don't know the format")
             continue
         fields = ("file", "value", "why") + (("key", "separator") if kind == "lines" else
-                                             ("section", "key") if kind == "ini" else
+                                             ("section", "key") if kind in CLIENT_FORMATS else
                                              ("pack",) if kind == "resource_pack" else ())
         bad = [f for f in fields if not isinstance(s.get(f), str)]
         if bad:
@@ -521,6 +527,16 @@ def other_settings_problems(side, entries):
                 problems.append(f"{where}: section and key must be letters, digits, _ . and -")
             if not INI_VALUE.fullmatch(s["value"]):
                 problems.append(f"{where}: value must be one line without # or ;, with no spaces around it")
+            key = (s["file"], s["section"], s["key"])
+        elif kind == "css":
+            if not s["file"].lower().endswith(".css"):
+                problems.append(f"{where}: a css setting's file ends in .css")
+            if not CSS_BLOCK.fullmatch(s["section"]) or not INI_NAME.fullmatch(s["key"]):
+                problems.append(f"{where}: section must be letters, digits and _ (the block's name without its #), "
+                                f"and key letters, digits, _ . and -")
+            if not CSS_VALUE.fullmatch(s["value"]) or "/*" in s["value"]:
+                problems.append(f"{where}: value must be one line without ; {{ }} or a comment, with no spaces "
+                                f"around it; a text keeps its double quotes")
             key = (s["file"], s["section"], s["key"])
         else:
             if not LINES_FILE.fullmatch(s["file"]):
