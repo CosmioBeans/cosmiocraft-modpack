@@ -43,6 +43,15 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # The dashboard's pinned fonts, from the check job's cache of the downloads: the build then doesn't depend on
+      # their host answering a runner. A file that is missing or doesn't match its SHA-512 is downloaded as before.
+      - name: Downloads from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: downloads
+          key: downloads-${{ hashFiles('pack/mods.json') }}
+          restore-keys: downloads-
+
       - name: Build
         run: |
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"

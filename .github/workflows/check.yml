@@ -50,18 +50,20 @@ jobs:
       - name: The tools' own rules (made-up mods.json entries, nothing downloaded)
         run: python tools/test-tools.py
 
-      - name: Test release build (also checks CHANGELOG.md, and builds and tests the server dashboard)
-        run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
-
-      - name: Shell scripts
-        run: shellcheck -x -P SCRIPTDIR server/*.sh
-
+      # Before the release build: the dashboard's pinned fonts are in this folder too, so a build reads them from the
+      # cache and doesn't fail when their host refuses a runner (HTTP 403 on 2026-12-27).
       - name: Cache downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: downloads
           key: downloads-${{ hashFiles('pack/mods.json') }}
           restore-keys: downloads-
+
+      - name: Test release build (also checks CHANGELOG.md, and builds and tests the server dashboard)
+        run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
+
+      - name: Shell scripts
+        run: shellcheck -x -P SCRIPTDIR server/*.sh
 
       - name: Mods (reads every jar's own metadata) and the NeoForge installer (SHA-256)
         run: python tools/check-mods.py

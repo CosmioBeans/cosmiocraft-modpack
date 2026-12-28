@@ -61,6 +61,9 @@ join.
   modifier that takes a mob of the game out of biomes' spawns for no kind of its own (Naturalist's forests without
   pigs). The CosmioCraft mod gives each back, or [`pack/data-overrides.toml`](pack/data-overrides.toml) lists it under
   `[[lost_drop]]`, `[[lost_recipe]]` or `[[lost_spawn]]`.
+- The checks restore their cache of the downloads before the test release build, and the Release workflow restores it
+  before its build: the dashboard's pinned fonts are in it, so a build no longer fails when the fonts' host refuses a
+  runner. A font that is missing or doesn't match its SHA-512 is downloaded as before.
 
 ## [1.12.0] - 2026-12-27
 
