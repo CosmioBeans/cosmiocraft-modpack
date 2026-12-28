@@ -4,7 +4,7 @@
 
 CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 191 mods (122 on both the server and players' games, 35 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 157 mods, about 943 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 157 mods, about 944 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
 ## On the Server and in Every Player's Game (122)
 
@@ -35,7 +35,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) | 21.1.26+neoforge-1.21.1 | 1.3 MB | All Rights Reserved | [wiki](https://mods.twelveiterations.com/minecraft/cooking-for-blockheads) |
 | [CorgiLib](https://modrinth.com/mod/corgilib) | 1.21.1-5.0.0.10-NeoForge | 310 KB | LGPL-3.0-only | - |
 | [CoroUtil](https://modrinth.com/mod/coroutil) | 1.21.0-1.3.8 | 64 KB | All Rights Reserved | - |
-| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.24 | 9.9 MB | MIT | - |
+| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.25 | 9.9 MB | MIT | - |
 | [Create](https://modrinth.com/mod/create) | 6.0.10+mc1.21.1 | 19.1 MB | Create Mod License | [wiki](https://wiki.createmod.net) |
 | [Create: Central Kitchen](https://modrinth.com/mod/create-central-kitchen) | 2.6.2b | 512 KB | LGPL-3.0-or-later | - |
 | [Create: Connected](https://modrinth.com/mod/create-connected) | 1.3.4-mc1.21.1 | 6.8 MB | AGPL-3.0-or-later | [wiki](https://github.com/hlysine/create_connected/wiki) |
