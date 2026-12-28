@@ -3,6 +3,12 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.17] - 2026-12-28
+
+- The pack's settings reach EMI's settings file: a release can set one key in one block of a file written as style-sheet
+  rules (`config/emi.css`). Pack 1.12.3 uses it for the recipe book button, which opens the game's recipe book; a value
+  the player chose in EMI's settings is kept.
+
 ## [0.7.16] - 2026-12-27
 
 - **Pack Guide shows the quest book in the app's language**: the names of chapters and quests, their texts and the tasks

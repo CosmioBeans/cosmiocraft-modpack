@@ -5,6 +5,24 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.3] - 2026-12-28
+
+The recipe book button of the inventory and the crafting table opens the game's recipe book, beside EMI's panels. App
+0.7.17 sets it.
+
+### For Players
+
+- The recipe book button of the inventory and the crafting table opens the game's recipe book. Before, EMI used the
+  button to switch its panel to the items that can be crafted. App 0.7.17 sets it as it installs or updates the pack,
+  and an earlier app leaves it out; a player who wants the button for EMI's list sets **Recipe Book Action** in EMI's
+  settings, and the pack keeps that choice.
+
+### For Contributors
+
+- `pack/settings.json` takes a new kind of entry in `client_other` and `client_low`, `css`: one key in one block of a
+  file written as style-sheet rules, which is how EMI keeps its settings (`config/emi.css`). App 0.7.17 sets it; earlier
+  apps leave it out.
+
 ## [1.12.2] - 2026-12-27
 
 The main menu has a Continue button and the pause menu has music buttons. The game's other menus have the main menu's
@@ -1672,6 +1690,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3
 [1.12.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.0
