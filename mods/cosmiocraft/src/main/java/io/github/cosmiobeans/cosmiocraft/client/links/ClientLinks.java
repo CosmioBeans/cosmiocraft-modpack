@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.links;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
 import io.github.cosmiobeans.cosmiocraft.links.LinkText;
@@ -122,6 +123,11 @@ public final class ClientLinks {
         return RECENTLY;
     }
 
+    /** The player's setting: off, this game makes no links, and still shows the ones that others send. */
+    static boolean on() {
+        return ClientSettings.ITEM_LINKS.get();
+    }
+
     private static void forget() {
         KNOWN.clear();
         HELD.clear();
@@ -149,7 +155,7 @@ public final class ClientLinks {
         Screen screen = event.getScreen();
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || screen instanceof ChatScreen
+        if (player == null || screen instanceof ChatScreen || !on()
                 || !KEY.isActiveAndMatches(InputConstants.getKey(event.getKeyCode(), event.getScanCode()))
                 || Typing.now()) {
             return;
@@ -218,7 +224,7 @@ public final class ClientLinks {
     private static void onSend(ClientChatEvent event) {
         List<LinkText.Token> tokens = LinkText.tokens(event.getMessage());
         List<LinkPayload.Entry> links = new ArrayList<>();
-        if (!tokens.isEmpty() && onServer()) {
+        if (!tokens.isEmpty() && on() && onServer()) {
             for (LinkText.Token token : tokens) {
                 if (links.size() == LinkText.MOST) {
                     break;

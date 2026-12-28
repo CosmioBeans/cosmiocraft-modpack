@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -161,6 +162,11 @@ public final class LoadingLook {
 
     /** A row as it is written: its name, its count or nothing, whether it is worked on now, whether it has a square. */
     private record Written(String name, String count, boolean now, boolean marked) {
+    }
+
+    /** Whether this screen takes the place of the game's: the player's setting, and yes before the settings are read. */
+    public static boolean on() {
+        return !ClientSettings.SPEC.isLoaded() || ClientSettings.LOADING_SCREEN.get();
     }
 
     /**

@@ -18,6 +18,12 @@
 - For the pack's check of the HUD (`tools/check-hud.py`), the DevSteps step `hudmap name` measures what each part of the
   HUD draws in one frame: it reads the picture before and after every layer and logs each part with its box, and every
   two parts whose shapes meet. The step `text Team One` types into the open screen's text field.
+- Six more parts of the mod have a switch on its settings screen: **Pack's Main Menu** and **Pack's Pause Menu** (off,
+  the game's own menus, or the one another mod picks), **Loading Screen** (off, NeoForge's and the game's own), and
+  under the new group Chat **Item Links** (off, the key does nothing, brackets stay text and no list of names opens;
+  links that others send still show), **Update Note** and **Voice Chat Hint**. In `config/cosmiocraft-client.toml`:
+  `mainMenu.packMainMenu`, `pauseMenu.packPauseMenu`, `gameMenus.loadingScreen`, `chat.itemLinks`, `chat.updateNote` and
+  `chat.voiceChatHint`, all `true`.
 
 ## 0.2.25
 

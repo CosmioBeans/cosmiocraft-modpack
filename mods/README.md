@@ -40,9 +40,10 @@ the server, since a refused player's game has none of its files.
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
   fishing, brushing, and for an item without a recipe the blocks that drop it and the mods whose structures hold it
   in their chests ([Where Items Come From](#where-items-come-from));
-- one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What Changed]**,
-  which opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside
-  the session files; a new install and a game without a pack version show nothing;
+- one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What Changed]**, which
+  opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside the session
+  files; a new install and a game without a pack version show nothing. `updateNote = false` under `chat` (**Update
+  Note**) leaves the line out;
 - the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
   turn with the game's own songs in the Overworld), the lines that name a track and its artist, and a music disc
   for each track ([Music](#music));
@@ -453,6 +454,12 @@ The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, slid
 (the turning Moon behind every other menu) and the lines above and below a list are replaced in
 `assets/minecraft/textures/gui`, below the player's resource packs.
 
+Each of the three screens has its switch in `config/cosmiocraft-client.toml` and on the mod's settings screen.
+`packMainMenu = false` under `mainMenu` (**Pack's Main Menu**) leaves the main menu to the game or to the mod that picks
+one, and `packPauseMenu = false` under `pauseMenu` (**Pack's Pause Menu**) leaves the pause menu to the game (`Menus`).
+`loadingScreen = false` under `gameMenus` (**Loading Screen**) gives NeoForge's and the game's own loading screens back:
+the two mixins then leave the drawing alone (`LoadingLook.on`).
+
 ### The Title Panorama
 
 The game draws the panorama as a cube around the camera: `panorama_0.png` to `panorama_3.png` look ahead, right, back
@@ -597,6 +604,9 @@ player's game sends the optional channel `cosmiocraft:item_links` (`LinkPayload`
 Every player sees a link's name in the language of their own game. The picture in a chat line is drawn by
 `ChatPictures` in the room the server leaves after the bracket (`ChatComponentMixin` wraps the game's drawing of a
 line); a game without the mod shows the room as three spaces.
+
+`itemLinks = false` under `chat` (**Item Links**) switches the key, the brackets and the list off in that player's game
+(`ClientLinks.on`). Links that other players send still show there, with their pictures, and still open.
 
 ## Where Items Come From
 

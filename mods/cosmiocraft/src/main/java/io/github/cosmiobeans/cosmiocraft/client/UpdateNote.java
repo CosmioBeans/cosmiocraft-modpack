@@ -70,7 +70,7 @@ public final class UpdateNote {
             return;
         }
         String text = version.get().toString();
-        if (show) {
+        if (show && ClientSettings.UPDATE_NOTE.get()) {
             minecraft.gui.getChat().addMessage(line(text, SeenVersion.page(SeenVersion.repository(game), version.get())));
         }
         Util.ioPool().execute(() -> {

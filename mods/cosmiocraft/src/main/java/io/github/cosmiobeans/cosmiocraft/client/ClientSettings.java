@@ -4,9 +4,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
- * CosmioCraft, Config): where the pack's music plays, whether the main menu has its Continue button, what the pause
- * menu says and whether it has its music buttons, where the chat and the oxygen display stand on the HUD, and whether
- * windows take the dark look. The music's volume is the game's own Music slider.
+ * CosmioCraft, Config): where the pack's music plays, whether the main menu, the pause menu and the loading screen are
+ * the pack's and what they hold, where the chat and the oxygen display stand on the HUD, what the pack adds to the
+ * chat, and whether windows take the dark look. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -14,13 +14,19 @@ public final class ClientSettings {
     public static final ModConfigSpec.IntValue OVERWORLD_SHARE;
     public static final ModConfigSpec.BooleanValue SPACE;
     public static final ModConfigSpec.BooleanValue TRACK_LINE;
+    public static final ModConfigSpec.BooleanValue PACK_MAIN_MENU;
     public static final ModConfigSpec.BooleanValue CONTINUE;
+    public static final ModConfigSpec.BooleanValue PACK_PAUSE_MENU;
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
     public static final ModConfigSpec.BooleanValue MUSIC_BUTTONS;
     public static final ModConfigSpec.BooleanValue MENU_BANDS;
+    public static final ModConfigSpec.BooleanValue LOADING_SCREEN;
     public static final ModConfigSpec.BooleanValue WORLD_LOADING;
     public static final ModConfigSpec.BooleanValue CHAT_ABOVE_BARS;
     public static final ModConfigSpec.BooleanValue OXYGEN_ROW;
+    public static final ModConfigSpec.BooleanValue ITEM_LINKS;
+    public static final ModConfigSpec.BooleanValue UPDATE_NOTE;
+    public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
 
     static {
@@ -41,12 +47,20 @@ public final class ClientSettings {
                 .define("trackLine", false);
         builder.pop();
         builder.comment("The main menu.").push("mainMenu");
+        PACK_MAIN_MENU = builder
+                .comment("The main menu is the pack's, with its picture, its band and its buttons. Off, it is the game's "
+                        + "own or the one another mod picks.")
+                .define("packMainMenu", true);
         CONTINUE = builder
                 .comment("The main menu has a Continue button that goes back to the server or the world played last, and "
                         + "names it. A server is asked whether it is online and how many players are on it.")
                 .define("continueButton", true);
         builder.pop();
         builder.comment("The pause menu.").push("pauseMenu");
+        PACK_PAUSE_MENU = builder
+                .comment("The pause menu is the pack's, with its band and its buttons. Off, it is the game's own, "
+                        + "without the place and time and without the music buttons.")
+                .define("packPauseMenu", true);
         PAUSE_FACTS = builder
                 .comment("The pause menu names the place, the world's day and time, the local time, how long the session "
                         + "has lasted, and the world or the server.")
@@ -61,6 +75,10 @@ public final class ClientSettings {
                 .comment("Options, the lists of worlds and servers and the other menus with a title above and buttons "
                         + "below have the main menu's dark band behind both.")
                 .define("bands", true);
+        LOADING_SCREEN = builder
+                .comment("The screen shown while the game starts and while it reloads its resources is the pack's, with "
+                        + "its bar and the list of what loads. Off, it is the game's own.")
+                .define("loadingScreen", true);
         WORLD_LOADING = builder
                 .comment("The screens shown while a world loads, while the game moves between worlds and while it "
                         + "saves are drawn as the pack's loading screen. Off, they are the game's own.")
@@ -75,6 +93,21 @@ public final class ClientSettings {
                 .comment("The oxygen left in a space suit of Northstar's is shown as a row above the food. Off, it stands "
                         + "right of the hotbar, where a held gun's picture covers it on a small screen.")
                 .define("oxygenRow", true);
+        builder.pop();
+        builder.comment("What the pack adds to the chat.").push("chat");
+        ITEM_LINKS = builder
+                .comment("A key puts the item under the mouse into the chat as a link, a name typed in square brackets "
+                        + "becomes one, and a list offers names while one is typed. Off, the key does nothing and "
+                        + "brackets stay text. Links that other players send still show.")
+                .define("itemLinks", true);
+        UPDATE_NOTE = builder
+                .comment("A line in the chat at the first join after a pack update names the new version and links to "
+                        + "what changed.")
+                .define("updateNote", true);
+        VOICE_CHAT_HINT = builder
+                .comment("A line in the chat says so when voice chat has not connected 20 seconds after joining a "
+                        + "server that runs it.")
+                .define("voiceChatHint", true);
         builder.pop();
         builder.comment("The windows of the game and of its mods.").push("windows");
         // The look repaints the pictures as the game reads them, so a change counts from the next start.

@@ -43,6 +43,9 @@ abstract class LoadingOverlayMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void cosmiocraft$render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
+        if (!LoadingLook.on()) {
+            return;
+        }
         info.cancel();
         long now = Util.getMillis();
         if (fadeIn && fadeInStart == -1L) {

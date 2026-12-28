@@ -81,6 +81,9 @@ public final class VoiceChatHint {
         if (visit != null) {
             visit.voiceChat = "not connected";
         }
+        if (!ClientSettings.VOICE_CHAT_HINT.get()) {
+            return;
+        }
         int port = recorder.serverVoicePort() > 0 ? recorder.serverVoicePort() : VoiceChatServerPort.DEFAULT_PORT;
         minecraft.gui.getChat().addMessage(Component.translatable("cosmiocraft.voice.not_connected", String.valueOf(port))
                 .withStyle(ChatFormatting.GRAY));

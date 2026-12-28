@@ -47,6 +47,9 @@ abstract class NeoForgeLoadingOverlayMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void cosmiocraft$render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
+        if (!LoadingLook.on()) {
+            return;
+        }
         info.cancel();
         float out = fadeOutStart > -1L ? (Util.getMillis() - fadeOutStart) / 1000.0F : -1.0F;
         currentProgress = Mth.clamp(currentProgress * 0.95F + reload.getActualProgress() * 0.05F, 0.0F, 1.0F);

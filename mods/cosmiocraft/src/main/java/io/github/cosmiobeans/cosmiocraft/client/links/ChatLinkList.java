@@ -77,6 +77,11 @@ final class ChatLinkList {
         if (!(event.getScreen() instanceof ChatScreen screen)) {
             return;
         }
+        if (!ClientLinks.on()) {
+            line = new WeakReference<>(null);
+            rows = List.of();
+            return;
+        }
         EditBox box = null;
         for (GuiEventListener child : screen.children()) {
             if (child instanceof EditBox found) {
