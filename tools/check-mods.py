@@ -68,7 +68,12 @@ when:
     only in play;
   - a block that is named or tagged as an ore is outside the block tag c:ores, which Veinmine's ore group works on;
   - a mod of the server's set adds a dimension that no cosmiocraft:own_spawns biome modifier of the CosmioCraft mod
-    covers (other mods' mobs would spawn there), or such a modifier names biomes or mobs the set doesn't have.
+    covers (other mods' mobs would spawn there), or such a modifier names biomes or mobs the set doesn't have;
+  - a mod of the players' set reads or writes the text of the recipe viewer's search bar (through EMI's own
+    interface, or JEI's, which TooManyRecipeViewers answers for) and pack/search-bars.toml doesn't list it, or
+    lists a setting for it that pack/settings.json doesn't set in players' games; or that file lists a mod that no
+    longer does. Such a mod copies a search typed in its own window into EMI's bar as well (an ME terminal's, with
+    Applied Energistics 2's setting as it comes).
 """
 import contextlib, gzip, hashlib, importlib.util, io, json, os, re, struct, sys, time, tomllib, urllib.request
 import zipfile
@@ -114,6 +119,14 @@ TYPES = {"mod": ("mods", ".jar"), "shaderpack": ("shaderpacks", ".zip"), "gunpac
 # Arise, JEI, More Culling, Iris, Explorer's Compass, Nature's Compass), and the server and players' games loaded them
 # without a word (2026-12-04).
 BUILTIN = {"minecraft", "neoforge", "forge", "java", "fml", "javafml", "lowcodefml", "mixinextras"}
+# The text of a recipe viewer's search bar, as a mod's classes reach it: the class that owns it, and the methods of
+# that class that read or write the text. A jar that has the class itself is the viewer, or a mod that answers for it.
+SEARCH_BARS = {
+    "EMI": ("dev/emi/emi/api/EmiApi", (b"setSearchText", b"getSearchText")),
+    "JEI": ("mezz/jei/api/runtime/IIngredientFilter", (b"setFilterText", b"getFilterText")),
+    "REI": ("me/shedaniel/rei/api/client/REIRuntime", (b"getSearchTextField",)),
+}
+SEARCH_SETTING = ("file", "section", "key", "value")
 INVALID = []      # files NeoForge refuses outright (filled by read_jar, reported by check)
 JAVA_LEVEL = {}   # filename -> (newest class-file version in it, a class of that version); each file is read once
 SCAN_SECONDS = [0.0]
@@ -1441,6 +1454,106 @@ def in_range(version, spec):
     return False
 
 
+def search_bar_reach(zf, owns, reaches):
+    """What the classes of a jar, nested jars included, have to do with recipe viewers' search bars (SEARCH_BARS):
+    adds to "owns" each viewer whose own class the jar has, and to "reaches" each viewer whose search text a class
+    reads or writes, with the name of one such class."""
+    for info in zf.infolist():
+        name = info.filename
+        if name.endswith(".jar"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(zf.read(info))) as inner:
+                    search_bar_reach(inner, owns, reaches)
+            except zipfile.BadZipFile:
+                pass
+        elif name.endswith(".class"):
+            body = None
+            for viewer, (owner, methods) in SEARCH_BARS.items():
+                if name == owner + ".class":
+                    owns.add(viewer)
+                elif viewer not in reaches:
+                    body = zf.read(info) if body is None else body
+                    if owner.encode() in body and any(method in body for method in methods):
+                        reaches[viewer] = name[:-len(".class")]
+
+
+def search_ties(entries):
+    """{slug: {viewer: class}}: the mods of a set that reach a search bar which a file of the set owns. A file that
+    owns a search bar itself (EMI, and TooManyRecipeViewers for JEI's) is a viewer and not looked at further, and a
+    viewer the set doesn't have (REI) has no search bar to reach."""
+    owned, reached = set(), {}
+    for m in entries:
+        if file_type(m) != "mod":
+            continue
+        owns, reaches = set(), {}
+        with zipfile.ZipFile(jar(m)) as zf:
+            search_bar_reach(zf, owns, reaches)
+        owned |= owns
+        if reaches and not owns:
+            reached[m["slug"]] = reaches
+    ties = {slug: {viewer: name for viewer, name in reaches.items() if viewer in owned}
+            for slug, reaches in reached.items()}
+    return {slug: reaches for slug, reaches in ties.items() if reaches}
+
+
+def accepted_search_ties(path=os.path.join(ROOT, "pack", "search-bars.toml")):
+    """The entries of pack/search-bars.toml: {mod's slug: the setting that keeps its search to itself, as (file,
+    section, key, value), or None for a mod that has none}, and what is wrong with the entries."""
+    try:
+        with open(path, "rb") as f:
+            entries = tomllib.load(f).get("tie", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/search-bars.toml: {e}"]
+    accepted, problems = {}, []
+    for entry in entries:
+        mod = entry.get("mod")
+        setting = tuple(entry.get(key) for key in SEARCH_SETTING)
+        if not all(isinstance(value, str) and value.strip() for value in (mod, entry.get("about"))):
+            problems.append(f"pack/search-bars.toml: a [[tie]] entry needs 'mod' and 'about' ({str(mod)[:40]})")
+        elif any(value is not None for value in setting) and not all(
+                isinstance(value, str) and value.strip() for value in setting):
+            problems.append(f"pack/search-bars.toml: {mod} names a setting in part; 'file', 'section', 'key' and "
+                            f"'value' go together")
+        elif mod in accepted:
+            problems.append(f"pack/search-bars.toml: {mod} is listed twice under [[tie]]")
+        else:
+            accepted[mod] = setting if setting[0] is not None else None
+    return accepted, problems
+
+
+def search_tie_problems(ties, accepted, settings):
+    problems = []
+    for slug, reaches in sorted(ties.items()):
+        if slug not in accepted:
+            how = ", ".join(f"{viewer}'s in {name.rsplit('/', 1)[-1]}" for viewer, name in sorted(reaches.items()))
+            problems.append(f"{slug} reads or writes the recipe viewer's search bar ({how}), so a search typed in its "
+                            f"own window can show in EMI's bar as well. Find the setting that keeps its search to "
+                            f"itself, set it in pack/settings.json, and list the mod under [[tie]] in "
+                            f"pack/search-bars.toml")
+    client = {tuple(s.get(key) for key in SEARCH_SETTING[:3]): s.get("value") for s in settings.get("client", [])}
+    for slug, setting in sorted(accepted.items()):
+        if slug not in ties:
+            problems.append(f"pack/search-bars.toml: {slug} no longer reaches a recipe viewer's search bar: the "
+                            f"entry is out of date")
+        elif setting and client.get(setting[:3]) != setting[3]:
+            has = client.get(setting[:3])
+            problems.append(f"pack/search-bars.toml: {slug} keeps its search to itself with {setting[2]} = "
+                            f"{setting[3]} under [{setting[1]}] of {setting[0]}, and pack/settings.json "
+                            + (f"sets it to {has}" if has is not None else "doesn't set it") + " in players' games")
+    return problems
+
+
+def check_search_bars(entries, settings):
+    """No mod of the players' set copies a search typed in its own window into EMI's search bar unseen."""
+    ties = search_ties(entries)
+    accepted, problems = accepted_search_ties()
+    problems += search_tie_problems(ties, accepted, settings)
+    for p in problems:
+        print(f"  PROBLEM: {p}")
+    print(f"search bars that reach the recipe viewer's: {len(ties)} mods, {len(problems)} problems")
+    return not problems
+
+
 def dependency_overrides(settings, group):
     """{mod id: {the ids of the mods it no longer asks for}}: the demands that one side's settings take away with
     NeoForge's dependencyOverrides in config/fml.toml, where "-jei" under polymorph removes Polymorph's demand for
@@ -1584,6 +1697,8 @@ def main():
         count = len(settings.get("server", [])) + len(settings.get("server_other", []))
         print(f"server settings in players' games too: {count} checked, {len(alone)} problems")
         ok &= not problems and not named and not alone
+        ok &= check_search_bars([m for m in mods if m["side"] in ("client", "both")
+                                 and m["status"] in ("included", "optional")], settings)
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

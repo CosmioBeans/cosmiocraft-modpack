@@ -60,6 +60,7 @@ What has gone wrong, and what catches it now:
 | What a mod takes away from the game: a squid without its ink sac, a creeper of a mod's own kind without gunpowder, a stew the crafting grid no longer makes, a forest without pigs | `tools/check-mods.py`, given back in the CosmioCraft mod; accepted in `pack/data-overrides.toml` under `[[lost_drop]]`, `[[lost_recipe]]` and `[[lost_spawn]]` |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
 | A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
+| A search typed in a mod's window that shows in EMI's search bar as well | `tools/check-mods.py`, from each jar's classes; the setting that stops it in `pack/settings.json`, the mod in `pack/search-bars.toml` |
 | An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
 | A quest that names something no mod has, or a mod without quests | `tools/check-quests.py`; accepted in `pack/quests/no-quests.toml` |
 | A quest for an item that nothing makes or drops | `tools/check-quests.py`; accepted in `pack/quests/item-sources.toml` |
@@ -227,6 +228,13 @@ Rules:
     (`mods/cosmiocraft/src/main/resources/data/<namespace>/`); the rest goes in
     [`pack/unread-data.toml`](pack/unread-data.toml) with a word about it. The check also fails for a file listed
     there that is no longer lost.
+20. **A mod's search stays in its own window:** a mod with a search bar of its own can copy what is typed there into the
+    recipe viewer's bar and back, as Applied Energistics 2 does for an ME terminal unless told not to, and EMI then
+    searches its panel of items along with the network. `tools/check-mods.py` reads the classes of every mod file of the
+    players' set and fails for a mod that reads or writes the text of EMI's search bar, through EMI's interface or
+    JEI's, and isn't in [`pack/search-bars.toml`](pack/search-bars.toml). The mod's setting that stops the copying goes
+    in `pack/settings.json`, and the entry names that setting; the check also fails when the two differ, and for an
+    entry whose mod no longer reaches a search bar.
 
 Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned. For rule
 17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.

@@ -60,6 +60,13 @@ the server, since a refused player's game has none of its files.
   `center-search-bar: false`; everywhere else it stays in the middle (`client/emi/SearchBar`, `EmiSearchBarMixin`).
   EMI's log names the mixin as it loads ("EmiScreenManager is tainted by"), as it names those of
   TooManyRecipeViewers and Polymorph: its note that another mod changes one of its classes, and no fault;
+- EMI's keys left to a text field. EMI takes a window's keys before the window does, for its keys on the item under the
+  mouse (recipes, uses, favorites), and stands back only for a text field among the screen's own parts. The recipe
+  book's search and the fields that mods lay over a window (Quark's search in a chest) are not among those, so a letter
+  written there opened the recipes of the item the mouse was over. While any text field has the keyboard, by the mod's
+  own word on that (`client/keys/Typing`), EMI is not asked (`client/emi/EmiKeys`, `EmiKeysMixin`). A search typed in
+  another mod's window stays out of EMI's bar by settings, not by code:
+  [`pack/search-bars.toml`](../pack/search-bars.toml) lists the mods that would copy it there;
 - the chat and Northstar's oxygen display off other parts of the HUD (`client/hud`). The game ends the chat 40 pixels
   above the screen's foot, in the row of the armor, and at the game's own choice of interface size (427 pixels wide on a
   screen of 1280 by 720, 480 on one of 1920 by 1080) the chat, 332 pixels wide, reaches across the bars: its lowest line

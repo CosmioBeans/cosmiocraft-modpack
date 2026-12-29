@@ -273,6 +273,20 @@
       "key": "wildWaystonesDimensionAllowList",
       "value": "[]",
       "why": "Wild waystones stand in the pack's other dimensions too, not only in the Overworld, the Nether and the End: Waystones' own list of dimensions is emptied, and the CosmioCraft mod's biome tags name the other dimensions' biomes. Chunks made before keep what they have."
+    },
+    {
+      "file": "config/ae2-client.toml",
+      "section": "search",
+      "key": "syncWithExternalSearch",
+      "value": "false",
+      "why": "A search typed into an ME terminal stays in the terminal: Applied Energistics 2 otherwise copies it into EMI's search bar, and EMI's into the terminal, so EMI's panel of items is searched along with the network."
+    },
+    {
+      "file": "config/create-client.toml",
+      "section": "client.recipeViewerIntegration",
+      "key": "syncRecipeViewerSearch",
+      "value": "\"NONE\"",
+      "why": "A search typed at a Stock Keeper stays there: Create otherwise copies it into the recipe viewer's search bar and back. TooManyRecipeViewers gives Create no search bar to reach today; the setting keeps it so."
     }
   ],
   "server": [

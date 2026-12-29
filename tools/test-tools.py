@@ -288,6 +288,83 @@ class FileChecks(unittest.TestCase):
         self.assertEqual(check_mods.named_file_problems(read_json("pack", "mods.json")["mods"],
                                                         read_json("pack", "settings.json")), [])
 
+    def test_a_mod_that_reaches_the_recipe_viewers_search_bar(self):
+        def jar_of(files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as z:
+                for name, body in files.items():
+                    z.writestr(name, body)
+            return data.getvalue()
+        emi = b"\xca\xfe\xba\xbe dev/emi/emi/api/EmiApi setSearchText"
+        jei = b"\xca\xfe\xba\xbe mezz/jei/api/runtime/IIngredientFilter getFilterText"
+        rei = b"\xca\xfe\xba\xbe me/shedaniel/rei/api/client/REIRuntime getSearchTextField"
+        jars = {
+            # The viewer itself, whose own classes use its search bar, and a mod that answers for JEI from a nested jar.
+            "emi.jar": jar_of({"dev/emi/emi/api/EmiApi.class": b"setSearchText", "dev/emi/emi/screen/Bar.class": emi}),
+            "stand-in.jar": jar_of({"META-INF/jarjar/jei.jar": jar_of(
+                {"mezz/jei/api/runtime/IIngredientFilter.class": b"x"})}),
+            "terminal.jar": jar_of({"a/Terminal.class": emi, "a/ForRei.class": rei}),
+            "keeper.jar": jar_of({"META-INF/jarjar/part.jar": jar_of({"b/Keeper.class": jei})}),
+            # EMI's interface for something else, and a method of the same name on a class of the mod's own.
+            "plain.jar": jar_of({"c/Recipes.class": b"dev/emi/emi/api/EmiApi getRecipeManager",
+                                 "c/Own.class": b"c/Own setSearchText", "notes.txt": emi}),
+            "shaders.zip": b"not a zip",
+        }
+        entries = [{"slug": name[:-4], "filename": name} for name in jars if name.endswith(".jar")]
+        entries.append({"slug": "shaders", "filename": "shaders.zip", "type": "shaderpack"})
+        real = check_mods.jar
+        check_mods.jar = lambda m: io.BytesIO(jars[m["filename"]])
+        try:
+            ties = check_mods.search_ties(entries)
+            # REI is not in the set, so its search bar is nobody's to reach.
+            self.assertEqual(ties, {"terminal": {"EMI": "a/Terminal"}, "keeper": {"JEI": "b/Keeper"}})
+            without = [m for m in entries if m["slug"] != "stand-in"]
+            self.assertEqual(check_mods.search_ties(without), {"terminal": {"EMI": "a/Terminal"}})
+        finally:
+            check_mods.jar = real
+
+        setting = ("config/terminal-client.toml", "search", "sync", "false")
+        def settings(value):
+            return {"client": [dict(zip(check_mods.SEARCH_SETTING, setting[:3] + (value,)), why="")]}
+        problems = check_mods.search_tie_problems(ties, {}, settings("false"))
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("keeper reads or writes the recipe viewer's search bar (JEI's in Keeper)", problems[0])
+        self.assertIn("pack/search-bars.toml", problems[1])
+        accepted = {"terminal": setting, "keeper": None}
+        self.assertEqual(check_mods.search_tie_problems(ties, accepted, settings("false")), [])
+        self.assertIn("sets it to true", check_mods.search_tie_problems(ties, accepted, settings("true"))[0])
+        self.assertIn("doesn't set it", check_mods.search_tie_problems(ties, accepted, {"client": []})[0])
+        # A setting only on the server does nothing for a player's window.
+        self.assertIn("doesn't set it", check_mods.search_tie_problems(
+            ties, accepted, {"server": settings("false")["client"]})[0])
+        gone = check_mods.search_tie_problems(ties, dict(accepted, old=None), settings("false"))
+        self.assertEqual(len(gone), 1, gone)
+        self.assertIn("old no longer reaches", gone[0])
+
+    def test_the_list_of_search_bars(self):
+        accepted, problems = check_mods.accepted_search_ties()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        # Each listed setting is the one pack/settings.json gives players; the jars themselves are not read here.
+        self.assertEqual(check_mods.search_tie_problems({slug: {} for slug in accepted}, accepted,
+                                                        read_json("pack", "settings.json")), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "search-bars.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[tie]]\nmod = "terminal"\nfile = "config/t.toml"\nsection = "search"\nkey = "sync"\n'
+                        'value = "false"\nabout = "Both ways"\n'
+                        '[[tie]]\nmod = "keeper"\nabout = "No setting"\n'
+                        '[[tie]]\nmod = "keeper"\nabout = "Again"\n'
+                        '[[tie]]\nmod = "half"\nfile = "config/h.toml"\nabout = "Part of a setting"\n'
+                        '[[tie]]\nmod = "silent"\n')
+            accepted, problems = check_mods.accepted_search_ties(path)
+            self.assertEqual(accepted, {"terminal": ("config/t.toml", "search", "sync", "false"), "keeper": None})
+            self.assertEqual(len(problems), 3, problems)
+            self.assertIn("keeper is listed twice", problems[0])
+            self.assertIn("half names a setting in part", problems[1])
+            self.assertIn("needs 'mod' and 'about'", problems[2])
+            self.assertIn("search-bars.toml", check_mods.accepted_search_ties(os.path.join(tmp, "none.toml"))[1][0])
+
     def test_server_settings_reach_players_games(self):
         raids = {"file": "config/illagerinvasion-server.toml", "section": "invoker", "key": "participate_in_raids",
                  "value": "true", "why": ""}

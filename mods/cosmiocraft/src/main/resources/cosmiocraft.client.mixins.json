@@ -16,6 +16,7 @@
     "ClientLevelSkyColorMixin",
     "EditBoxAccessor",
     "EditBoxMixin",
+    "EmiKeysMixin",
     "EmiSearchBarMixin",
     "FallbackResourceManagerMixin",
     "FogRendererMixin",

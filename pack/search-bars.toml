@@ -1,0 +1,33 @@
+# Mods of the players' set whose own search bar reaches the recipe viewer's: their classes read or write the text of
+# EMI's search bar, through EMI's own interface or through JEI's, which TooManyRecipeViewers stands in for. Such a
+# mod copies a search typed in its window into EMI's bar as well, and EMI's into its window, so a player who searches
+# an ME network finds EMI's panel of items searched along with it. tools/check-mods.py reads the classes of every
+# mod file, fails for a mod that reaches a search bar and isn't listed here, and for an entry here whose mod no
+# longer does, so a new or updated mod's search bar is looked at before a release.
+#
+# An entry names the "mod" by its slug in mods.json and the setting that keeps its search to itself: "file",
+# "section", "key" and "value", which pack/settings.json has to set in players' games as written here. A mod that
+# has no such setting leaves the four out, and its word "about" it says what stops the copying, or that nothing does.
+# A mod that reaches only a recipe viewer the pack doesn't have (REI) needs no entry.
+
+[[tie]]
+mod = "ae2"
+file = "config/ae2-client.toml"
+section = "search"
+key = "syncWithExternalSearch"
+value = "false"
+about = """\
+    An ME terminal's search and EMI's are kept the same in both directions while a terminal is open \
+    (EmiItemListModAdapter). The terminal has the setting on its own settings screen too, as Sync with External \
+    Search."""
+
+[[tie]]
+mod = "create"
+file = "config/create-client.toml"
+section = "client.recipeViewerIntegration"
+key = "syncRecipeViewerSearch"
+value = "\"NONE\""
+about = """\
+    A Stock Keeper's search and JEI's are kept the same (StockKeeperRequestScreen). TooManyRecipeViewers answers \
+    for JEI with a search bar that takes no text and has none, so nothing is copied today; the setting keeps it so \
+    should that change. The Stock Keeper's own button beside its search changes the setting in a player's game."""
