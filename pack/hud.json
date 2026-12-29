@@ -237,6 +237,13 @@
     },
     {
       "parts": [
+        "minecraft:chat",
+        "after-the-layers/bottom-right"
+      ],
+      "why": "Not solved. On the smallest interface (426 pixels wide) the chat is 332 wide, and the note of a picked-up item with a long name begins left of where the chat ends, in the rows above the bars that both use. Pick Up Notifier writes the whole name and the chat's width is the player's own setting, so neither makes room. The CosmioCraft mod draws the note in front, so it is read whole, for the four seconds it shows."
+    },
+    {
+      "parts": [
         "naturescompass:natures_compass",
         "after-the-layers/right"
       ],

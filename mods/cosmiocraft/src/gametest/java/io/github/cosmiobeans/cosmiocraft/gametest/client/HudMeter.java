@@ -32,10 +32,14 @@ import org.slf4j.Logger;
  * by where it stands: the name is followed by the ninth of the screen its middle lies in, as
  * "after-the-layers/top" for Jade and "after-the-layers/bottom-right" for the notes.
  *
- * <p>Two parts share a place where their shapes meet, and a part's shape is more than the pixels it changed. The
- * layers are drawn at rising depths, so a part drawn later can lie behind an earlier one and change no pixel of
- * it; and one text between the letters of another changes none either. So each connected piece of a part is
- * filled along every row, from its first pixel to its last, before two parts are compared.
+ * <p>A part drawn later can lie behind an earlier one, and would change no pixel where it does: the layers are
+ * drawn at rising depths, and what mods draw in an event lies at the depth of the first. So the meter forgets the
+ * depths after each reading, and every part is drawn whole in the measured frame, also where a player sees it cut
+ * (a note of a picked-up item behind the chat's background).
+ *
+ * <p>Two parts share a place where their shapes meet, and a part's shape is more than the pixels it changed: one
+ * text between the letters of another changes none of them. So each connected piece of a part is filled along
+ * every row, from its first pixel to its last, before two parts are compared.
  *
  * <p>The log gets, in interface pixels with the right and lower edge left out:
  * <pre>
@@ -126,7 +130,13 @@ final class HudMeter {
         now = BufferUtils.createByteBuffer(width * height * 4);
         graphics.flush();
         read(last);
+        forgetDepths();
         started = true;
+    }
+
+    /** From here on nothing drawn before hides what is drawn next. */
+    private static void forgetDepths() {
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
     /** Notes what changed since the last reading as the part of this name. */
@@ -156,6 +166,7 @@ final class HudMeter {
         ByteBuffer swap = last;
         last = now;
         now = swap;
+        forgetDepths();
     }
 
     private BitSet pixelsOf(String label) {

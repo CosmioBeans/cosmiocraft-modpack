@@ -155,6 +155,22 @@ class ShaderPatchesTest {
     }
 
     @Test
+    void aWorldsProgramsComeFromTheFolderThePackNamesForIt() {
+        // MakeUp: the Overworld in world0, no folder for every world, and its root for worlds it doesn't know.
+        Map<String, String> makeUp = Map.of("minecraft:overworld", "world0", "minecraft:the_nether", "world-1");
+        Set<String> folders = Set.of("world0", "world-1");
+        String every = makeUp.get("*");
+        assertEquals("world0", ShaderPatches.folder(makeUp.get("minecraft:overworld"), folders::contains, every));
+        assertEquals("", ShaderPatches.folder(makeUp.get("aether:the_aether"), folders::contains, every));
+        // A pack with a folder for every world: a world it names keeps its own, the others get that one.
+        assertEquals("world0", ShaderPatches.folder("world0", folders::contains, "world1"));
+        assertEquals("world1", ShaderPatches.folder(null, folders::contains, "world1"));
+        // A folder the pack names and doesn't have is not read.
+        assertEquals("", ShaderPatches.folder("world7", folders::contains, null));
+        assertEquals("world1", ShaderPatches.folder("world7", folders::contains, "world1"));
+    }
+
+    @Test
     void theOverworldGetsOnlyWhatNamesIt() {
         ShaderPatches patches = ShaderPatches.read(new StringReader(HOME_FILE));
         ShaderPatches.Pack pack = patches.pack(Set.of("ONE")).orElseThrow();

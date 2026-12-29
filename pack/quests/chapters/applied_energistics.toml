@@ -21,7 +21,7 @@ give = "ae2:crank"
 key = "compass"
 title = "Meteorite Compass"
 needs = "charger"
-text = "A compass left in the charger comes out as a meteorite compass. It points to the nearest meteorite."
+text = "A compass left in the charger comes out as a meteorite compass. It points to the nearest meteorite in land that is already generated. When it only spins, no meteorite is in reach: they are found only in land generated since Applied Energistics 2 joined the pack, so new land has to be explored first."
 advancement = "ae2:main/compass"
 
 [[quest]]

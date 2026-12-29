@@ -3527,7 +3527,7 @@ text = [
 
 [quest.applied_energistics.compass]
 title = "Brújula de meteoritos"
-text = "Una brújula dejada en el cargador sale como brújula de meteoritos. Señala el meteorito más cercano."
+text = "Una brújula dejada en el cargador sale como brújula de meteoritos. Señala el meteorito más cercano en terreno ya generado. Si solo gira, no hay ningún meteorito al alcance: están solo en terreno generado desde que Applied Energistics 2 entró al pack, así que primero hay que explorar terreno nuevo."
 
 [quest.applied_energistics.meteorite]
 title = "Una estrella caída"

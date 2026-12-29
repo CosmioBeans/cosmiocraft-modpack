@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,6 +36,10 @@ import org.slf4j.Logger;
  * mod doesn't know, or one that fails, is drawn as without this. Only classes of the Iris mixins use it, and
  * {@link Skies} while a shader pack is on, so a game without Iris never loads it.
  *
+ * <p>A pack may keep a world's programs in a folder of their own (MakeUp: {@code world0} for the Overworld, and in its
+ * root simpler ones for worlds it doesn't know). The planet's programs are made from the folder Iris itself reads for
+ * that world ({@link ShaderPatches#folder}), so two worlds of one kind can have different ones.
+ *
  * <p>The Overworld gets the same for its stars alone. No option is set there, so the pack is not read a second time:
  * its code as Iris read it is changed. With the switch of such a world's sky off ({@link Skies#draws}), the pack keeps
  * its own stars there.
@@ -43,7 +48,7 @@ public final class PlanetShaders {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String FILE = "/assets/cosmiocraft/planet_shaders.json";
     private static final NamespacedId EVERY_WORLD = new NamespacedId("*", "*");
-    /** How each pack in use was read. */
+    /** How each pack in use was read; its planets' programs by the world's kind and the folder they were made from. */
     private static final Map<ShaderPack, Origin> ORIGINS = new WeakHashMap<>();
     /** The programs Iris chose, by the planet's that took their place. */
     private static final Map<ProgramSet, ProgramSet> CHOSEN = new WeakHashMap<>();
@@ -92,10 +97,13 @@ public final class PlanetShaders {
                 }
                 return chosen;
             }
-            ProgramSet planet = origin.planets.get(kind.get());
+            String folder = folder(pack, origin, world);
+            // No folder's name holds a line break.
+            String made = kind.get() + "\n" + folder;
+            ProgramSet planet = origin.planets.get(made);
             if (planet == null) {
-                planet = build(pack, origin, patches, known.get(), kind.get());
-                origin.planets.put(kind.get(), planet);
+                planet = build(pack, origin, patches, known.get(), kind.get(), folder);
+                origin.planets.put(made, planet);
             }
             if (home) {
                 LOGGER.info("{}: {} with the pack's star map for its stars", world, known.get().name());
@@ -111,8 +119,15 @@ public final class PlanetShaders {
         }
     }
 
+    /** The folder Iris reads this world's programs from. */
+    private static String folder(ShaderPack pack, Origin origin, NamespacedId world) {
+        Map<NamespacedId, String> named = pack.getDimensionMap();
+        return ShaderPatches.folder(named.get(world), name -> Files.isDirectory(origin.root.resolve(name)),
+                named.get(EVERY_WORLD));
+    }
+
     private static ProgramSet build(ShaderPack read, Origin origin, ShaderPatches patches, ShaderPatches.Pack known,
-            String kind) throws IOException {
+            String kind, String folder) throws IOException {
         Map<String, String> options = known.options(kind);
         Map<String, String> settings = new HashMap<>(origin.settings);
         settings.putAll(options);
@@ -122,7 +137,6 @@ public final class PlanetShaders {
         Function<AbsolutePackPath, String> sources = opened.cosmiocraft$sources();
         patches.uniforms(kind).forEach(uniform -> opened.cosmiocraft$properties().getCustomUniforms()
                 .addVariable(uniform.type(), uniform.name(), uniform.value(), true));
-        String folder = pack.getDimensionMap().getOrDefault(EVERY_WORLD, "");
         ProgramSet programs = new ProgramSet(AbsolutePackPath.fromAbsolutePath("/" + folder),
                 path -> stages(known.change(path.getPathString(), sources.apply(path), kind)),
                 opened.cosmiocraft$properties(), pack);

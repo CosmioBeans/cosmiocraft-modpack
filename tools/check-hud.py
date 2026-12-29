@@ -34,8 +34,9 @@ of its parts; a measurement the log lacks. It also lists, without failing, accep
 needed, and the measurements in which a toast or a plaque showed: Jade hides while a plaque shows, so that scene
 wants a longer wait.
 
-What the measurement can't see: a part that lies wholly behind another one at its own edge changes no pixel there,
-so a note that the chat's background cuts by two pixels is not found. Parts that meet inside a part's rows are.
+The measured frame is not the one a player sees: the meter forgets the depths after each part, so a part that the
+game draws behind another one (the start of a picked-up item's note behind the chat's background) is drawn whole and
+counts as sharing that place.
 """
 import collections, json, os, re, sys
 

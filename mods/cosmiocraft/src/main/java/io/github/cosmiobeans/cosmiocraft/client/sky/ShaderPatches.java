@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -55,6 +56,23 @@ public final class ShaderPatches {
      */
     public Optional<String> world(String id) {
         return Optional.ofNullable(file.worlds.get(id));
+    }
+
+    /**
+     * The folder of a shader pack that holds a world's programs, by Iris's own rule (its ShaderPack): the folder the
+     * pack names for that world, when the pack has that folder; otherwise the one it names for every world ("*");
+     * otherwise the pack's root, which is "". A pack may name the Overworld and no "*": MakeUp keeps the Overworld's
+     * programs in {@code world0} and simpler ones, for worlds it doesn't know, in its root.
+     *
+     * @param named the folder the pack names for the world, or null
+     * @param isFolder whether the pack has a folder of that name
+     * @param everyWorld the folder the pack names for every world, or null
+     */
+    public static String folder(String named, Predicate<String> isFolder, String everyWorld) {
+        if (named != null && isFolder.test(named)) {
+            return named;
+        }
+        return everyWorld == null ? "" : everyWorld;
     }
 
     private static List<String> kinds(String world) {

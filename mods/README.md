@@ -67,7 +67,10 @@ the server, since a refused player's game has none of its files.
   held gun. The mod draws Northstar's layer `northstar:remaining_oxygen` as a row above the food, its right edge on the
   food's, and counts that row into the height the chat and the held item's name keep clear while a suit of Northstar's
   is worn. The settings **Chat Above Bars** and **Oxygen Row** (`hud.chatAboveBars` and `hud.oxygenRow` in
-  `config/cosmiocraft-client.toml`, both on) switch each off. `HudPlace` holds the numbers, with its tests; the pack's
+  `config/cosmiocraft-client.toml`, both on) switch each off. What mods draw at the HUD's end (the notes of picked-up
+  items, Jade's tooltip, FTB Quests' pinned quests) is drawn in front of the layers: NeoForge draws each layer nearer
+  than the one before and tells of the end at the depth of the first, where a note that reaches a line of chat lost its
+  start behind the chat's background (`HudPlaces.inFront`). `HudPlace` holds the numbers, with its tests; the pack's
   `tools/check-hud.py` measures the result in a game ([With the Pack's Mods](#with-the-packs-mods));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
@@ -247,6 +250,12 @@ the land.
   names the kinds of worlds it is for, one or several; without one it is for every planet;
 - `programs`: programs of the mod's own in place of the pack's. The changes in `code` count for them too.
 
+A pack may keep a world's programs in a folder of their own: MakeUp has the Overworld's in `world0` and, in its root,
+simpler ones for worlds it doesn't know. A world's changed programs are made from the folder Iris itself reads for that
+world (`ShaderPatches.folder`: the one the pack names for the world, else the one it names for every world, else its
+root), so MakeUp's Overworld keeps that pack's own light and clouds, and its Aether and the planets get the root's
+programs.
+
 The Overworld and the Aether are in the file as well, as `home`: a pack keeps its own sky, clouds and light there, and
 only its stars change. The pack's own stars are left out, with Solas the pack's Milky Way too, and the pack draws the
 mod's star map ([The Skies](#the-skies)) as the stars, in its colors and at a brightness set for each pack, under its
@@ -389,7 +398,7 @@ The End keeps its sky, which ATMOSPHERICS draws as clouds of purple, and the mod
 magenta and teal along a band and dark where they are thick. A far galaxy stands west of the middle island, 35 degrees
 up: a spiral seen at a slant, with two arms and a warm middle. The band lies around the galaxy, so the sky near it stays
 clear, and the dust drifts around it once in an hour. With a shader pack neither is drawn: a pack draws the End's sky
-itself, and the programs for the planets are made from a pack's folder for every world, which the End does not use.
+itself, and the mod changes a pack's programs only for the worlds in `planet_shaders.json`, where the End is not.
 
 The hooks are written for Northstar 0.6.6, ATMOSPHERICS 2.6.5 and the Aether 1.5.10 and do nothing where their code
 differs: their own stars and squares then show again. The log says once in a game that each took ("The star map is drawn
@@ -812,9 +821,10 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.
 - `hudmap name` measures what each part of the HUD draws in one frame. It reads the picture before and after every layer
   of the HUD and logs each part with its box, and every two parts whose shapes meet (`HudMeter`, which also says how the
-  parts are named). In a game with the pack's mods (below), `python tools/check-hud.py --steps steps.txt` in the pack
-  writes the steps for the scenes and sizes of `pack/hud.json`, and `python tools/check-hud.py <the game's log>` checks
-  what was measured.
+  parts are named). It forgets the depths after each reading, so a part that the game draws behind another one is
+  measured whole and counts as sharing that place. In a game with the pack's mods (below), `python tools/check-hud.py
+  --steps steps.txt` in the pack writes the steps for the scenes and sizes of `pack/hud.json`, and `python
+  tools/check-hud.py <the game's log>` checks what was measured.
 - `windowmap blocks` measures how light the windows are (`WindowMeter`). It sets one block of every kind that can have a
   window (one that keeps a block entity, or names a menu) in front of the player, right-clicks it with an empty hand,
   and logs each window that opens: its screen, its menu, how many of a thousand pixels inside it are light, and the

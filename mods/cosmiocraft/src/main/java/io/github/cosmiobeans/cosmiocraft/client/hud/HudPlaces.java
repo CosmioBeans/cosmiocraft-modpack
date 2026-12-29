@@ -1,5 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft.client.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -12,8 +13,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.opengl.GL11;
 
 /**
  * Puts the chat and Northstar's oxygen display where {@link HudPlace} says, each by a setting of the player's.
@@ -25,6 +28,11 @@ import net.neoforged.neoforge.common.NeoForge;
  * <p>The oxygen display is a layer of the HUD that Northstar registers under {@link #OXYGEN}; it is drawn shifted,
  * between the moments NeoForge tells before and after that layer. With another name for the layer nothing moves:
  * the pack's check of the HUD ({@code tools/check-hud.py}) then finds the display on a held gun's picture again.
+ *
+ * <p>What mods draw after the layers (the notes of picked-up items, Jade's tooltip, FTB Quests' pinned quests) is drawn
+ * in front of them. NeoForge draws each layer nearer than the one before and tells of the HUD's end at the depth of
+ * the first, so without this a note that reaches a line of chat loses its start behind the chat's background, and
+ * "12x" reads as "2x". On an interface 426 pixels wide the two still share a place; the note is the one read whole.
  */
 public final class HudPlaces {
     /** Northstar's layer for the oxygen left in a space suit (its NorthstarClient). */
@@ -40,6 +48,14 @@ public final class HudPlaces {
         // layer is drawn, so its end comes too, and no other listener draws with the shift.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderGuiLayerEvent.Pre.class, HudPlaces::before);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiLayerEvent.Post.class, HudPlaces::after);
+        // Before any mod draws at the HUD's end.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiEvent.Post.class, HudPlaces::inFront);
+    }
+
+    /** Forgets how deep the layers were drawn, as the game does itself once the HUD is done. */
+    private static void inFront(RenderGuiEvent.Post event) {
+        event.getGuiGraphics().flush();
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
     private static void chat(CustomizeGuiOverlayEvent.Chat event) {
