@@ -2594,6 +2594,28 @@ class Titles(unittest.TestCase):
                        if not texts.get(key)]
             self.assertEqual(missing, [], f"{language}.json: a setting of ClientSettings.java without its text")
 
+    # A game rule the CosmioCraft mod adds: the name it joins the game's list with.
+    GAME_RULE = re.compile(r"""GameRules\s*\.register\(\s*"([A-Za-z]+)\"""")
+
+    def test_every_game_rule_of_the_mod_has_its_texts(self):
+        # The game's Edit Game Rules screen names a rule by gamerule.<name> and explains it by <name>.description.
+        # Without the two texts it shows the key.
+        self.assertEqual(self.GAME_RULE.findall('rule = GameRules\n        .register("chatWebLinks", GameRules.Category'),
+                         ["chatWebLinks"])
+        folder = ("mods", "cosmiocraft", "src", "main")
+        names = []
+        for path, _, files in os.walk(os.path.join(ROOT, *folder, "java")):
+            for name in files:
+                if name.endswith(".java"):
+                    with open(os.path.join(path, name), encoding="utf-8") as f:
+                        names += self.GAME_RULE.findall(f.read())
+        self.assertIn("chatWebLinks", names)
+        for language in ("en_us", "es_es"):
+            texts = read_json(*folder, "resources", "assets", "cosmiocraft", "lang", language + ".json")
+            missing = [key for name in names for key in (f"gamerule.{name}", f"gamerule.{name}.description")
+                       if not texts.get(key)]
+            self.assertEqual(missing, [], f"{language}.json: a game rule of the mod without its text")
+
     # What a server script prints: a step's heading, and the label of one or two words in front of a value
     # ("Server Folder: /srv/minecraft"). A name the script fills in counts as a word with a capital. The updater's
     # own lines (server/dashboard, Update*.java) are not here: a dashboard on a server reads the step lines of the

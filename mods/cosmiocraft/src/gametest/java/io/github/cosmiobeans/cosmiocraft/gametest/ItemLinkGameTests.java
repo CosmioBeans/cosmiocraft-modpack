@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
 import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
+import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,11 +23,16 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameRules;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Item links in chat, the server's side: which item a link shows, and the message with its links in place. */
+/**
+ * Links in chat, the server's side: which item a link shows, the web addresses that become links, and the message
+ * with its links in place.
+ */
 @GameTestHolder(CosmioCraft.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ItemLinkGameTests {
@@ -139,7 +146,7 @@ public final class ItemLinkGameTests {
     public static void aMessageGetsItsLinks(GameTestHelper helper) {
         ItemStack bread = new ItemStack(Items.BREAD);
         List<ItemLinks.Link> links = List.of(new ItemLinks.Link("Bread", bread));
-        Component message = ItemLinks.message("trade [Bread] for [afk] now", links);
+        Component message = ItemLinks.message("trade [Bread] for [afk] now", links, true);
         helper.assertTrue(message != null, "the message has no link");
         helper.assertTrue(message.getString().equals("trade [" + ItemLinks.PICTURE + "Bread] for [afk] now"),
                 "the message reads: " + message.getString());
@@ -155,7 +162,74 @@ public final class ItemLinkGameTests {
         }
         helper.assertTrue(ItemStack.matches(shown, bread), "the link does not show its item");
         helper.assertTrue("[Bread]".equals(written), "a click with Shift writes: " + written);
-        helper.assertTrue(ItemLinks.message("no [afk] link", links) == null, "a message without a link is changed");
+        helper.assertTrue(ItemLinks.message("no [afk] link", links, true) == null, "a message without a link is changed");
+        helper.succeed();
+    }
+
+    /** The pages a message's web links open, in their order; each link is checked to show and to write its address. */
+    private static List<String> pages(GameTestHelper helper, Component message) {
+        List<String> pages = new ArrayList<>();
+        for (Component piece : message.getSiblings()) {
+            ClickEvent click = piece.getStyle().getClickEvent();
+            if (click == null) {
+                continue;
+            }
+            helper.assertTrue(click.getAction() == ClickEvent.Action.OPEN_URL, "a click on a link does: " + click.getAction());
+            HoverEvent hover = piece.getStyle().getHoverEvent();
+            Component shown = hover == null ? null : hover.getValue(HoverEvent.Action.SHOW_TEXT);
+            helper.assertTrue(shown != null && shown.getString().equals(click.getValue()),
+                    "the mouse over a link does not show the address it opens");
+            helper.assertTrue(piece.getString().equals(piece.getStyle().getInsertion()),
+                    "a click with Shift writes: " + piece.getStyle().getInsertion());
+            helper.assertTrue(piece.getStyle().isUnderlined() && piece.getStyle().getColor() != null
+                    && piece.getStyle().getColor().getValue() == WebLinks.COLOR, "a link does not look like one");
+            pages.add(click.getValue());
+        }
+        return pages;
+    }
+
+    @GameTest(template = "empty")
+    public static void aWebAddressInAMessageIsALink(GameTestHelper helper) {
+        List<ItemLinks.Link> links = List.of(new ItemLinks.Link("Bread", new ItemStack(Items.BREAD)));
+        String raw = "[Bread] is on www.example.com/bread, see https://example.com.";
+        Component message = ItemLinks.message(raw, links, true);
+        helper.assertTrue(message != null, "the message has no link");
+        // A link's text is its address as it was written: the message reads as it did.
+        helper.assertTrue(message.getString().equals(raw.replace("[Bread]", "[" + ItemLinks.PICTURE + "Bread]")),
+                "the message reads: " + message.getString());
+        helper.assertTrue(pages(helper, message).equals(List.of("https://www.example.com/bread", "https://example.com")),
+                "the links open: " + pages(helper, message));
+        Component alone = ItemLinks.message("https://example.com/a", List.of(), true);
+        helper.assertTrue(alone != null && pages(helper, alone).equals(List.of("https://example.com/a")),
+                "an address without an item link beside it is no link");
+        helper.assertTrue(ItemLinks.message("pack 1.12.5, file.txt, example.com", List.of(), true) == null,
+                "a message without an address is changed");
+        // With the rule off the item links stay and an address is text.
+        Component off = ItemLinks.message(raw, links, false);
+        helper.assertTrue(off != null && pages(helper, off).isEmpty(), "an address is a link with the rule off");
+        helper.assertTrue(ItemLinks.message("https://example.com/a", List.of(), false) == null,
+                "a message is changed with the rule off");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theGameRuleSwitchesWebLinksInTheChat(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "web");
+        String raw = "the map: https://example.com/map";
+        GameRules.BooleanValue rule = helper.getLevel().getServer().getGameRules().getRule(WebLinks.rule());
+        helper.assertTrue(rule != null && rule.get(), "the game rule chatWebLinks is not there, or off as a world starts");
+        try {
+            // The way a player's message takes: NeoForge's chat event, with the mod's listener on it.
+            Component sent = CommonHooks.onServerChatSubmittedEvent(player, raw, Component.literal(raw));
+            helper.assertTrue(sent != null && sent.getString().equals(raw) && pages(helper, sent).equals(List.of("https://example.com/map")),
+                    "a player's message comes without its link");
+            rule.set(false, helper.getLevel().getServer());
+            sent = CommonHooks.onServerChatSubmittedEvent(player, raw, Component.literal(raw));
+            helper.assertTrue(sent != null && sent.getString().equals(raw) && pages(helper, sent).isEmpty(),
+                    "a player's message has a link with the rule off");
+        } finally {
+            rule.set(true, helper.getLevel().getServer());
+        }
         helper.succeed();
     }
 }

@@ -41,6 +41,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * gains in use (enchantments, wear, a name, contents), so no link shows gear nobody has;
  * <li>an item whose data is larger than {@link #LARGEST} bytes links as the plain item.
  * </ul>
+ *
+ * <p>The same listener makes the links of the web addresses in a message ({@link WebLinks}), which need nothing from
+ * the player's game, so a message gets both kinds in one pass.
  */
 public final class ItemLinks {
     /** A message's links wait this many ticks for the message; it follows them at once. */
@@ -89,11 +92,12 @@ public final class ItemLinks {
     private static void onChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
         Waiting waiting = WAITING.remove(player.getUUID());
-        if (waiting == null || player.server.getTickCount() - waiting.tick() > FRESH_TICKS
-                || !event.getMessage().getString().equals(event.getRawText())) {
+        if (!event.getMessage().getString().equals(event.getRawText())) {
             return;
         }
-        Component message = message(event.getRawText(), waiting.links());
+        List<Link> links = waiting != null && player.server.getTickCount() - waiting.tick() <= FRESH_TICKS
+                ? waiting.links() : List.of();
+        Component message = message(event.getRawText(), links, WebLinks.on(player.server));
         if (message != null) {
             event.setMessage(message);
         }
@@ -165,21 +169,31 @@ public final class ItemLinks {
         }
     }
 
-    /** The message with its links in place, or null when none of its names in brackets has an item. */
-    public static Component message(String raw, List<Link> links) {
+    /**
+     * The message with its links in place: each name in brackets that has an item and, where {@code web} says so,
+     * each web address in the text between them ({@link WebLinks}). Null when the message has neither.
+     */
+    public static Component message(String raw, List<Link> links, boolean web) {
         List<String> names = new ArrayList<>();
         for (Link link : links) {
             names.add(link.name());
         }
         List<LinkText.Piece> pieces = LinkText.pieces(raw, names);
+        boolean linked = pieces != null;
         if (pieces == null) {
-            return null;
+            pieces = List.of(new LinkText.Piece(raw, -1));
         }
         MutableComponent message = Component.empty();
         for (LinkText.Piece piece : pieces) {
-            message.append(piece.text() != null ? Component.literal(piece.text()) : link(links.get(piece.link())));
+            if (piece.text() == null) {
+                message.append(link(links.get(piece.link())));
+            } else if (web) {
+                linked |= WebLinks.append(message, piece.text());
+            } else {
+                message.append(Component.literal(piece.text()));
+            }
         }
-        return message;
+        return linked ? message : null;
     }
 
     /**

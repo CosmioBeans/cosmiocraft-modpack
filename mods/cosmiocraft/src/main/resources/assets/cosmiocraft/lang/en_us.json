@@ -176,6 +176,8 @@
   "cosmiocraft.common_works": "Common Works",
   "key.cosmiocraft.link_item": "Link Item in Chat",
   "cosmiocraft.links.no_server": "This server has no item links.",
+  "gamerule.chatWebLinks": "Web Links in Chat",
+  "gamerule.chatWebLinks.description": "A web address in a chat message is a link that every player can click. The game asks before it opens a page.",
   "cosmiocraft.music.playing": "Now Playing: %s, by %s",
   "cosmiocraft.music.playing.title": "Now Playing: %s",
   "cosmiocraft.music.none": "No Song Playing",

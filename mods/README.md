@@ -37,6 +37,8 @@ the server, since a refused player's game has none of its files.
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
   lists items to link by name, and a link shows the item's picture and description to everyone
   ([Item Links in Chat](#item-links-in-chat));
+- web links in chat: a web address in a chat message is a link for every player, which asks before it opens and always
+  shows its own address ([Web Links in Chat](#web-links-in-chat));
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
   fishing, brushing, and for an item without a recipe the blocks that drop it and the mods whose structures hold it
   in their chests ([Where Items Come From](#where-items-come-from));
@@ -663,6 +665,34 @@ line); a game without the mod shows the room as three spaces.
 
 `itemLinks = false` under `chat` (**Item Links**) switches the key, the brackets and the list off in that player's game
 (`ClientLinks.on`). Links that other players send still show there, with their pictures, and still open.
+
+## Web Links in Chat
+
+A web address in a player's chat message is a link for every player: the address as it was written, underlined in the
+pack's link color. A click opens it as the game opens any link, so the game asks first (**Prompt on Links**) and opens
+nothing with **Web Links** off, both under Chat Settings in each player's game. The mouse over a link shows the whole
+address, and a click with Shift writes it into the chat line. The game itself leaves an address in chat as text, and
+NeoForge makes links only on its own screens.
+
+**What an address is** (`WebText`). A word of the message that starts with `http://`, `https://` or `www.`, without the
+brackets and quotation marks around it and without the marks of a sentence after it; a closing bracket that is the
+address's own stays (`/wiki/Moon_(disambiguation)`). A bare `www.` opens over `https://`. A file's name, a version
+number and a site named without one of the three starts stay text.
+
+**What a link never does.** Its text is its address, so a message can't name one site and open another. An address is no
+link when the game couldn't open it (the game reads a clicked address with Java's `URI`, and so does `WebText.page`),
+when it is not of the web, when it has a name or a password in front of its site (the part before an `@`, which makes an
+address look like another site's), and when its site's name has no dot or holds anything but the letters, digits and
+hyphens of a host name, so a letter of another alphabet that looks like a Latin one makes no link. No picture and no
+title of a page is fetched: no player's game contacts a site before its player clicks.
+
+**Where it happens.** `ItemLinks` hears a player's message (`ServerChatEvent`) and builds it once, with its item links
+and its web links (`WebLinks`); a message another mod has rewritten is left as that mod made it. Only chat messages pass
+there: `/msg`, `/me` and `/say` keep their text.
+
+**The switch** is the game rule `chatWebLinks`, on at first: `gamerule chatWebLinks false` leaves addresses as text in
+that world, and the dashboard's World page lists the rule with the others. A world of one's own has it as **Web Links in
+Chat** under Chat on the game's Edit Game Rules screen.
 
 ## Where Items Come From
 

@@ -9,6 +9,7 @@ import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
 import io.github.cosmiobeans.cosmiocraft.integration.QuestRepeats;
 import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
 import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
+import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import io.github.cosmiobeans.cosmiocraft.music.MusicDiscs;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
@@ -47,6 +48,7 @@ public final class CosmioCraft {
         VeinminerDownloads.remove(FMLPaths.CONFIGDIR.get());
         Networking.register(modBus);
         ItemLinks.register();
+        WebLinks.register(modBus);
         Triggers.register(modBus);
         SpawnModifiers.register(modBus);
         OwnDimensions.register();

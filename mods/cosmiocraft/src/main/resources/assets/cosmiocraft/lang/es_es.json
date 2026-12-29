@@ -176,6 +176,8 @@
   "cosmiocraft.common_works": "Obras comunes",
   "key.cosmiocraft.link_item": "Enlazar objeto en el chat",
   "cosmiocraft.links.no_server": "Este servidor no tiene enlaces de objetos.",
+  "gamerule.chatWebLinks": "Enlaces web en el chat",
+  "gamerule.chatWebLinks.description": "Una dirección web en un mensaje del chat es un enlace en el que todos los jugadores pueden hacer clic. El juego pregunta antes de abrir una página.",
   "cosmiocraft.music.playing": "Suena: %s, de %s",
   "cosmiocraft.music.playing.title": "Suena: %s",
   "cosmiocraft.music.none": "No suena ningún tema",

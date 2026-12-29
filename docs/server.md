@@ -319,7 +319,8 @@ so first.
 
 **Game Rules** lists every rule, those of mods included, with its value and its default, and changes them while the
 server runs. With CosmioCraft server tools the values come from its `rules.json`; without it, from the world's
-`level.dat`, which the game writes when it saves.
+`level.dat`, which the game writes when it saves. One rule is the pack's own: `chatWebLinks`, on at first, makes a link
+of each web address in a chat message; off, an address stays text.
 
 **New World** works while no one is online. The server stops and the current world is backed up (marked to keep). With
 the same level name, its folder is set aside as `<level name>-before-<date>`; with another one, it stays. The seed
