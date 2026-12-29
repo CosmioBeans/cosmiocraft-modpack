@@ -5,6 +5,52 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.5] - 2026-12-28
+
+MakeUp - Ultra Fast draws the Overworld with its own programs again and a picked-up item's note is no longer cut by the
+chat, with the CosmioCraft mod 0.2.27. The Meteorite Compass quest says when new land is needed, a server can share its
+firsts and Common Works with the app (the server tools 0.3.9 and app 0.7.18), and the repository's front page has a
+short changelog.
+
+### For Players
+
+- **MakeUp - Ultra Fast draws the Overworld as itself again.** Since pack 1.10.5 the CosmioCraft mod made the
+  Overworld's programs from MakeUp's simpler ones for worlds it doesn't know: nights were too bright and blue, the
+  volumetric clouds were missing and the light on the ground was plain. MakeUp keeps the Overworld's programs in a
+  folder of their own, and the mod now reads the folder Iris itself reads for a world. The star map stays MakeUp's stars
+  there. The CosmioCraft mod 0.2.27 does it.
+- **A line of chat no longer cuts a picked-up item's note.** On a small screen a note with a long name reaches the chat,
+  and its start lay behind the chat's background: "12x Cobbled Deepslate" read as "2x". The CosmioCraft mod draws the
+  notes, Jade's tooltip and FTB Quests' pinned quests in front of the HUD's layers.
+- **Meteorite Compass**, in Applied Energistics: the quest says that the compass finds meteorites only in land that is
+  already generated, and that a compass that only spins means new land has to be explored. Meteorites are only in land
+  generated since the mod joined the pack, in pack 1.11.0.
+- **The repository's front page has a changelog**: the newest release of the pack and of the app with one line for each
+  change, marked as added, changed, fixed or removed and by who it is for. [Changes in Short](docs/changes.md) has every
+  release from pack 1.6.4 and app 0.7.11 on in that form, each line with a link to its release's notes.
+
+### For Servers
+
+- **Milestones for the players**: the server's firsts and Common Works were only on the dashboard, which players never
+  see. With `shareInStatus = true` under `[milestones]` in `config/cosmiocraft_server-common.toml`, the server adds the
+  six newest firsts of each kind (the first player in a dimension, the first earner of an advancement, the first party
+  to complete a quest chapter) and the Common Works scores to its status answer, and the app shows them on Home from
+  version 0.7.18 on. The setting is off at first, because anyone who can reach the server's port can read that answer
+  and the firsts name players and parties; no ids and no party members are in it. An answer that would get too long with
+  the milestones is sent without them. The server tools 0.3.9 do it.
+
+### For Contributors
+
+- `tools/check-hud.py` finds a part of the HUD that lies behind another one: the test game's meter (`HudMeter`) forgets
+  the depths after each part, so the start of a note behind the chat's background is measured too. The chat and the
+  notes of picked-up items are accepted in `pack/hud.json` on the interfaces where they still share a place, with the
+  reason.
+- The short changelog, [docs/changes.md](docs/changes.md), is written by hand with a release's notes, and
+  `tools/changes.py` holds it to one form and to the changelogs: `tools/check-docs.py` fails for a release without its
+  section, for another date and for a line of another form, `tools/make-docs.py` writes the newest release of the pack
+  and of the app into README.md, and `tools/build-release.py` refuses a version without its section (CONTRIBUTING.md,
+  "Guides" and "Releases").
+
 ## [1.12.4] - 2026-12-28
 
 The quest book is in the pack's night blue, each sky the pack draws and more of its own additions have a switch, the
@@ -1766,6 +1812,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
 [1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3
 [1.12.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.2

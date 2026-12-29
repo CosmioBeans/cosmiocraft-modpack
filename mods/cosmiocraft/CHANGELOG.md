@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.27
+
+- A shader pack's programs for a world are made from the folder Iris itself reads for that world: the one the pack names
+  for the world, else the one it names for every world, else its root (`ShaderPatches.folder`). MakeUp - Ultra Fast
+  keeps the Overworld's programs in `world0` and names no folder for every world, so since 0.2.20 its Overworld was made
+  from the simpler programs in its root, which are for worlds it doesn't know: nights too bright and blue, no volumetric
+  clouds, plain light on the ground. The other shader packs name `world0` for every world and are drawn as before.
+- What mods draw at the HUD's end (the notes of picked-up items, Jade's tooltip, FTB Quests' pinned quests) is drawn in
+  front of the HUD's layers. NeoForge draws each layer nearer than the one before and tells of the end at the depth of
+  the first, so a note that reached a line of chat lost its start behind the chat's background, and "12x" read as "2x".
+  The mod forgets the depths before that event, as the game does once the HUD is done (`HudPlaces.inFront`).
+- For the pack's checks, the step `hudmap` forgets the depths after each part it reads, so a part that the game draws
+  behind another one is measured whole and counts as sharing that place (`HudMeter`).
+
 ## 0.2.26
 
 - The chat on the HUD ends above the hearts, the armor and the food. The game puts the chat's lowest line in the armor's

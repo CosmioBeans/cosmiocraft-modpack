@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.9
+
+- The server can share its milestones in its status answer. With `shareInStatus = true` under `[milestones]` in
+  `config/cosmiocraft_server-common.toml`, the `cosmiocraft` object of the answer gets `milestones`: the six newest
+  firsts of each kind (the first player in a dimension, the first earner of an advancement, the first party to complete
+  a quest chapter), newest first, and the eight Common Works goals with their scores and next thresholds
+  ([docs/server-files.md](docs/server-files.md), "The Status Ping"). The setting is off at first: the answer is public
+  and the firsts name players and parties. No ids and no party members are in it, and an answer that would get too long
+  with the milestones is sent without them. The CosmioCraft app shows them on Home from version 0.7.18 on.
+
 ## 0.3.8
 
 - The console can ask what the game offers for a command as far as it is typed: `/cosmiocraft choices <text>|`

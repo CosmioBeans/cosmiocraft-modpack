@@ -77,37 +77,34 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.12.4 (2026-12-28)
+### Pack 1.12.5 (2026-12-28)
 
-With the CosmioCraft mod 0.2.26.
+With the CosmioCraft mod 0.2.27 and the server tools 0.3.9.
 
-- **Fixed** (Players): The chat no longer covers the armor: it ends above the hearts, the armor and the food. [1.12.4]
-- **Changed** (Players): The oxygen left in a space suit is a row above the food, clear of a held gun's picture.
-  [1.12.4]
-- **Changed** (Players): The faces of a voice chat group stand in the lower left corner, clear of the minimap. [1.12.4]
-- **Added** (Players): Switches for the pack's main menu, pause menu, loading screen, item links and its two chat notes.
-  [1.12.4]
-- **Changed** (Players): Six more windows are dark: the Bumblezone's two, Better Archeology's table, Supplementaries'
-  cannon, Create's toolbox and redstone requester. [1.12.4]
-- **Changed** (Players): The quest book is drawn in the pack's night blue. [1.12.4]
-- **Added** (Players): A switch for each sky the pack draws, and one for the cube suns and planets. [1.12.4]
-- **Fixed** (Players): A hanging sign of Vinery's dark cherry wood no longer crashes the game ([Let's Do] Foundation
-  1.1.5). [1.12.4]
-- **Fixed** (Servers): An update that changes none of the server's files keeps a backup, so a rollback undoes that
-  update and not the one before it. [1.12.4]
-- **Added** (Contributors): A check of the HUD, `tools/check-hud.py`, names parts that share a place. [1.12.4]
-- **Added** (Contributors): A check holds the quest book's chapter list to a picture per chapter and one order inside a
-  group. [1.12.4]
-- **Changed** (Contributors): The mod's skies are one list: a new world's sky is one class and one line. [1.12.4]
-- **Added** (Contributors): A check of the windows, `tools/check-windows.py`, measures how light every block's window
-  is. [1.12.4]
+- **Fixed** (Players): MakeUp - Ultra Fast draws the Overworld with its own programs again: its nights, clouds and
+  light. [1.12.5]
+- **Fixed** (Players): A line of chat no longer cuts the start of a picked-up item's note. [1.12.5]
+- **Changed** (Players): The Meteorite Compass quest says that a compass that only spins needs new land. [1.12.5]
+- **Added** (Servers): A server can share its firsts and Common Works in its status answer, for the app's Home page.
+  [1.12.5]
+- **Added** (Contributors): The repository's front page and Changes in Short list every release's changes, one line
+  each. [1.12.5]
+- **Changed** (Contributors): The check of the HUD finds a part that lies behind another one. [1.12.5]
 
-### App 0.7.17 (2026-12-28)
+### App 0.7.18 (2026-12-28)
 
-- **Added** (App): The pack's settings reach EMI's settings file. [app 0.7.17]
+- **Added** (App): Pack Guide has a Worlds view: twelve worlds, each with a picture, the way in and its quest chapter.
+  [app 0.7.18]
+- **Added** (App): Extras & Graphics shows one place with each shader pack and without one. [app 0.7.18]
+- **Added** (App): Home shows the server's firsts and Common Works where the server shares them. [app 0.7.18]
+- **Added** (App): A system notice when the server is online again or a player joins, with the app in the tray. [app
+  0.7.18]
+- **Added** (App): A performance check's result names what earlier checks averaged at the other graphics levels. [app
+  0.7.18]
+- **Added** (App): Controls prints the keys on one sheet or saves it as a PDF. [app 0.7.18]
 
-[1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
-[app 0.7.17]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.17
+[1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
+[app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 
 <!-- changes:end -->
 

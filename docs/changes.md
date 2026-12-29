@@ -11,6 +11,20 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.12.5 (2026-12-28)
+
+With the CosmioCraft mod 0.2.27 and the server tools 0.3.9.
+
+- **Fixed** (Players): MakeUp - Ultra Fast draws the Overworld with its own programs again: its nights, clouds and
+  light. [1.12.5]
+- **Fixed** (Players): A line of chat no longer cuts the start of a picked-up item's note. [1.12.5]
+- **Changed** (Players): The Meteorite Compass quest says that a compass that only spins needs new land. [1.12.5]
+- **Added** (Servers): A server can share its firsts and Common Works in its status answer, for the app's Home page.
+  [1.12.5]
+- **Added** (Contributors): The repository's front page and Changes in Short list every release's changes, one line
+  each. [1.12.5]
+- **Changed** (Contributors): The check of the HUD finds a part that lies behind another one. [1.12.5]
+
 ### Pack 1.12.4 (2026-12-28)
 
 With the CosmioCraft mod 0.2.26.
@@ -338,6 +352,18 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 
 ## The App
 
+### App 0.7.18 (2026-12-28)
+
+- **Added** (App): Pack Guide has a Worlds view: twelve worlds, each with a picture, the way in and its quest chapter.
+  [app 0.7.18]
+- **Added** (App): Extras & Graphics shows one place with each shader pack and without one. [app 0.7.18]
+- **Added** (App): Home shows the server's firsts and Common Works where the server shares them. [app 0.7.18]
+- **Added** (App): A system notice when the server is online again or a player joins, with the app in the tray. [app
+  0.7.18]
+- **Added** (App): A performance check's result names what earlier checks averaged at the other graphics levels. [app
+  0.7.18]
+- **Added** (App): Controls prints the keys on one sheet or saves it as a PDF. [app 0.7.18]
+
 ### App 0.7.17 (2026-12-28)
 
 - **Added** (App): The pack's settings reach EMI's settings file. [app 0.7.17]
@@ -388,6 +414,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
 [1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3
 [1.12.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.2
@@ -407,6 +434,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 [1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0
 [1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
 [1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
+[app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 [app 0.7.17]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.17
 [app 0.7.16]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.16
 [app 0.7.15]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.15

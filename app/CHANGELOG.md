@@ -3,6 +3,37 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.18] - 2026-12-28
+
+- **Worlds in the Pack Guide**: a third view beside Mods and Quest Chapters lists the pack's worlds: the Overworld, the
+  Nether, the End, the Aether, the Twilight Forest, the Undergarden, the Bumblezone, the Otherside, the Moon, Mars,
+  Venus and Mercury. Each has a picture of it as the pack draws it, the way in, and a button that opens its quest
+  chapter in the chapters' list. A world is listed when the pack has the mod that adds it.
+- **The shader packs shown**: Extras & Graphics has a **Shader Packs** panel under the optional mods, in place of the
+  line of names under Iris: the shader packs with what each is like, and beside the list one place in the Overworld as
+  the chosen one draws it, starting without a shader pack. MakeUp - Ultra Fast is shown as pack 1.12.5 draws it.
+- **Milestones on Home**: under the server's panel, on a server whose operator shares them (server tools 0.3.9 or newer,
+  with `shareInStatus` on): the Common Works goals with their scores and next thresholds, and the newest server firsts,
+  such as "First on Mars" or "First to Complete Getting Started", with who and when. On other servers the panel is not
+  there. Advancement and chapter titles show as the server sends them, in English.
+- **A notice when the server is up**: Settings has **Server Notices**, off at first. With it on, the system shows a
+  notice when the server is online again after it was down, and when a player joins, by name where the server shares the
+  names ("Alder Joined the Server"). No notice comes while the game runs on the same computer. The app then stays open
+  after its window closes and looks at the server once a minute: on Windows and Linux with its icon in the notification
+  area or system tray, whose menu has **Open CosmioCraft** and **Quit**, on macOS in the Dock. Starting the app again
+  shows its window. The app does not start with the computer, and the Windows uninstall also removes Windows' record of
+  whether the app's notices are allowed.
+- **Advice after a measurement**: where the computer was checked before at another graphics level, a performance check's
+  result names what those checks averaged there, next to its own frame rate: "At Medium, 2 earlier checks on this
+  computer averaged 73 FPS, 21 more than this check." The level the result suggests comes first. Only checks made the
+  same way count: the same kind of check on the same computer, with shaders, Distant Horizons and the battery as now, a
+  fixed test from the same place, and none that ran at the game's own frame limit. The figure is the middle one of a
+  level's five newest checks, and the saved report has it too.
+- **The keys on one sheet**: Controls has **Print Keys** and **Save as PDF**. The sheet lists the keys as they are now,
+  by group, on one landscape page in the app's language, Letter or A4 by the computer's country; an action without a key
+  has no line. The saved sheet is `CosmioCraft Keys.pdf` on the desktop, or in the downloads folder where there is no
+  desktop.
+
 ## [0.7.17] - 2026-12-28
 
 - The pack's settings reach EMI's settings file: a release can set one key in one block of a file written as style-sheet
