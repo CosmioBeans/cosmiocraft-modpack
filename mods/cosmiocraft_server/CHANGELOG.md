@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.10
+
+- The mod reads the next scheduled backup, `backupAt`, beside the planned restart from `control.json`
+  ([docs/server-files.md](docs/server-files.md), "control.json"), and hands both times to the CosmioCraft mod on the
+  same server (InterModComms, `schedule`). That mod sends players' games the time until each, and their pause menu shows
+  it from the CosmioCraft mod 0.2.28 on.
+
 ## 0.3.9
 
 - The server can share its milestones in its status answer. With `shareInStatus = true` under `[milestones]` in

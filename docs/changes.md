@@ -11,6 +11,28 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.12.6 (2026-12-29)
+
+With the CosmioCraft mod 0.2.28 and the server tools 0.3.10.
+
+- **Added** (Players): A web address in a chat message is a link, opened after the game's own question. [1.12.6]
+- **Fixed** (Players): A search typed in an ME terminal or a Stock Keeper stays out of EMI's search bar, and EMI's keys
+  stay quiet while a text field has the keyboard. [1.12.6]
+- **Changed** (Players): Jade's tooltip, the notes at the top right, the effects and the pinned quests keep the
+  minimap's margin from the window's edge. [1.12.6]
+- **Changed** (Players): The pause menu has a deck of three drawn sections: the place with a picture of the sky, a music
+  player and the session. [1.12.6]
+- **Added** (Players): The pause menu's music player has a button for the music's mix. [1.12.6]
+- **Added** (Players): A tip that changes stands at the top of the pause menu. [1.12.6]
+- **Changed** (Players): The menus and the loading screens show the pack's name without the block beside it. [1.12.6]
+- **Changed** (Players): The main menu's lines are shorter. [1.12.6]
+- **Added** (Servers): The game rule `chatWebLinks` switches the web links in the chat. [1.12.6]
+- **Added** (Servers): The players' pause menu shows the time until the server's planned restart and its next backup.
+  [1.12.6]
+- **Added** (Contributors): A check finds a mod whose search bar reaches the recipe viewer's. [1.12.6]
+- **Changed** (Contributors): The check of the HUD names a part nearer to the window's edge than the margin. [1.12.6]
+- **Changed** (Contributors): Test games run out of sight, on a Windows desktop of their own. [1.12.6]
+
 ### Pack 1.12.5 (2026-12-28)
 
 With the CosmioCraft mod 0.2.27 and the server tools 0.3.9.
@@ -414,6 +436,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
 [1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3

@@ -5,6 +5,69 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.6] - 2026-12-29
+
+The parts at the window's edge keep one margin from it, and the pause menu has a deck of three drawn sections: the place
+with a picture of the sky, a music player with a button for the mix, and the session, with a tip that changes at the
+top. A web address in a chat message is a link, and a search typed in a block's own search bar stays out of EMI's. With
+the CosmioCraft mod 0.2.28 and the server tools 0.3.10, which tell players of the server's next restart and backup.
+
+### For Players
+
+- **A web address in a chat message is a link.** A word that starts with `http://`, `https://` or `www.` is underlined
+  in green for everyone, and a click opens it after the game's own question. A link's text is always the address it
+  opens, and an address that hides its site (a name in front of an `@`, a letter of another alphabet in the site's name)
+  stays text. **Web Links** and **Prompt on Links**, under Chat Settings, count as for any link.
+- **A search typed in a block's own search bar stays there.** A search in an ME terminal no longer shows in EMI's search
+  bar as well, with EMI's panel of items searched along with the network, and EMI's search no longer shows in the
+  terminal; a Stock Keeper's search is kept to itself the same way. While a text field has the keyboard (the recipe
+  book's search, Quark's search in a chest, any mod's), EMI's keys for the item under the mouse stay quiet, so a letter
+  typed there no longer opens that item's recipes.
+- **The parts at the window's edge keep one margin from it.** Jade's tooltip no longer touches the top edge, and the
+  notes that slide in at the top right, the effects and FTB Quests' pinned quests stand as far from the edge as the
+  minimap does: 10 pixels of the screen at every interface size. **Edge Margin**, on the pack's settings screen behind
+  Mods, sets the margin, and 0 gives each part its own place back. The hotbar, the bars and the chat stay where the game
+  puts them.
+- **The pause menu has a deck of three drawn sections.** Over its buttons lies a strip in the menus' own look with three
+  sections side by side. On the left, the place with a picture of the sky: the sun and the moon in its phase travel
+  across it with the world's time, clouds drift, rain and snow fall, and a lunar event colors the moon and is named in
+  the sky; under it stand the time, the day and how long until the night or the day. In the middle, a music player: the
+  cover of what plays, which is the disc of one of the pack's tracks, its title and artist, bars that move while music
+  plays, and buttons to skip, stop and play. On the right, the session: the way traveled, the blocks mined, the mobs
+  defeated and the deaths since the join, each under an item, with the session's length and the local time. On a server
+  it also shows how busy the server is, which pack it runs beside this game's where the two differ, and how long until
+  its planned restart and its next backup.
+- **A button for the music's mix.** In the Overworld the pause menu's music player has a button that turns the mix: the
+  pack's tracks and the game's songs, the pack's only, or the game's only. A song the new mix leaves out is skipped at
+  once.
+- **A tip in the pause menu.** One of the pack's tips stands at the top of the pause menu, and another one follows every
+  few seconds. **Tips**, on the pack's settings screen, switches it off.
+- **The menus show the pack's name alone.** The main menu, the pause menu and the loading screens show "CosmioCraft" in
+  its own letters without the block beside it. The pause menu has the name in the middle at the top, where the tip
+  stands under it, in place of the block in its row of buttons.
+- **The main menu's lines are shorter.** The song that plays is named after a note by its title and artist, without the
+  words Now Playing, the versions stand side by side, and the last game is named with a colored square for a server's
+  state.
+
+### For Servers
+
+- A new game rule, `chatWebLinks`, switches the web links in the chat. It is on at first, and the dashboard's World page
+  lists it with the other rules.
+- The players' pause menu shows the time until the server's planned restart and its next scheduled backup. The dashboard
+  writes the next backup's time to `control.json` as `backupAt`, and the server tools hand both times to the CosmioCraft
+  mod on the server, which sends them with its message of the tick times.
+
+### For Contributors
+
+- `tools/check-mods.py` reads every mod's classes for a search bar that reaches the recipe viewer's search text, and
+  fails for a mod that does and isn't in `pack/search-bars.toml` with the setting that keeps the two apart
+  (CONTRIBUTING.md, "Keeping Faults Out").
+- `tools/check-hud.py` names a part of the HUD that stands nearer to the window's edge than the margin, 10 pixels of the
+  screen. A part that keeps its place is listed under `edge` in `pack/hud.json` with the reason.
+- Test games run out of sight: `mods/scripts/testclient.ps1` starts the game on a Windows desktop of its own, and a game
+  that plays steps hides its window, turns its volume down and closes when the steps are done, unless its first step is
+  `shown` (mods/README.md, "Out of Sight").
+
 ## [1.12.5] - 2026-12-28
 
 MakeUp - Ultra Fast draws the Overworld with its own programs again and a picked-up item's note is no longer cut by the
@@ -1812,6 +1875,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
 [1.12.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.3

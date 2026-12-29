@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.28
+
+- A web address in a player's chat message is a link for every player (`links/WebLinks`, `links/WebText`): a word that
+  starts with `http://`, `https://` or `www.`, underlined in the pack's link color, which opens its page the way the
+  game opens any link and shows the whole address under the mouse. A link's text is always the address it opens; an
+  address with a name in front of an `@` or with a letter of another alphabet in its site's name stays text. The game
+  rule `chatWebLinks`, on at first, switches the links for a world. `ItemLinks` puts them into a message together with
+  its item links.
+- EMI's keys for the item under the mouse stay quiet while a text field of the open screen has the keyboard
+  (`client/emi/EmiKeys`), so a letter typed into a mod's search no longer opens that item's recipes.
+- The HUD's parts at the window's edge keep one margin from it. The setting `hud.edgeMargin` holds it in pixels of the
+  screen, 10 at first as Xaero's minimap keeps and 0 for each part's own place; `HudPlace.margin` turns it into the
+  interface's units the way the minimap does. It moves the game's effects and toasts (`ToastEdgeMixin`), Jade's tooltip
+  (`client/hud/JadeEdge`) and FTB Quests' pinned quests (`PinnedQuestsEdgeMixin`).
+- The pause menu has a deck on its band, a strip of the band's look with three sections as wide and as high as each
+  other (`client/menu/PauseFacts`). The place (`SkyPanel`): the dimension and its biome, in the Overworld the sky as a
+  picture with the sun or the moon in its phase on its way, the weather and the night's event (`SkyScene`), and the
+  world's time with its day and how long until the night or the day. The music player (`MusicPanel`): the cover, which
+  is a pack track's disc, the title and artist, level bars, and the buttons to the next song and stop, or play. The
+  visit (`SessionPanel`): the world's or the server's name with its players and the delay, the way traveled, the blocks
+  mined, the mobs defeated and the deaths since the join (`client/session/SessionNumbers`), each under an item, the
+  visit's length and the local time. The setting `pauseMenu.facts` leaves only the music player.
+- On a server the visit also shows what the server tells of itself (`client/session/ServerFacts`): its load on a meter,
+  its pack's version, with this game's where the two differ, and the time until its planned restart and its next
+  scheduled backup. The mod on the server takes the two times from the server tools (InterModComms, `schedule`;
+  `network/Schedule`) and sends them with its message of the tick times as `restart_in_s` and `backup_in_s`.
+- In the Overworld the music player has a button that turns the mix: the pack's tracks and the game's songs, the pack's
+  only, or the game's only (`client/music/MusicChoice`). A song the new mix leaves out is skipped at once.
+- A tip stands under the pack's name at the top of the pause menu and gives way to another one every few seconds
+  (`client/menu/PauseTip`); the setting `pauseMenu.tips` switches it off.
+- The main menu, the pause menu and the loading screens show the pack's name in its own letters without the block beside
+  it. On the main menu the song that plays is named after a note by its title and artist, the versions stand side by
+  side, and the last game is named with a colored square for a server's state.
+- For the pack's checks, a game that plays steps hides its window, turns its volume down and closes when the steps are
+  done, unless its first step is `shown` (`DevSteps`).
+
 ## 0.2.27
 
 - A shader pack's programs for a world are made from the folder Iris itself reads for that world: the one the pack names

@@ -77,19 +77,27 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.12.5 (2026-12-28)
+### Pack 1.12.6 (2026-12-29)
 
-With the CosmioCraft mod 0.2.27 and the server tools 0.3.9.
+With the CosmioCraft mod 0.2.28 and the server tools 0.3.10.
 
-- **Fixed** (Players): MakeUp - Ultra Fast draws the Overworld with its own programs again: its nights, clouds and
-  light. [1.12.5]
-- **Fixed** (Players): A line of chat no longer cuts the start of a picked-up item's note. [1.12.5]
-- **Changed** (Players): The Meteorite Compass quest says that a compass that only spins needs new land. [1.12.5]
-- **Added** (Servers): A server can share its firsts and Common Works in its status answer, for the app's Home page.
-  [1.12.5]
-- **Added** (Contributors): The repository's front page and Changes in Short list every release's changes, one line
-  each. [1.12.5]
-- **Changed** (Contributors): The check of the HUD finds a part that lies behind another one. [1.12.5]
+- **Added** (Players): A web address in a chat message is a link, opened after the game's own question. [1.12.6]
+- **Fixed** (Players): A search typed in an ME terminal or a Stock Keeper stays out of EMI's search bar, and EMI's keys
+  stay quiet while a text field has the keyboard. [1.12.6]
+- **Changed** (Players): Jade's tooltip, the notes at the top right, the effects and the pinned quests keep the
+  minimap's margin from the window's edge. [1.12.6]
+- **Changed** (Players): The pause menu has a deck of three drawn sections: the place with a picture of the sky, a music
+  player and the session. [1.12.6]
+- **Added** (Players): The pause menu's music player has a button for the music's mix. [1.12.6]
+- **Added** (Players): A tip that changes stands at the top of the pause menu. [1.12.6]
+- **Changed** (Players): The menus and the loading screens show the pack's name without the block beside it. [1.12.6]
+- **Changed** (Players): The main menu's lines are shorter. [1.12.6]
+- **Added** (Servers): The game rule `chatWebLinks` switches the web links in the chat. [1.12.6]
+- **Added** (Servers): The players' pause menu shows the time until the server's planned restart and its next backup.
+  [1.12.6]
+- **Added** (Contributors): A check finds a mod whose search bar reaches the recipe viewer's. [1.12.6]
+- **Changed** (Contributors): The check of the HUD names a part nearer to the window's edge than the margin. [1.12.6]
+- **Changed** (Contributors): Test games run out of sight, on a Windows desktop of their own. [1.12.6]
 
 ### App 0.7.18 (2026-12-28)
 
@@ -103,7 +111,7 @@ With the CosmioCraft mod 0.2.27 and the server tools 0.3.9.
   0.7.18]
 - **Added** (App): Controls prints the keys on one sheet or saves it as a PDF. [app 0.7.18]
 
-[1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
+[1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 
 <!-- changes:end -->
