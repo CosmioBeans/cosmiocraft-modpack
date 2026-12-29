@@ -18,8 +18,7 @@ key = "syncWithExternalSearch"
 value = "false"
 about = """\
     An ME terminal's search and EMI's are kept the same in both directions while a terminal is open \
-    (EmiItemListModAdapter). The terminal has the setting on its own settings screen too, as Sync with External \
-    Search."""
+    (EmiItemListModAdapter). The terminal's own settings screen has the setting too, as "Sync with EMI search"."""
 
 [[tie]]
 mod = "create"
