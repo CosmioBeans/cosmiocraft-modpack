@@ -1937,7 +1937,8 @@ class GameHud(unittest.TestCase):
                        {"name": "gun", "what": "A gun in hand.", "steps": ["command give @s example:gun", "wait 10"],
                         "shows": ["example:gun_hud"]}],
             "accepted": [{"parts": ["minecraft:food_level", "example:food_values"],
-                          "why": "The values are drawn on the food on purpose."}]}
+                          "why": "The values are drawn on the food on purpose."}],
+            "edge": {"margin": 0, "accepted": []}}
 
     def log(self, *lines):
         return check_hud.read_log("\n".join(
@@ -1980,6 +1981,54 @@ class GameHud(unittest.TestCase):
         problems = check_hud.problems_in(data)
         self.assertEqual(len(problems), 6, problems)
         self.assertIn("2 scenes are named play", problems)
+
+    def test_a_part_at_the_window_s_edge(self):
+        data = copy.deepcopy(self.DATA)
+        data["scenes"] = data["scenes"][:1]
+        data["sizes"] = data["sizes"][:1]
+        data["edge"] = {"margin": 10, "accepted": [
+            {"part": "minecraft:hotbar", "why": "The game's own layout."},
+            {"part": "minecraft:chat", "why": "The game's own layout."}]}
+        self.assertEqual(check_hud.problems_in(data), [])
+        name = "play-1280x720-s3"
+        # 10 pixels of the screen are 3 of the interface at scale 3, which is where the minimap stands.
+        captures = self.log(f"{name} screen 426 240 scale 3",
+                            f"{name} part minecraft:hotbar box 122 217 304 240 pixels 3920",
+                            f"{name} part example:minimap box 3 3 66 76 pixels 4000",
+                            f"{name} part example:tooltip box 155 0 270 28 pixels 3000",
+                            f"{name} part example:effects box 380 1 425 25 pixels 500",
+                            f"{name} part minecraft:camera_overlays box 0 0 426 240 pixels 80000 whole",
+                            f"{name} done 5 parts 0 overlaps")
+        problems, notes = check_hud.check(data, captures)
+        # The tooltip touches the top edge, and the effects stand 1 pixel from the right and the top one.
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("example:tooltip stands 0 pixels of the interface from the window's edge, under the margin of 3",
+                      problems[0])
+        self.assertIn("example:effects stands 1 pixels", problems[1])
+        self.assertEqual(notes, ["Accepted and not met in this game: minecraft:food_level and example:food_values",
+                                 "Accepted at the edge and not met there in this game: minecraft:chat"])
+        # The margin is the screen's, turned into the interface's as the mod does: the same on every size of the
+        # interface, and more in a window of 1500 pixels or more on its short side.
+        self.assertEqual([check_hud.interface_margin(10, [1280, 720], scale) for scale in (1, 2, 3)], [10, 5, 3])
+        self.assertEqual(check_hud.interface_margin(10, [1920, 1080], 4), 3)
+        self.assertEqual(check_hud.interface_margin(10, [2560, 1440], 6), 2)
+        self.assertEqual(check_hud.interface_margin(10, [3840, 2160], 5), 4)
+        self.assertEqual(check_hud.interface_margin(1, [1280, 720], 3), 1)
+        self.assertEqual(check_hud.interface_margin(0, [1280, 720], 3), 0)
+        # The margin kept on every side is no problem, and a part that reaches past the window counts as on its edge.
+        self.assertEqual(check_hud.from_edge((6, 6, 420, 234), (426, 240, 3)), 6)
+        self.assertEqual(check_hud.from_edge((300, 100, 430, 120), (426, 240, 3)), -4)
+
+    def test_an_edge_list_with_faults(self):
+        data = copy.deepcopy(self.DATA)
+        del data["edge"]
+        self.assertEqual(len(check_hud.problems_in(data)), 1)
+        data["edge"] = {"margin": 6, "accepted": [{"part": "minecraft:hotbar", "why": ""},
+                                                  {"part": "minecraft:chat", "why": "The game's own."},
+                                                  {"part": "minecraft:chat", "why": "Again."}]}
+        problems = check_hud.problems_in(data)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("edge, accepted minecraft:chat: listed 2 times", problems)
 
     def test_steps(self):
         lines = check_hud.steps(self.DATA)
@@ -2733,17 +2782,19 @@ class Titles(unittest.TestCase):
         for name in ("CosmioCraft", "Minecraft", "NeoForge"):
             self.assertRegex(lines[0], name + r"(?:\\u00A7[0-9a-z]| )+0\.0\.0", name)
 
-    def test_the_mod_is_built_against_the_emi_and_the_iris_the_pack_ships(self):
+    def test_the_mod_is_built_against_the_emi_the_iris_and_the_jade_the_pack_ships(self):
         """The CosmioCraft mod reaches into classes of EMI (the place of its search bar) and of Iris (its shader
         packs) that are no part of an interface those mods keep. It is compiled against one file of each, so that
         file is the one the pack ships: with a newer one in the pack alone, the mod would reach into classes nobody
-        compiled it against."""
+        compiled it against. Jade is named by its file as well (its version number names several files), and moves
+        its tooltip's place through the interface it keeps for plugins."""
         with open(os.path.join(ROOT, "mods", "gradle.properties"), encoding="utf-8") as f:
             build = dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
         with open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8") as f:
             pins = {mod["name"]: mod for mod in json.load(f)["mods"]}
         self.assertEqual(build["emi_version"], pins["EMI"]["version_id"], "mods/gradle.properties: emi_version")
         self.assertEqual(build["iris_version"], pins["Iris Shaders"]["version"], "mods/gradle.properties: iris_version")
+        self.assertEqual(build["jade_version"], pins["Jade"]["version_id"], "mods/gradle.properties: jade_version")
 
     def test_a_label_a_sentence_and_a_piece_of_one(self):
         for label in ("Check Again", "Online, No Players", "Voice Chat: Checking", "12 Quests", "Backing Up…"):

@@ -29,6 +29,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     /** Room on each side of a button's label. */
     private static final int PADDING = 9;
     private static final int BRAND_GAP = 18;
+    private static final String PACK = "CosmioCraft";
     /** Room left free at each end of the row. */
     private static final int MARGIN = 8;
     /** The least room between the song's line and the last game's. */
@@ -36,7 +37,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
-    private Component version = Component.empty();
+    private MenuLine version = new MenuLine();
     private int brandX;
     /** The game to go back to. Looked for once, as the menu opens; null when there is none. */
     private Continue last;
@@ -50,9 +51,10 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     protected void init() {
         own.clear();
         String game = SharedConstants.getCurrentVersion().getName();
-        version = CosmioCraft.identity().version()
-                .map(pack -> Component.translatable("cosmiocraft.menu.version", pack, game))
-                .orElseGet(() -> Component.translatable("cosmiocraft.menu.version_unknown", game));
+        // Two names with their versions, the same in every language.
+        version = new MenuLine()
+                .strong(Component.literal(CosmioCraft.identity().version().map(pack -> PACK + " " + pack).orElse(PACK)))
+                .fact().soft(Component.literal("Minecraft " + game));
         List<MenuButton> row = new ArrayList<>();
         row.add(button("menu.singleplayer", b -> minecraft.setScreen(new SelectWorldScreen(this))));
         MenuButton multiplayer = button("menu.multiplayer", b -> minecraft.setScreen(
@@ -133,15 +135,15 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         MenuLook.band(graphics, space.width(), height);
         MenuLook.picture(graphics, MenuLook.BRAND, brandX, height - MenuLook.ROW_TOP, MenuLook.BRAND_WIDTH,
                 MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
-        graphics.drawString(font, version, MenuLook.TEXT_SIDE, textY(), MenuLook.TEXT, true);
+        version.draw(graphics, font, MenuLook.TEXT_SIDE, textY() - 1);
         int musicWidth = MenuLook.music(graphics, font, height, 1);
         if (last != null) {
             // Over the copyright line. In a window too narrow for it and the song's line, the song's stays.
-            Component line = last.line();
-            int lineWidth = font.width(line);
+            MenuLine line = last.line();
+            int lineWidth = line.width(font);
             if (2 * MenuLook.TEXT_SIDE + musicWidth + LINES_GAP + lineWidth <= space.width()) {
-                graphics.drawString(font, line, space.width() - MenuLook.TEXT_SIDE - lineWidth,
-                        MenuLook.lineTop(font, height, 1), MenuLook.TEXT_SOFT, true);
+                line.draw(graphics, font, space.width() - MenuLook.TEXT_SIDE - lineWidth,
+                        MenuLook.lineTop(font, height, 1) - 1);
             }
         }
         int x = space.toUnits(mouseX);

@@ -1,7 +1,9 @@
 package io.github.cosmiobeans.cosmiocraft.client.hud;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,11 +17,13 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Puts the chat and Northstar's oxygen display where {@link HudPlace} says, each by a setting of the player's.
+ * Puts the chat and Northstar's oxygen display where {@link HudPlace} says, each by a setting of the player's, and
+ * keeps the parts that stand at the window's edge the margin of {@link #margin()} from it.
  *
  * <p>The chat moves by NeoForge's own event for its place. That event is for the chat on the HUD only: while a
  * message is typed the game draws the chat itself and reads the mouse against the place it knows, so there the
@@ -29,6 +33,11 @@ import org.lwjgl.opengl.GL11;
  * between the moments NeoForge tells before and after that layer. With another name for the layer nothing moves:
  * the pack's check of the HUD ({@code tools/check-hud.py}) then finds the display on a held gun's picture again.
  *
+ * <p>The margin moves the game's effects here, as a layer drawn shifted. The notes that slide in at the top right
+ * ({@code ToastEdgeMixin}), Jade's tooltip ({@link JadeEdge}) and FTB Quests' pinned quests
+ * ({@code PinnedQuestsEdgeMixin}) ask for it. Xaero's minimap, the notes of picked-up items and a held gun's picture keep
+ * a margin of their own; the hotbar, the bars and the chat stay the game's.
+ *
  * <p>What mods draw after the layers (the notes of picked-up items, Jade's tooltip, FTB Quests' pinned quests) is drawn
  * in front of them. NeoForge draws each layer nearer than the one before and tells of the HUD's end at the depth of
  * the first, so without this a note that reaches a line of chat loses its start behind the chat's background, and
@@ -37,7 +46,9 @@ import org.lwjgl.opengl.GL11;
 public final class HudPlaces {
     /** Northstar's layer for the oxygen left in a space suit (its NorthstarClient). */
     static final ResourceLocation OXYGEN = ResourceLocation.fromNamespaceAndPath("northstar", "remaining_oxygen");
-    private static boolean shifted;
+    /** The layer that is being drawn shifted, between its start and its end. */
+    @Nullable
+    private static ResourceLocation shifted;
 
     private HudPlaces() {
     }
@@ -71,24 +82,50 @@ public final class HudPlaces {
                 gui.leftHeight, gui.rightHeight));
     }
 
+    /**
+     * How far the parts at the window's edge stay from it, in the interface's pixels at the window's size now; 0
+     * leaves each where its mod or the game puts it.
+     */
+    public static int margin() {
+        if (!ClientSettings.SPEC.isLoaded()) {
+            return 0;
+        }
+        Window window = Minecraft.getInstance().getWindow();
+        return HudPlace.margin(ClientSettings.EDGE_MARGIN.get(), window.getWidth(), window.getHeight(),
+                window.getGuiScale());
+    }
+
     private static void before(RenderGuiLayerEvent.Pre event) {
-        if (!event.getName().equals(OXYGEN) || !ClientSettings.OXYGEN_ROW.get()) {
+        HudPlace.Shift shift = shift(event.getName());
+        if (shift == null || shifted != null) {
             return;
         }
-        HudPlace.Shift shift = HudPlace.oxygenShift(Minecraft.getInstance().gui.rightHeight);
         event.getGuiGraphics().pose().pushPose();
         event.getGuiGraphics().pose().translate(shift.x(), shift.y(), 0);
-        shifted = true;
+        shifted = event.getName();
+    }
+
+    /** The shift a layer is drawn with, or null for a layer that stays. */
+    @Nullable
+    private static HudPlace.Shift shift(ResourceLocation layer) {
+        if (layer.equals(OXYGEN)) {
+            return ClientSettings.OXYGEN_ROW.get() ? HudPlace.oxygenShift(Minecraft.getInstance().gui.rightHeight) : null;
+        }
+        if (layer.equals(VanillaGuiLayers.EFFECTS)) {
+            HudPlace.Shift shift = HudPlace.effectsShift(margin());
+            return shift.x() == 0 && shift.y() == 0 ? null : shift;
+        }
+        return null;
     }
 
     private static void after(RenderGuiLayerEvent.Post event) {
-        if (!shifted || !event.getName().equals(OXYGEN)) {
+        if (!event.getName().equals(shifted)) {
             return;
         }
-        shifted = false;
+        shifted = null;
         event.getGuiGraphics().pose().popPose();
         Minecraft minecraft = Minecraft.getInstance();
-        if (suitOn(minecraft)) {
+        if (event.getName().equals(OXYGEN) && suitOn(minecraft)) {
             minecraft.gui.rightHeight += HudPlace.oxygenRows();
         }
     }

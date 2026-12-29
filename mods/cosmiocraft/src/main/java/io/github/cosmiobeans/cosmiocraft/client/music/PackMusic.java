@@ -80,10 +80,6 @@ public final class PackMusic {
         return Optional.ofNullable(track != null ? track : gameTracks.get(id));
     }
 
-    static Component line(Track track) {
-        return Component.translatable("cosmiocraft.music.playing", track.title(), track.artist());
-    }
-
     private static Holder<SoundEvent> event(String name) {
         return Holder.direct(SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MUSIC_MOD, name)));
     }
@@ -147,6 +143,21 @@ public final class PackMusic {
         }
     }
 
+    /** Whether the game knows the pack's Overworld music, which it does with the music file installed. */
+    static boolean installed() {
+        return known(Minecraft.getInstance(), overworld);
+    }
+
+    /** Whether a song's file is one of the pack's tracks. */
+    static boolean ours(ResourceLocation file) {
+        return MUSIC_MOD.equals(file.getNamespace());
+    }
+
+    /** The Overworld's share has changed: the next song is picked by the new one. */
+    static void pickAgain() {
+        MIX.again();
+    }
+
     /** The pack's Overworld music with the pauses of the song the game chose, so that music is no more frequent. */
     private static Music overworld(Music original) {
         if (overworld.getMinDelay() != original.getMinDelay() || overworld.getMaxDelay() != original.getMaxDelay()) {
@@ -175,7 +186,8 @@ public final class PackMusic {
             named = instance;
             LOGGER.debug("CosmioCraft music: {} by {} plays as {}", now.title(), now.artist(), instance.getLocation());
             if (inWorld && ClientSettings.TRACK_LINE.get()) {
-                minecraft.gui.setOverlayMessage(line(now), false);
+                minecraft.gui.setOverlayMessage(
+                        Component.translatable("cosmiocraft.music.playing", now.title(), now.artist()), false);
             }
         }
     }

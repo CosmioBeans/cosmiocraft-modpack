@@ -95,8 +95,11 @@ public final class LunarEvents {
         }
     }
 
-    /** The dimension's current lunar event, or null when Enhanced Celestials has none for it. */
-    static ResourceLocation current(ServerLevel level) {
+    /**
+     * The dimension's current lunar event, or null when Enhanced Celestials has none for it. A player's game knows it
+     * too: Enhanced Celestials sends each world's events to the games in it.
+     */
+    public static ResourceLocation current(Level level) {
         Method forecast = forecastOf;
         Method event = currentEvent;
         if (forecast == null || event == null) {

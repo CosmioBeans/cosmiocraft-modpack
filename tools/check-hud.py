@@ -22,17 +22,23 @@ pack/hud.json holds what is looked at and what is accepted:
 - "scenes": each with the steps that set it up and "shows", the parts that have to draw in it: a scene that no
   longer shows a part checks nothing for it, so that is a problem too;
 - "accepted": two parts that may share a place, with the reason. The game's own layers are in it too (the level on
-  the experience bar): the chat on the armor is the game's own layout as well, and a fault.
+  the experience bar): the chat on the armor is the game's own layout as well, and a fault;
+- "edge": "margin", the pixels of the screen a part keeps from the window's edge (the pack's mod's setting
+  hud.edgeMargin as it comes, which is the room Xaero's minimap keeps), and "accepted", the parts that may stand
+  nearer, each with the reason: the game's hotbar on the lower edge for one. A part that fills the window is not
+  asked. The margin is turned into the interface's pixels as the mod does it (interface_margin, the mod's
+  HudPlace.margin).
 
 --steps writes the steps file from those lists: every scene at every size, as "hudmap SCENE-WIDTHxHEIGHT-sSCALE"
 with a screenshot of the same name. The game needs a screen, so this check is run by hand when a mod with a part
 on the HUD was added or changed, not by the checks of a push. The world of the name in "world_name" has to be new:
 the steps toggle things in it.
 
-It stops with exit status 1 on: two parts in one place that "accepted" doesn't list; a scene that didn't show one
-of its parts; a measurement the log lacks. It also lists, without failing, accepted pairs that no measurement
-needed, and the measurements in which a toast or a plaque showed: Jade hides while a plaque shows, so that scene
-wants a longer wait.
+It stops with exit status 1 on: two parts in one place that "accepted" doesn't list; a part nearer to the window's
+edge than the margin that "edge" doesn't accept; a scene that didn't show one of its parts; a measurement the log
+lacks. It also lists, without failing, accepted pairs and accepted parts at the edge that no measurement needed, and
+the measurements in which a toast or a plaque showed: Jade hides while a plaque shows, so that scene wants a longer
+wait.
 
 The measured frame is not the one a player sees: the meter forgets the depths after each part, so a part that the
 game draws behind another one (the start of a picked-up item's note behind the chat's background) is drawn whole and
@@ -85,7 +91,35 @@ def problems_in(data):
     for key in ("sizes", "scenes", "world", "each"):
         if not data.get(key):
             problems.append(f"{key} is missing or empty")
+    edge = data.get("edge")
+    if not (isinstance(edge, dict) and isinstance(edge.get("margin"), int) and edge["margin"] >= 0
+            and isinstance(edge.get("accepted"), list)):
+        problems.append("edge: needs margin, a whole number from 0, and accepted, a list")
+        return problems
+    parts = [entry.get("part") for entry in edge["accepted"]]
+    for entry in edge["accepted"]:
+        if not entry.get("part") or not entry.get("why"):
+            problems.append(f"edge, accepted {entry.get('part')}: needs part and why")
+    for part, count in collections.Counter(parts).items():
+        if part and count > 1:
+            problems.append(f"edge, accepted {part}: listed {count} times")
     return problems
+
+
+def interface_margin(pixels, window, scale):
+    """The margin in the interface's pixels for one of that many pixels on the screen, in a window [width, height] at
+    an interface scale: the rule of the mod's HudPlace.margin, with its numbers. A window of 1500 pixels or more on
+    its short side gets more, as Xaero's minimap does."""
+    if pixels <= 0:
+        return 0
+    short = min(window)
+    minimap_scale = 2 if short < 1500 else short // 500
+    return max(1, int(pixels * minimap_scale / 2 / scale + 0.5))
+
+
+def from_edge(box, screen):
+    """How many pixels a part's box keeps from the nearest edge of a screen (width, height, scale)."""
+    return min(box[0], box[1], screen[0] - box[2], screen[1] - box[3])
 
 
 def steps(data):
@@ -139,6 +173,8 @@ def check(data, captures):
     problems, notes = [], []
     accepted = {frozenset(entry["parts"]): entry for entry in data["accepted"]}
     used = set()
+    at_edge = {entry["part"] for entry in data["edge"]["accepted"]}
+    met_at_edge = set()
     for scene in data["scenes"]:
         for size in data["sizes"]:
             name = capture_name(scene, size)
@@ -157,6 +193,18 @@ def check(data, captures):
                     problems.append(f"{name}: {b} draws over {a}, {pixels} pixels within "
                                     f"{box[0]},{box[1]} to {box[2]},{box[3]} of {capture['screen'][0]} by "
                                     f"{capture['screen'][1]}")
+            margin = interface_margin(data["edge"]["margin"], size["window"], size["scale"])
+            for part, (box, _pixels, whole) in capture["parts"].items():
+                near = from_edge(box, capture["screen"])
+                # A part that fills the window, the vignette for one, has no place of its own to keep.
+                if whole or near >= margin:
+                    continue
+                if part in at_edge:
+                    met_at_edge.add(part)
+                else:
+                    problems.append(f"{name}: {part} stands {max(near, 0)} pixels of the interface from the window's "
+                                    f"edge, under the margin of {margin}: {box[0]},{box[1]} to {box[2]},{box[3]} of "
+                                    f"{capture['screen'][0]} by {capture['screen'][1]}")
     late = [name for name, capture in captures.items()
             if any(part.startswith("after-the-hud") for part in capture["parts"])]
     if late:
@@ -165,6 +213,8 @@ def check(data, captures):
     for pair, entry in accepted.items():
         if pair not in used:
             notes.append(f"Accepted and not met in this game: {entry['parts'][0]} and {entry['parts'][1]}")
+    for part in sorted(at_edge - met_at_edge):
+        notes.append(f"Accepted at the edge and not met there in this game: {part}")
     return problems, notes
 
 
@@ -201,7 +251,8 @@ def main():
         sys.exit(1)
     count = len(data["scenes"]) * len(data["sizes"])
     print(f"{count} measurements of {len(data['scenes'])} scenes at {len(data['sizes'])} sizes: every part showed, "
-          "and no two parts share a place that isn't accepted.")
+          f"no two parts share a place that isn't accepted, and no part stands under {data['edge']['margin']} pixels "
+          "of the screen from the window's edge that isn't accepted there.")
 
 
 if __name__ == "__main__":

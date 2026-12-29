@@ -70,6 +70,7 @@ What has gone wrong, and what catches it now:
 | A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | Two parts of the HUD in one place: a line of chat on the armor, one mod's display on another's | `tools/check-hud.py`, with the log of a test game; accepted in `pack/hud.json` |
+| A part of the HUD against the window's edge, nearer to it than the minimap stands | `tools/check-hud.py`, with the log of a test game; accepted under `edge` in `pack/hud.json` |
 | A window of a mod that stays light in the pack's dark look | `tools/check-windows.py`, with the log of a test game; accepted in `pack/windows.json` |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
@@ -93,7 +94,8 @@ The looks, and when each is due:
   and the step `keys` gives `tools/check-keys.py` its log ([mods/README.md](mods/README.md#with-the-packs-mods)).
 - **The HUD in that game**, after a mod that draws on the HUD was added or updated: the game plays the steps that
   `tools/check-hud.py --steps` writes for the scenes and sizes of [`pack/hud.json`](pack/hud.json) in a new world, and
-  `tools/check-hud.py` reads its log for two parts in one place.
+  `tools/check-hud.py` reads its log for two parts in one place and for a part nearer to the window's edge than the
+  margin.
 - **The windows in that game**, after a mod with a window was added or updated: the game plays the steps that
   `tools/check-windows.py --steps` writes in a new world, which open the window of every kind of block that can have one
   and the scenes of [`pack/windows.json`](pack/windows.json), and `tools/check-windows.py` reads its log for a window
@@ -159,7 +161,10 @@ Rules:
    `python tools/check-hud.py <its log>` names every two parts that share a place at the sizes in
    [`pack/hud.json`](pack/hud.json). A part is moved by its mod's setting in `pack/settings.json` or, where the mod has
    none, in the CosmioCraft mod (`client/hud`); two parts that may share a place are listed under `accepted` with the
-   reason. A scene for the new part goes in `scenes`.
+   reason. A scene for the new part goes in `scenes`. The check also names every part that stands nearer to the window's
+   edge than the margin under `edge`, 10 pixels of the screen, which is the room Xaero's minimap keeps and the
+   CosmioCraft mod's setting `hud.edgeMargin`: such a part is moved in the same way, or listed under `edge` and
+   `accepted` with the reason.
 8. **A mod's windows are dark:** the pack's dark look repaints the windows a mod keeps in `textures/gui` in the game's
    grays. A window kept elsewhere, or drawn in a color of the mod's own, stays light until the look's list names it
    ([mods/README.md](mods/README.md#the-dark-look)). A test game with the pack's mods plays the steps of `python

@@ -5,10 +5,13 @@ import io.github.cosmiobeans.cosmiocraft.integration.VoiceChatServerPort;
 import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
 import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.InterModComms;
+import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -16,7 +19,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** The mod's three channels, and the server's side of them. */
+/**
+ * The mod's three channels, and the server's side of them. The server's tick message carries what the pack's server
+ * tools tell of the server's schedule ({@link Schedule}).
+ */
 public final class Networking {
     /**
      * Not a channel: the id under which the server adds its pack version to NeoForge's list of failed channels when it
@@ -25,6 +31,8 @@ public final class Networking {
     public static final ResourceLocation SERVER_PACK_INFO = ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID, "server_pack");
     private static final long TICK_REPORT_NANOS = 5_000_000_000L;
     private static volatile ClientReceiver receiver = ClientReceiver.NONE;
+    /** The way to ask for the server's planned restart and next backup ({@link Schedule}); it knows neither at first. */
+    private static volatile Supplier<?> schedule = () -> null;
     private static long nextTickReport;
     private static int voicePort = -1;
 
@@ -33,6 +41,7 @@ public final class Networking {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(Networking::onRegisterPayloads);
+        modBus.addListener(Networking::onMessages);
         NeoForge.EVENT_BUS.addListener(Networking::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Networking::onLoggedIn);
         NeoForge.EVENT_BUS.addListener(Networking::onServerTick);
@@ -53,6 +62,12 @@ public final class Networking {
         event.registrar(LinkPayload.VERSION)
                 .optional()
                 .playToServer(LinkPayload.TYPE, LinkPayload.CODEC, ItemLinks::received);
+    }
+
+    /** Another mod's messages to this one: the pack's server tools hand over the way to ask for the schedule. */
+    private static void onMessages(InterModProcessEvent event) {
+        InterModComms.getMessages(CosmioCraft.MOD_ID, Schedule.MESSAGE::equals)
+                .forEach(message -> schedule = Schedule.asker(message.messageSupplier().get()));
     }
 
     private static void onServerStarted(ServerStartedEvent event) {
@@ -85,12 +100,20 @@ public final class Networking {
         }
     }
 
-    /** The server's tick times over its last 100 ticks. */
+    /** The server's tick times over its last 100 ticks, and how long until its restart and its next backup. */
     public static ServerTickPayload tickPayload(MinecraftServer server) {
         long worst = 0;
         for (long nanos : server.getTickTimesNanos()) {
             worst = Math.max(worst, nanos);
         }
-        return ServerTickPayload.of(server.getAverageTickTimeNanos() / 1_000_000.0, worst / 1_000_000.0);
+        Object times;
+        try {
+            times = schedule.get();
+        } catch (RuntimeException e) {
+            times = null;
+        }
+        long now = System.currentTimeMillis() / 1000;
+        return ServerTickPayload.of(server.getAverageTickTimeNanos() / 1_000_000.0, worst / 1_000_000.0,
+                Schedule.until(times, Schedule.RESTART_AT, now), Schedule.until(times, Schedule.BACKUP_AT, now));
     }
 }

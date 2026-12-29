@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Blend;
 import org.junit.jupiter.api.Test;
 
 /** Where the pack's music plays, how the Overworld takes turns, and what the list of tracks may hold. */
@@ -134,5 +135,45 @@ class MusicChoiceTest {
         stopped.add(one);
         assertTrue(stopped.holds(one));
         assertFalse(stopped.holds(new String("song")));
+    }
+
+    @Test
+    void theMixIsTheShareReadAsOneOfThree() {
+        assertSame(Blend.GAME, Blend.of(0));
+        assertSame(Blend.PACK, Blend.of(100));
+        assertSame(Blend.BOTH, Blend.of(50));
+        // A share a player set by hand between none and all is a mix of both.
+        assertSame(Blend.BOTH, Blend.of(1));
+        assertSame(Blend.BOTH, Blend.of(99));
+        for (Blend blend : Blend.values()) {
+            assertSame(blend, Blend.of(blend.share()));
+        }
+    }
+
+    @Test
+    void theButtonGoesThroughAllThreeAndBack() {
+        assertSame(Blend.PACK, Blend.BOTH.next());
+        assertSame(Blend.GAME, Blend.PACK.next());
+        assertSame(Blend.BOTH, Blend.GAME.next());
+    }
+
+    @Test
+    void aMixHoldsTheSongsOfItsKind() {
+        assertTrue(Blend.BOTH.holds(true));
+        assertTrue(Blend.BOTH.holds(false));
+        assertTrue(Blend.PACK.holds(true));
+        assertFalse(Blend.PACK.holds(false));
+        assertFalse(Blend.GAME.holds(true));
+        assertTrue(Blend.GAME.holds(false));
+    }
+
+    @Test
+    void aChangedShareCountsAtOnceAlsoWhileASongPlays() {
+        MusicChoice.Mix mix = new MusicChoice.Mix();
+        assertFalse(mix.ours(true, 0, () -> 10));
+        // The pick holds while the song plays, whatever the share.
+        assertFalse(mix.ours(true, 100, () -> 10));
+        mix.again();
+        assertTrue(mix.ours(true, 100, () -> 10));
     }
 }

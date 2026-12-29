@@ -28,20 +28,21 @@ final class MenuLook {
     static final int ACCENT_HOVER = 0xFF55D68E;
     static final int ACCENT_EDGE = 0xFF24834F;
     static final int INK = 0xFF0C1A11;
+    /** A state that wants a look, and one that is bad: a meter that fills, a server of another version or offline. */
+    static final int AMBER = 0xFFFFC15E;
+    static final int RED = 0xFFE2574C;
     static final int CELL_HOVER = 0xFF35312B;
 
     /**
-     * The block and the name, 1280 by 176 pixels, drawn 160 by 22 units: twice the pixels most windows need, smoothed
-     * down. tools/draw-brand.py draws it, and the other pictures of the block and the name.
+     * The pack's name in its own letters, without the block: 1064 by 176 pixels, drawn 133 by 22 units, twice the
+     * pixels most windows need, smoothed down. tools/draw-brand.py draws it, and the other pictures of the block and
+     * the name.
      */
     static final ResourceLocation BRAND = texture("brand.png");
-    static final int BRAND_WIDTH = 160;
+    static final int BRAND_WIDTH = 133;
     static final int BRAND_HEIGHT = 22;
-    static final int BRAND_PIXELS_WIDE = 1280;
+    static final int BRAND_PIXELS_WIDE = 1064;
     static final int BRAND_PIXELS_HIGH = 176;
-    /** The block alone, 176 by 176 pixels. */
-    static final ResourceLocation CUBE = texture("cube.png");
-    static final int CUBE_PIXELS = 176;
     /** The Moon base, 3840 by 1080 pixels. */
     static final ResourceLocation MOON = texture("moon.png");
     private static final int MOON_WIDTH = 3840;
@@ -83,9 +84,15 @@ final class MenuLook {
      * there. Draws nothing while no music plays. Returns the line's width.
      */
     static int music(GuiGraphics graphics, Font font, int height, int rows) {
-        Optional<Component> line = MusicPlayer.line();
-        line.ifPresent(text -> graphics.drawString(font, text, TEXT_SIDE, lineTop(font, height, rows), TEXT_SOFT, true));
-        return line.map(font::width).orElse(0);
+        Optional<MenuLine> line = MusicPlayer.song().map(MenuLook::song);
+        line.ifPresent(parts -> parts.draw(graphics, font, TEXT_SIDE, lineTop(font, height, rows) - 1));
+        return line.map(parts -> parts.width(font)).orElse(0);
+    }
+
+    /** A song as a line: a note, the title, and the artist where the song has one. */
+    static MenuLine song(MusicPlayer.Song song) {
+        MenuLine line = new MenuLine().picture(MenuPictures.NOTE).strong(Component.literal(song.title()));
+        return song.artist().isEmpty() ? line : line.soft(Component.literal(song.artist()));
     }
 
     /** A picture with transparent parts, {@code pixelsWide} by {@code pixelsHigh}, drawn {@code width} by {@code height}. */

@@ -1,5 +1,5 @@
 {
-  "about": "What the pack's check of the HUD looks at and accepts: tools/check-hud.py writes a test game's steps from this file and checks what the game measured (CONTRIBUTING.md, \"Keeping Faults Out\"). \"sizes\" are the windows and interface scales, each with the screen it stands for. \"world\" prepares the test world once, \"each\" runs before every measurement for what fades, and \"end\" closes the run. A scene has the steps that set it up and \"shows\", the parts that have to draw in it. A part is a layer of the HUD by its name; what a mod draws when it is told of a layer, by that name with /before or /after; or what mods draw in the event after the layers and after the HUD, named after-the-layers or after-the-hud with the ninth of the screen it stands in (after-the-layers/top is Jade's tooltip, /right FTB Quests' pinned quests, /bottom-right the notes of picked-up items; after-the-hud is a toast or an advancement's plaque). The waits are long because the items and the Moon bring advancements, and Jade hides while their plaques show. \"accepted\" lists two parts that may share a place, with the reason; two layers of the game itself are listed like any other pair.",
+  "about": "What the pack's check of the HUD looks at and accepts: tools/check-hud.py writes a test game's steps from this file and checks what the game measured (CONTRIBUTING.md, \"Keeping Faults Out\"). \"sizes\" are the windows and interface scales, each with the screen it stands for. \"world\" prepares the test world once, \"each\" runs before every measurement for what fades, and \"end\" closes the run. A scene has the steps that set it up and \"shows\", the parts that have to draw in it. A part is a layer of the HUD by its name; what a mod draws when it is told of a layer, by that name with /before or /after; or what mods draw in the event after the layers and after the HUD, named after-the-layers or after-the-hud with the ninth of the screen it stands in (after-the-layers/top is Jade's tooltip, /right FTB Quests' pinned quests, /bottom-right the notes of picked-up items; after-the-hud is a toast or an advancement's plaque). The waits are long because the items and the Moon bring advancements, and Jade hides while their plaques show. \"accepted\" lists two parts that may share a place, with the reason; two layers of the game itself are listed like any other pair. \"edge\" is the room the parts keep from the window's edge: \"margin\" in the screen's pixels, which is the setting hud.edgeMargin of the pack's mod as it comes and the room Xaero's minimap keeps, and \"accepted\", the parts that may stand nearer, each with the reason.",
   "world_name": "hudcheck",
   "sizes": [
     {
@@ -249,5 +249,30 @@
       ],
       "why": "Not solved. FTB Quests' pinned quests stand in the middle of the right edge, where a held compass writes what it found, on an interface under 500 pixels wide. FTB Quests keeps their place in a file of its own kind that the pack's settings can't write; a player moves them with Pinned Quests Panel Position in FTB Quests' settings."
     }
-  ]
+  ],
+  "edge": {
+    "margin": 10,
+    "accepted": [
+      {
+        "part": "minecraft:hotbar",
+        "why": "The game's own layout: the hotbar stands on the window's lower edge."
+      },
+      {
+        "part": "minecraft:chat",
+        "why": "The game's own layout: the chat's background starts at the window's left edge, and its text 4 pixels in. While a message is typed the game reads the mouse against that place, so the chat is not moved."
+      },
+      {
+        "part": "minecraft:boss_overlay",
+        "why": "The game's own layout: a boss's name stands 3 pixels of the interface under the top edge, which is under the margin at the interface sizes 1 and 2. Jade puts its tooltip under the bar by that place, so the bar is not moved."
+      },
+      {
+        "part": "after-the-layers/bottom-right",
+        "why": "The notes of picked-up items stand 8 pixels of the interface from the right edge by their mod's setting, which is under the margin at the interface size 1 only."
+      },
+      {
+        "part": "naturescompass:natures_compass",
+        "why": "A held compass writes what it found 7 pixels of the interface from the right edge by its mod's setting, which is under the margin at the interface size 1 only."
+      }
+    ]
+  }
 }

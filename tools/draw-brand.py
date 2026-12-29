@@ -8,7 +8,7 @@ pixel, its color in PALETTE. Change a pixel here, run this tool, and every pictu
   app/build/tray.png, tray@2x.png            the app's icon in the system's tray
   app/src/renderer/shell/brand/*.svg         the app's sidebar
   server/dashboard/web/icon.svg              the dashboard's tab icon
-  mods/cosmiocraft/.../textures/menu/        the game's main menu, pause menu and loading screen
+  mods/cosmiocraft/.../textures/menu/        the name alone, for the game's main menu, pause menu and loading screen
   mods/cosmiocraft/.../icons/                the game window's icon, and the server list's for a server without its own
   mods/cosmiocraft/.../textures/gui/quest_book/   the quest book's night: its sky, its panels and their frame
 
@@ -217,6 +217,16 @@ def brand_png(height, scale, gap):
     return img
 
 
+def name_png(height, scale, unit=8):
+    """The name alone, drawn `scale` pixels to its pixel in the middle of a picture `height` pixels tall. The width
+    is a whole number of `unit` pixels: the menus draw the picture so many pixels to one of their units."""
+    word = wordmark_png(scale)
+    width = -(-word.width // unit) * unit
+    img = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+    img.alpha_composite(word, ((width - word.width) // 2, (height - word.height) // 2))
+    return img
+
+
 def mac_icon():
     s = 1024 * 4
     img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
@@ -253,14 +263,12 @@ def outputs():
         ('app/src/renderer/shell/brand/block.svg', block),
         ('app/src/renderer/shell/brand/wordmark.svg', wordmark_svg()),
         ('server/dashboard/web/icon.svg', block),
-        # drawn 160 by 22 units in the main menu's band; twice the pixels it needs at most windows, smoothed down
-        (MENU + 'brand.png', brand_png(176, 10, 40)),
+        # The game's screens show the name without the block. Drawn 133 by 22 units in the main menu's band and at
+        # the pause menu's top; twice the pixels it needs at most windows, smoothed down
+        (MENU + 'brand.png', name_png(176, 10)),
         (MENU + 'brand.png.mcmeta', BLUR),
-        # drawn 256 by 36 units on the loading screen
-        (MENU + 'brand_large.png', brand_png(288, 16, 64)),
-        # drawn 22 by 22 units in the pause menu's band
-        (MENU + 'cube.png', block_png(176)),
-        (MENU + 'cube.png.mcmeta', BLUR),
+        # drawn 212 by 36 units on the loading screen
+        (MENU + 'brand_large.png', name_png(288, 16)),
         # the game window's icon in the sizes the game gives Windows and Linux, and a Mac's dock tile
         *[(ICONS + f'icon_{n}x{n}.png', block_png(n)) for n in (16, 32, 48, 128, 256)],
         (ICONS + 'icon_mac.png', mac_icon().resize((512, 512), Image.LANCZOS)),

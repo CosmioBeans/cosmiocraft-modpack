@@ -143,38 +143,38 @@ final class Continue {
         }
     }
 
-    Component line() {
-        Component name = Component.literal(game.name());
+    /**
+     * The line that names the game: "Last Played" and its name, and for a server its state after a square in the
+     * state's color, with its players while it is online.
+     */
+    MenuLine line() {
+        MenuLine line = new MenuLine().soft(Component.translatable("cosmiocraft.menu.last"))
+                .strong(Component.literal(game.name()));
         ServerData data = asked;
         if (server == null || data == null) {
-            return Component.translatable("cosmiocraft.menu.last", name);
+            return line;
         }
         // A question that failed leaves an empty line of players behind.
         Answer answer = LastGame.answer(failed || data.status == CommonComponents.EMPTY, answered,
                 data.protocol == SharedConstants.getCurrentVersion().getProtocolVersion(),
                 data.state() == ServerData.State.INCOMPATIBLE);
-        Component state = switch (answer) {
-            case CHECKING -> Component.translatable("cosmiocraft.menu.server.checking");
-            case ONLINE -> online(data.players);
-            case OTHER_VERSION -> Component.translatable("cosmiocraft.menu.server.otherVersion");
-            case OFFLINE -> Component.translatable("cosmiocraft.menu.server.offline");
-        };
-        return Component.translatable("cosmiocraft.menu.last", both(name, state));
-    }
-
-    private static Component online(@Nullable ServerStatus.Players players) {
-        Component online = Component.translatable("cosmiocraft.menu.server.online");
-        if (players == null) {
-            return online;
+        switch (answer) {
+            case CHECKING -> line.fact().soft(Component.translatable("cosmiocraft.menu.server.checking"));
+            case ONLINE -> {
+                line.fact().dot(MenuLook.ACCENT).soft(Component.translatable("cosmiocraft.menu.server.online"));
+                ServerStatus.Players players = data.players;
+                if (players != null) {
+                    line.fact().soft(switch (players.online()) {
+                        case 0 -> Component.translatable("cosmiocraft.menu.server.noPlayers");
+                        case 1 -> Component.translatable("cosmiocraft.pause.players.one");
+                        default -> Component.translatable("cosmiocraft.pause.players", players.online());
+                    });
+                }
+            }
+            case OTHER_VERSION -> line.fact().dot(MenuLook.AMBER)
+                    .soft(Component.translatable("cosmiocraft.menu.server.otherVersion"));
+            case OFFLINE -> line.fact().dot(MenuLook.RED).soft(Component.translatable("cosmiocraft.menu.server.offline"));
         }
-        return both(online, switch (players.online()) {
-            case 0 -> Component.translatable("cosmiocraft.menu.server.noPlayers");
-            case 1 -> Component.translatable("cosmiocraft.pause.players.one");
-            default -> Component.translatable("cosmiocraft.pause.players", players.online());
-        });
-    }
-
-    private static Component both(Component first, Component second) {
-        return Component.translatable("cosmiocraft.pause.both", first, second);
+        return line;
     }
 }

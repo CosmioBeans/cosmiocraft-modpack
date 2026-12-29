@@ -12,6 +12,12 @@ package io.github.cosmiobeans.cosmiocraft.client.hud;
  * game's scale 4, any laptop at scale 3) the two are in one place. Here the oxygen is a row of its own above the
  * food, as the air is under water.
  *
+ * <p>A mod puts its part of the HUD against the window's edge or a few pixels from it, each by a rule of its own:
+ * Jade's tooltip and the game's notes touch the edge, the effects stand 1 pixel from it, FTB Quests' pinned quests 2.
+ * Here every such part keeps one margin, the setting {@code hud.edgeMargin}. It is counted in the screen's pixels and
+ * not in the interface's, as Xaero's minimap counts its own: the minimap stands 10 of them from the window's edges at
+ * every size of the interface, and the other parts stand in one line with it.
+ *
  * <p>The class works on plain numbers and needs nothing of the game: its tests run without it.
  */
 public final class HudPlace {
@@ -29,6 +35,12 @@ public final class HudPlace {
     /** Its size: the suit's picture of 16 pixels and the time beside it. */
     static final int OXYGEN_WIDTH = 46;
     static final int OXYGEN_HEIGHT = 16;
+    /** What the game leaves between its effects and the window's top and right edges. */
+    static final int EFFECTS_FROM_EDGE = 1;
+    /** Xaero's minimap picks its own scale by the window's short side: 2 under 1500 pixels, a 500th of it above. */
+    static final int MINIMAP_SCALE = 2;
+    static final int MINIMAP_GROWS_FROM = 1500;
+    static final int MINIMAP_SIDE_PER_SCALE = 500;
 
     /** A shift in pixels, to the right and down. */
     public record Shift(int x, int y) {
@@ -76,5 +88,59 @@ public final class HudPlace {
     /** What the oxygen row adds to the right rows' height, so that the chat and the held item's name stay above it. */
     public static int oxygenRows() {
         return OXYGEN_HEIGHT + 1;
+    }
+
+    /**
+     * The margin in the interface's pixels, which is what the parts are placed by, for one of {@code pixels} on the
+     * screen. A window of 1500 pixels or more on its short side gets more: Xaero's minimap draws at twice its numbers
+     * under that and at a five-hundredth of that side from there, and its room to the edge grows with it. A margin
+     * that is asked for is never rounded away to nothing.
+     *
+     * @param width the window in the screen's pixels, with {@code height}
+     * @param interfaceScale how many of the screen's pixels one of the interface's is wide
+     */
+    public static int margin(int pixels, int width, int height, double interfaceScale) {
+        if (pixels <= 0 || interfaceScale <= 0) {
+            return 0;
+        }
+        int shortSide = Math.min(width, height);
+        int minimapScale = shortSide < MINIMAP_GROWS_FROM ? MINIMAP_SCALE : shortSide / MINIMAP_SIDE_PER_SCALE;
+        return Math.max(1, (int) Math.round(pixels * minimapScale / (double) MINIMAP_SCALE / interfaceScale));
+    }
+
+    /**
+     * Where a part starts so that it keeps the margin to both ends of the screen: where it asks to, or as near to that
+     * as the margin lets it. A part too long for both margins stays where it asks to be.
+     *
+     * @param start where the part asks to start, with {@code size} its length, both along one side of the screen
+     * @param screen the screen's length along that side
+     */
+    public static int inside(int start, int size, int screen, int margin) {
+        int last = screen - margin - size;
+        return last < margin ? start : Math.max(margin, Math.min(start, last));
+    }
+
+    /**
+     * Where a part starts that draws a frame outside the place it names, {@code frame} pixels wide at both ends, so
+     * that the frame keeps the margin: {@link #inside(int, int, int, int)} for the part with its frame.
+     */
+    public static int inside(int start, int size, int frame, int screen, int margin) {
+        return inside(start - frame, size + 2 * frame, screen, margin) + frame;
+    }
+
+    /** The way of the game's effects from the top right corner to the margin from both of its edges. */
+    public static Shift effectsShift(int margin) {
+        int more = Math.max(0, margin - EFFECTS_FROM_EDGE);
+        return new Shift(-more, more);
+    }
+
+    /** The way of a note that slides in at the top right corner, which the game draws against both edges. */
+    public static Shift noteShift(int margin) {
+        return new Shift(-Math.max(0, margin), Math.max(0, margin));
+    }
+
+    /** What a part that is set a number of pixels in from an edge is set in by: its own number, or the margin. */
+    public static int inset(int own, int margin) {
+        return Math.max(own, margin);
     }
 }

@@ -1,5 +1,9 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
+import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.session.ServerFacts;
+import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
+import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -7,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalLong;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,14 +26,30 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.Tags;
+import org.joml.Vector2i;
 
 /**
- * What the pause menu says above its band. On the left, from the band up: the place (the dimension and the biome) and
- * the world's day and time of day; the menu puts the music's row over them. On the right: the local time, how long
- * this visit to the world has lasted, and the world's name or the server's with its players and the delay to it. The
- * line next to the band is the strong one of each side. In a window too narrow for both sides, the left one stays.
+ * The pause menu's deck: a strip of the band's own look that lies on the band, across the window, with up to three
+ * sections side by side, as wide and as high as each other, a line between two of them. The sections stand over the
+ * row of buttons and are together at least as wide as it ({@link #columns}).
+ *
+ * <p>On the left the place ({@link SkyPanel}): the dimension and its biome, in the Overworld the sky as a picture
+ * with the sun or the moon on its way, the weather and the night's event ({@link SkyScene}), and the world's time of
+ * day with its day and how long until the night or the day. In the middle the music player ({@link MusicPanel}). On
+ * the right the visit ({@link SessionPanel}): the world's name or the server's with its players and the delay to it,
+ * what was done in the visit ({@link SessionNumbers}), each number under an item, how long it has lasted and the
+ * local time, and on a server what it tells of itself ({@link ServerFacts}), each after a sign: its load on a meter,
+ * its pack, and the time until its restart and its next backup; where the server's pack is not this game's, a line
+ * names the two.
+ *
+ * <p>A section there is nothing of leaves its place to the others: without music the place and the visit share the
+ * deck, and with the facts switched off the music player has it alone. In a window too narrow for all of them the
+ * visit is left out, and then the place.
  *
  * <p>A dimension is named by the text {@code cosmiocraft.dimension.<namespace>.<path>}, which the mod has for the
  * dimensions of the pack, and otherwise by its id's words. A biome is named by the game's own text for it.
@@ -37,8 +58,18 @@ final class PauseFacts {
     /** Ticks in a day of the game, and in one of its hours; a day starts at six in the morning. */
     private static final long DAY = 24000;
     private static final long HOUR = 1000;
-    /** The least room between the two sides. */
-    private static final int GAP = 16;
+    /** The deck's room over and under its sections, and between two of them, where the line is. */
+    private static final int DECK_PAD = 8;
+    private static final int GUTTER = 17;
+    /** The least room between the sections and the window's sides, and the least width of a section. */
+    private static final int DECK_SIDE = 10;
+    static final int LEAST_COLUMN = 120;
+    /** A name under the mouse keeps this far from the window's sides, and stands this far over the mouse. */
+    private static final int NAME_SIDE = 6;
+    private static final int NAME_OVER = 6;
+    /** The size of the game's bars for a delay. */
+    private static final int PING_WIDTH = 10;
+    private static final int PING_HEIGHT = 8;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
 
     private static volatile long joinedNanos = System.nanoTime();
@@ -81,74 +112,264 @@ final class PauseFacts {
         return time.format(TIME).replace('\u202f', ' ').replace('\u00a0', ' ');
     }
 
+    /** The sections' places: the left edge of the first, the width of each, and how many there are. */
+    record Columns(int left, int column, int count) {
+        int x(int index) {
+            return left + index * (column + GUTTER);
+        }
+
+        /** The left edge of the line before a section that is not the first. */
+        int line(int index) {
+            return x(index) - GUTTER / 2 - 1;
+        }
+    }
+
+    /** The widest a section of {@code count} can be in a window of that width. */
+    static int most(int width, int count) {
+        return (width - 2 * DECK_SIDE - (count - 1) * GUTTER) / count;
+    }
+
     /**
-     * Draws both sides and returns how many lines the left one has. {@code over} is the width of what the menu puts
-     * over the left side, which counts when the window is too narrow for both sides.
+     * The places for {@code count} sections, the widest of which needs {@code need}, in the middle of a window of
+     * that width: each as wide as that one needs, wider where the row of buttons under them is wider than they are
+     * together, and never wider than the window holds.
      */
-    static int draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height, int over) {
-        List<Component> left = left(minecraft);
-        List<Component> right = right(minecraft);
-        int leftWidth = Math.max(widest(font, left), over);
-        int rightWidth = widest(font, right);
-        for (int row = 0; row < left.size(); row++) {
-            graphics.drawString(font, left.get(row), MenuLook.TEXT_SIDE, MenuLook.lineTop(font, height, row), color(row),
-                    true);
-        }
-        if (2 * MenuLook.TEXT_SIDE + leftWidth + GAP + rightWidth > width) {
-            return left.size();
-        }
-        for (int row = 0; row < right.size(); row++) {
-            graphics.drawString(font, right.get(row), width - MenuLook.TEXT_SIDE - font.width(right.get(row)),
-                    MenuLook.lineTop(font, height, row), color(row), true);
-        }
-        return left.size();
+    static Columns columns(int width, int count, int need, int rowWidth) {
+        int gutters = (count - 1) * GUTTER;
+        int column = Math.min(most(width, count), Math.max(need, (rowWidth - gutters) / count));
+        return new Columns((width - column * count - gutters) / 2, column, count);
     }
 
-    private static int color(int row) {
-        return row == 0 ? MenuLook.TEXT : MenuLook.TEXT_SOFT;
+    /**
+     * Draws the deck; {@code facts} is whether the place and the visit are shown beside the music player, and
+     * {@code rowWidth} the width of the row of buttons on the band. Returns what the part under the mouse, at
+     * {@code mouseX}, {@code mouseY} in the menu's units, is named, for {@link #name}.
+     */
+    static List<Component> draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height, boolean facts,
+            MusicPanel music, int rowWidth, int mouseX, int mouseY) {
+        List<Instrument> sections = new ArrayList<>();
+        if (facts) {
+            sky(minecraft).ifPresent(sections::add);
+        }
+        if (music.measure(font)) {
+            sections.add(music);
+        }
+        if (facts) {
+            session(minecraft).ifPresent(sections::add);
+        }
+        while (sections.size() > 1 && most(width, sections.size()) < LEAST_COLUMN) {
+            // The visit goes first, which is the last one, and the music player stays.
+            sections.remove(sections.get(sections.size() - 1) == music ? 0 : sections.size() - 1);
+        }
+        if (sections.isEmpty()) {
+            return List.of();
+        }
+        int need = 0;
+        int high = 0;
+        for (Instrument section : sections) {
+            need = Math.max(need, section.width(font));
+            high = Math.max(high, section.height(font));
+        }
+        Columns columns = columns(width, sections.size(), need, rowWidth);
+        int bottom = height - MenuLook.BAND;
+        int top = bottom - high - 2 * DECK_PAD;
+        graphics.fill(0, top, width, top + 1, MenuLook.LINE);
+        graphics.fill(0, top + 1, width, bottom, MenuLook.GROUND);
+        List<Component> name = List.of();
+        for (int index = 0; index < sections.size(); index++) {
+            if (index > 0) {
+                graphics.fill(columns.line(index), top + DECK_PAD, columns.line(index) + 1, bottom - DECK_PAD, MenuLook.LINE);
+            }
+            List<Component> under = sections.get(index).draw(graphics, font, columns.x(index), top + DECK_PAD,
+                    columns.column(), high, mouseX, mouseY);
+            if (!under.isEmpty()) {
+                name = under;
+            }
+        }
+        return name;
     }
 
-    private static int widest(Font font, List<Component> lines) {
-        return lines.stream().mapToInt(font::width).max().orElse(0);
+    /** Draws what the part under the mouse is named, over the mouse and inside the window. */
+    static void name(GuiGraphics graphics, Font font, List<Component> name, int width, int mouseX, int mouseY) {
+        if (name.isEmpty()) {
+            return;
+        }
+        graphics.renderTooltip(font, name.stream().map(Component::getVisualOrderText).toList(),
+                (screenWidth, screenHeight, x, y, tipWidth, tipHeight) -> new Vector2i(
+                        Math.max(NAME_SIDE, Math.min(x - tipWidth / 2, width - tipWidth - NAME_SIDE)),
+                        y - tipHeight - NAME_OVER),
+                mouseX, mouseY);
     }
 
-    private static List<Component> left(Minecraft minecraft) {
-        List<Component> lines = new ArrayList<>();
+    private static Optional<SkyPanel> sky(Minecraft minecraft) {
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
-        if (level != null && player != null) {
-            lines.add(place(level, player));
-            Clock clock = clock(level.getDayTime());
-            lines.add(level.dimensionType().hasFixedTime() ? Component.translatable("cosmiocraft.pause.day", clock.day())
-                    : Component.translatable("cosmiocraft.pause.dayAndTime", clock.day(),
-                            written(LocalTime.of(clock.hour(), clock.minute()))));
+        if (level == null || player == null) {
+            return Optional.empty();
+        }
+        MenuLine place = place(level, player);
+        Clock clock = clock(level.getDayTime());
+        Component day = Component.translatable("cosmiocraft.pause.day", clock.day());
+        if (level.dimensionType().hasFixedTime()) {
+            return Optional.of(new SkyPanel(place, Optional.empty(), new MenuLine().strong(day), new MenuLine(), List.of()));
+        }
+        MenuLine time = new MenuLine().strong(Component.literal(written(LocalTime.of(clock.hour(), clock.minute()))))
+                .fact().soft(day);
+        if (level.dimension() != Level.OVERWORLD) {
+            return Optional.of(new SkyPanel(place, Optional.empty(), time, new MenuLine(), List.of()));
+        }
+        // The Overworld's sky: the weather where the player stands, the moon, and the next turn of day and night.
+        String falls = switch (level.getBiome(player.blockPosition()).value().getPrecipitationAt(player.blockPosition())) {
+            case RAIN -> "rain";
+            case SNOW -> "snow";
+            case NONE -> "";
+        };
+        String weather = SkyFacts.weather(level.isRaining(), level.isThundering(), falls);
+        ResourceLocation event = LunarEvents.current(level);
+        boolean eventful = event != null && !event.equals(LunarEvents.NO_EVENT);
+        Component moon = eventful ? eventName(event) : Component.translatable(SkyFacts.moon(level.getMoonPhase()));
+        SkyScene scene = new SkyScene(level.getDayTime(), SkyFacts.kind(weather), level.getMoonPhase(),
+                eventful ? SkyPictures.moonlight(event.getPath()) : SkyPictures.MOONLIGHT,
+                eventful ? Optional.of(moon) : Optional.empty());
+        SkyFacts.Turn turn = SkyFacts.turn(level.getDayTime());
+        MenuLine until = new MenuLine().soft(Component.translatable(
+                turn.toNight() ? "cosmiocraft.pause.nightIn" : "cosmiocraft.pause.dayIn",
+                Component.translatable("cosmiocraft.pause.minutes", turn.minutes())));
+        return Optional.of(new SkyPanel(place, Optional.of(scene), time, until,
+                List.of(Component.translatable(weather), moon)));
+    }
+
+    /** The night's event of Enhanced Celestials by its own name. */
+    private static Component eventName(ResourceLocation event) {
+        String key = Util.makeDescriptionId("lunar.event", event);
+        return I18n.exists(key) ? Component.translatable(key) : Component.literal(plainName(event.getPath()));
+    }
+
+    private static MenuLine place(ClientLevel level, LocalPlayer player) {
+        ResourceLocation dimension = level.dimension().location();
+        String key = "cosmiocraft.dimension." + dimension.getNamespace() + "." + dimension.getPath();
+        MenuLine line = new MenuLine()
+                .strong(I18n.exists(key) ? Component.translatable(key) : Component.literal(plainName(dimension.getPath())));
+        Holder<Biome> biome = level.getBiome(player.blockPosition());
+        Optional<String> name = biome.unwrapKey().map(id -> Util.makeDescriptionId("biome", id.location())).filter(I18n::exists);
+        return name.isEmpty() || biome.is(Tags.Biomes.IS_VOID) ? line : line.fact().soft(Component.translatable(name.get()));
+    }
+
+    private static Optional<SessionPanel> session(Minecraft minecraft) {
+        if (minecraft.level == null || minecraft.player == null) {
+            return Optional.empty();
+        }
+        List<MenuLine> told = new ArrayList<>();
+        if (minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null) {
+            told.addAll(server());
+            schedule().ifPresent(told::add);
+        }
+        long minutes = minutes(System.nanoTime() - joinedNanos);
+        MenuLine lasted = new MenuLine().fact(Component.translatable("cosmiocraft.pause.label.session"))
+                .picture(MenuPictures.SANDGLASS)
+                .strong(minutes == 0 ? Component.translatable("cosmiocraft.pause.underMinute") : span(minutes));
+        MenuLine local = new MenuLine().fact(Component.translatable("cosmiocraft.pause.label.localTime"))
+                .picture(MenuPictures.CLOCK).strong(Component.literal(written(LocalTime.now())));
+        return Optional.of(new SessionPanel(where(minecraft),
+                SessionNumbers.session().map(PauseFacts::deeds).orElse(List.of()), told, lasted, local));
+    }
+
+    /** A length of time in the menu's words: minutes under an hour, hours and minutes from there. */
+    private static Component span(long minutes) {
+        return minutes < 60 ? Component.translatable("cosmiocraft.pause.minutes", minutes)
+                : Component.translatable("cosmiocraft.pause.hours", minutes / 60, minutes % 60);
+    }
+
+    /** The items that stand for the session's numbers. They are made once the game has its items. */
+    private static final class Deeds {
+        static final ItemStack TRAVELED = new ItemStack(Items.IRON_BOOTS);
+        static final ItemStack MINED = new ItemStack(Items.IRON_PICKAXE);
+        static final ItemStack MOBS = new ItemStack(Items.IRON_SWORD);
+        static final ItemStack DEATHS = new ItemStack(Items.SKELETON_SKULL);
+    }
+
+    /** What the visit added to the player's statistics: each number with its item, none of them left out. */
+    private static List<SessionPanel.Deed> deeds(SessionNumbers.Totals totals) {
+        return List.of(
+                new SessionPanel.Deed(Deeds.TRAVELED, Component.translatable("cosmiocraft.pause.name.traveled"),
+                        way(totals.meters())),
+                new SessionPanel.Deed(Deeds.MINED, Component.translatable("cosmiocraft.pause.name.mined"),
+                        count(totals.mined())),
+                new SessionPanel.Deed(Deeds.MOBS, Component.translatable("cosmiocraft.pause.name.mobs"),
+                        count(totals.mobs())),
+                new SessionPanel.Deed(Deeds.DEATHS, Component.translatable("cosmiocraft.pause.name.deaths"),
+                        count(totals.deaths())));
+    }
+
+    /** A count as this computer writes one: 1,482 or 1.482. */
+    static Component count(long count) {
+        return Component.literal(String.format("%,d", count));
+    }
+
+    /** A way in meters under a kilometer, and in kilometers with one decimal, as this computer writes one, from there. */
+    static Component way(long meters) {
+        return meters < 1000 ? Component.translatable("cosmiocraft.pause.meters", meters)
+                : Component.translatable("cosmiocraft.pause.kilometers", String.format("%.1f", kilometers(meters)));
+    }
+
+    /** Kilometers in tenths, the last one never rounded up: 1999 m is 1.9 km. */
+    static double kilometers(long meters) {
+        return meters / 100 / 10.0;
+    }
+
+    /**
+     * The server's load on a meter with its pack, and in a line of its own the two packs where the server's is not
+     * this game's.
+     */
+    private static List<MenuLine> server() {
+        List<MenuLine> lines = new ArrayList<>();
+        MenuLine line = new MenuLine();
+        ServerFacts.load().ifPresent(load -> line.fact(Component.translatable("cosmiocraft.pause.label.load"))
+                .picture(MenuPictures.SERVER).part(new Meter(load))
+                .strong(Component.translatable("cosmiocraft.pause.percent", load)));
+        Optional<String> mine = CosmioCraft.identity().version();
+        Optional<String> pack = ServerFacts.pack();
+        boolean differ = pack.isPresent() && mine.isPresent() && !mine.get().equals(pack.get());
+        if (pack.isPresent() && !differ) {
+            line.fact(Component.translatable("cosmiocraft.pause.label.pack")).picture(MenuPictures.PACK)
+                    .strong(Component.literal(pack.get()));
+        }
+        if (!line.isEmpty()) {
+            lines.add(line);
+        }
+        if (differ) {
+            lines.add(new MenuLine().dot(MenuLook.AMBER)
+                    .soft(Component.translatable("cosmiocraft.pause.label.serverPack")).strong(Component.literal(pack.get()))
+                    .fact().soft(Component.translatable("cosmiocraft.pause.label.yourPack"))
+                    .strong(Component.literal(mine.get())));
         }
         return lines;
     }
 
-    private static Component place(ClientLevel level, LocalPlayer player) {
-        ResourceLocation dimension = level.dimension().location();
-        String key = "cosmiocraft.dimension." + dimension.getNamespace() + "." + dimension.getPath();
-        Component place = I18n.exists(key) ? Component.translatable(key) : Component.literal(plainName(dimension.getPath()));
-        Holder<Biome> biome = level.getBiome(player.blockPosition());
-        Optional<String> name = biome.unwrapKey().map(id -> Util.makeDescriptionId("biome", id.location())).filter(I18n::exists);
-        return name.isEmpty() || biome.is(Tags.Biomes.IS_VOID) ? place : both(place, Component.translatable(name.get()));
+    /** How long until the server's planned restart and its next scheduled backup, each where it told of one. */
+    private static Optional<MenuLine> schedule() {
+        MenuLine line = new MenuLine();
+        until(line, "cosmiocraft.pause.label.restart", MenuPictures.RESTART, ServerFacts.restartInSeconds());
+        until(line, "cosmiocraft.pause.label.backup", MenuPictures.BACKUP, ServerFacts.backupInSeconds());
+        return line.isEmpty() ? Optional.empty() : Optional.of(line);
     }
 
-    private static List<Component> right(Minecraft minecraft) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("cosmiocraft.pause.localTime", written(LocalTime.now())));
-        long minutes = minutes(System.nanoTime() - joinedNanos);
-        lines.add(minutes == 0 ? Component.translatable("cosmiocraft.pause.playing.started")
-                : Component.translatable("cosmiocraft.pause.playing", minutes < 60
-                        ? Component.translatable("cosmiocraft.pause.minutes", minutes)
-                        : Component.translatable("cosmiocraft.pause.hours", minutes / 60, minutes % 60)));
-        where(minecraft).ifPresent(lines::add);
-        return lines;
+    private static void until(MenuLine line, String name, PixelPicture sign, OptionalLong seconds) {
+        if (seconds.isPresent()) {
+            long minutes = seconds.getAsLong() / 60;
+            line.fact(Component.translatable(name)).picture(sign)
+                    .strong(minutes == 0 ? Component.translatable("cosmiocraft.pause.underMinute") : span(minutes));
+        }
+    }
+
+    /** The game's bars for a delay to a server, as its list of players has them. */
+    static String pingBars(int milliseconds) {
+        return "icon/ping_" + (milliseconds < 0 ? "unknown" : milliseconds < 150 ? "5" : milliseconds < 300 ? "4"
+                : milliseconds < 600 ? "3" : milliseconds < 1000 ? "2" : "1");
     }
 
     /** The world's name, or the server's as the player's list has it, with the players there and the delay to it. */
-    private static Optional<Component> where(Minecraft minecraft) {
+    private static Optional<MenuLine> where(Minecraft minecraft) {
         ClientPacketListener connection = minecraft.getConnection();
         LocalPlayer player = minecraft.player;
         if (connection == null || player == null) {
@@ -157,23 +378,20 @@ final class PauseFacts {
         IntegratedServer own = minecraft.getSingleplayerServer();
         ServerData server = minecraft.getCurrentServer();
         String name = own != null ? own.getWorldData().getLevelName() : server != null ? server.name : "";
-        List<Component> parts = new ArrayList<>();
+        MenuLine line = new MenuLine();
         if (!name.isBlank()) {
-            parts.add(Component.literal(name));
+            line.strong(Component.literal(name));
         }
         int players = connection.getOnlinePlayers().size();
         if (own == null || players > 1) {
-            parts.add(players == 1 ? Component.translatable("cosmiocraft.pause.players.one")
+            line.fact().soft(players == 1 ? Component.translatable("cosmiocraft.pause.players.one")
                     : Component.translatable("cosmiocraft.pause.players", players));
         }
         PlayerInfo self = connection.getPlayerInfo(player.getUUID());
         if (own == null && self != null && self.getLatency() > 0) {
-            parts.add(Component.translatable("cosmiocraft.pause.ping", self.getLatency()));
+            line.fact().sprite(ResourceLocation.withDefaultNamespace(pingBars(self.getLatency())), PING_WIDTH, PING_HEIGHT)
+                    .soft(Component.translatable("cosmiocraft.pause.ping", self.getLatency()));
         }
-        return parts.stream().reduce(PauseFacts::both);
-    }
-
-    private static Component both(Component first, Component second) {
-        return Component.translatable("cosmiocraft.pause.both", first, second);
+        return line.isEmpty() ? Optional.empty() : Optional.of(line);
     }
 }

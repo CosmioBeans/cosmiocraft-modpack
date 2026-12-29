@@ -18,8 +18,9 @@ import java.util.function.Predicate;
 
 /**
  * The decisions behind the pack's music, without the game: where the player is, as music goes; whether the
- * Overworld's next song is one of the pack's; the lists of tracks; and, for the pause menu's music buttons, what the
- * music does now, the name of a song that no list names, and the songs that are told to stop until they have.
+ * Overworld's next song is one of the pack's and the three ways to mix them; the lists of tracks; and, for the pause
+ * menu's music buttons, what the music does now, the name of a song that no list names, and the songs that are told
+ * to stop until they have.
  * {@link PackMusic} and {@link MusicPlayer} ask here.
  */
 public final class MusicChoice {
@@ -79,6 +80,48 @@ public final class MusicChoice {
             }
             wasPlaying = playing;
             return ours;
+        }
+
+        /** The share has changed: the next asking picks anew, also while a song plays. */
+        public void again() {
+            picked = false;
+        }
+    }
+
+    /**
+     * How the Overworld's music is mixed, as the pause menu's button for it names the choices: the pack's tracks in
+     * turn with the game's songs, the pack's alone, or the game's alone. It is the setting of how many of 100 songs are
+     * the pack's, read as one of the three.
+     */
+    public enum Blend {
+        BOTH(50),
+        PACK(100),
+        GAME(0);
+
+        private final int share;
+
+        Blend(int share) {
+            this.share = share;
+        }
+
+        /** The share that the button sets for this choice. */
+        public int share() {
+            return share;
+        }
+
+        /** The choice a share stands for: every share between none and all is a mix of both. */
+        public static Blend of(int share) {
+            return share <= 0 ? GAME : share >= 100 ? PACK : BOTH;
+        }
+
+        /** The choice the button turns to from this one. */
+        public Blend next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        /** Whether a song has a place in this mix: one of the pack's tracks, or one of the game's songs. */
+        public boolean holds(boolean packTrack) {
+            return this == BOTH || this == PACK == packTrack;
         }
     }
 

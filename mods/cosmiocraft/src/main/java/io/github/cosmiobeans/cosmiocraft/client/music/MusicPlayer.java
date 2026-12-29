@@ -5,6 +5,7 @@ import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.MusicManagerAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundEngineAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundManagerAccessor;
+import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Blend;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Now;
 import java.util.Map;
 import java.util.Optional;
@@ -17,12 +18,12 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,6 +32,11 @@ import net.neoforged.neoforge.common.NeoForge;
  * The player's hands on the music: which song plays, and what the pause menu's three music buttons do. Skip ends
  * the song and starts another of the place at once, a different file where the place has more than one. Stop ends
  * it, and the next one follows after the pause the place keeps between songs. Play starts one without that wait.
+ *
+ * <p>A fourth button is there in the Overworld, where the pack's tracks take turns with the game's songs: it names the
+ * mix and turns it to the next of three, both, the pack's alone and the game's alone. The choice is the player's
+ * setting {@code music.overworldShare}, kept for the next game. A song that the new mix leaves out makes way for one
+ * it holds.
  *
  * <p>The buttons act on the game's own music player, which plays the game's songs, the pack's and those that mods
  * give their biomes. Music that a mod plays by itself, a boss's theme for one, is named and left alone.
@@ -46,8 +52,12 @@ public final class MusicPlayer {
     private static final MusicChoice.Stopped<SoundInstance> STOPPED = new MusicChoice.Stopped<>();
     private static final RandomSource RANDOM = RandomSource.create();
 
-    /** What the music does now, and the line that names the song while one plays. */
-    public record Playing(Now now, Optional<Component> line) {
+    /** A song by its title and its artist; the artist is empty for a song nothing names one for. */
+    public record Song(String title, String artist) {
+    }
+
+    /** What the music does now, and the song while one plays that has a name. */
+    public record Playing(Now now, Optional<Song> song) {
     }
 
     private MusicPlayer() {
@@ -65,6 +75,30 @@ public final class MusicPlayer {
         return ClientSettings.SPEC.isLoaded() && ClientSettings.MUSIC_BUTTONS.get();
     }
 
+    /** Whether the pause menu has its button for the Overworld's mix: in the Overworld, with the pack's music there. */
+    public static boolean mixed() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return buttons() && minecraft.level != null && minecraft.level.dimension() == Level.OVERWORLD
+                && PackMusic.installed();
+    }
+
+    public static Blend blend() {
+        return Blend.of(ClientSettings.OVERWORLD_SHARE.get());
+    }
+
+    /** Turns the Overworld's mix to the next choice and keeps it. */
+    public static void nextBlend() {
+        Blend next = blend().next();
+        ClientSettings.OVERWORLD_SHARE.set(next.share());
+        ClientSettings.OVERWORLD_SHARE.save();
+        PackMusic.pickAgain();
+        SoundInstance song = song(Minecraft.getInstance());
+        Sound sound = song == null ? null : song.getSound();
+        if (sound != null && !next.holds(PackMusic.ours(sound.getLocation()))) {
+            skip();
+        }
+    }
+
     public static Playing playing() {
         Minecraft minecraft = Minecraft.getInstance();
         SoundInstance song = song(minecraft);
@@ -72,12 +106,12 @@ public final class MusicPlayer {
         boolean heard = minecraft.options.getSoundSourceVolume(SoundSource.MASTER) > 0
                 && minecraft.options.getSoundSourceVolume(SoundSource.MUSIC) > 0;
         Now now = MusicChoice.now(heard, song != null, other != null);
-        return new Playing(now, now == Now.SONG ? line(song) : now == Now.OTHER ? line(other) : Optional.empty());
+        return new Playing(now, now == Now.SONG ? named(song) : now == Now.OTHER ? named(other) : Optional.empty());
     }
 
-    /** The line that names the song that plays, for a menu without the buttons; empty while none does. */
-    public static Optional<Component> line() {
-        return playing().line();
+    /** The song that plays, for a menu without the buttons; empty while none does. */
+    public static Optional<Song> song() {
+        return playing().song();
     }
 
     public static void skip() {
@@ -153,19 +187,18 @@ public final class MusicPlayer {
         return null;
     }
 
-    private static Optional<Component> line(SoundInstance song) {
+    private static Optional<Song> named(SoundInstance song) {
         Sound sound = song.getSound();
         if (sound == null || sound == SoundManager.EMPTY_SOUND || sound == SoundManager.INTENTIONALLY_EMPTY_SOUND) {
             return Optional.empty();
         }
         ResourceLocation file = sound.getLocation();
-        Optional<Component> named = PackMusic.track(file).map(PackMusic::line);
+        Optional<Song> named = PackMusic.track(file).map(track -> new Song(track.title(), track.artist()));
         if (named.isPresent()) {
             return named;
         }
         String title = MusicChoice.title(file.getPath());
-        return title.isEmpty() ? Optional.empty()
-                : Optional.of(Component.translatable("cosmiocraft.music.playing.title", title));
+        return title.isEmpty() ? Optional.empty() : Optional.of(new Song(title, ""));
     }
 
     /** Ends the song the game's music player holds. Returns its file, for the next one to differ from. */

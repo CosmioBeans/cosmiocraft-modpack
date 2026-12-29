@@ -67,8 +67,11 @@ public final class LoadingTips {
         }
     }
 
-    /** A pack tip whose mod is loaded and whose text this language has (English otherwise), or an Aether tip. */
-    private static Component pick() {
+    /**
+     * A pack tip whose mod is loaded and whose text this language has (English otherwise), or an Aether tip; never
+     * the one picked last, and null when there is none to pick. The pause menu's tip is picked here too.
+     */
+    public static Component pick() {
         List<Tips.Tip> ours = Tips.ALL.stream()
                 .filter(t -> t.mod() == null || ModList.get().isLoaded(t.mod()))
                 .filter(t -> I18n.exists(t.langKey()))

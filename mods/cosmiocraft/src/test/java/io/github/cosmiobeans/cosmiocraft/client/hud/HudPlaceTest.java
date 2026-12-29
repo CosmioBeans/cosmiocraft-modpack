@@ -83,4 +83,78 @@ class HudPlaceTest {
         int top = HEIGHT - HudPlace.OXYGEN_FROM_FOOT + HudPlace.oxygenShift(ONE_ROW).y();
         assertTrue(chatBottom(CHAT_RIGHT, TWO_ROWS, rows) < top);
     }
+
+    /** The parts at the window's edge, on the smallest interface, with the margin the pack sets. */
+    private static final int MARGIN = 6;
+
+    @Test
+    void aPartAtAnEdgeIsMovedInsideTheMargin() {
+        // Jade's tooltip, 115 wide and 28 high, in the middle of the top edge: only its top moves.
+        assertEquals(155, HudPlace.inside(155, 115, WIDTH, MARGIN));
+        assertEquals(MARGIN, HudPlace.inside(0, 28, HEIGHT, MARGIN));
+        // Set against the right or the bottom edge by a player, it ends the margin before that edge.
+        assertEquals(WIDTH - MARGIN - 115, HudPlace.inside(WIDTH - 115, 115, WIDTH, MARGIN));
+        assertEquals(HEIGHT - MARGIN - 28, HudPlace.inside(HEIGHT - 28, 28, HEIGHT, MARGIN));
+    }
+
+    @Test
+    void aPartWithAFrameAroundItKeepsTheMarginWithTheFrame() {
+        // Jade draws a frame 1 pixel outside the place it names: the place stands 1 pixel further in.
+        assertEquals(MARGIN + 1, HudPlace.inside(1, 26, 1, HEIGHT, MARGIN));
+        assertEquals(HEIGHT - MARGIN - 1 - 26, HudPlace.inside(HEIGHT - 27, 26, 1, HEIGHT, MARGIN));
+        assertEquals(40, HudPlace.inside(40, 26, 1, HEIGHT, MARGIN));
+        assertEquals(MARGIN, HudPlace.inside(0, 28, 0, HEIGHT, MARGIN));
+    }
+
+    @Test
+    void aPartInsideTheMarginOrTooLongForItStays() {
+        assertEquals(40, HudPlace.inside(40, 28, HEIGHT, MARGIN));
+        assertEquals(0, HudPlace.inside(0, WIDTH - 4, WIDTH, MARGIN));
+        assertEquals(3, HudPlace.inside(3, 28, HEIGHT, 0));
+    }
+
+    @Test
+    void theEffectsAndTheNotesKeepTheMarginFromTheTopRightCorner() {
+        // The game draws its effects 1 pixel from both edges and a note against them.
+        assertEquals(new Shift(-5, 5), HudPlace.effectsShift(MARGIN));
+        assertEquals(new Shift(0, 0), HudPlace.effectsShift(1));
+        assertEquals(new Shift(0, 0), HudPlace.effectsShift(0));
+        assertEquals(new Shift(-6, 6), HudPlace.noteShift(MARGIN));
+        assertEquals(new Shift(0, 0), HudPlace.noteShift(0));
+    }
+
+    @Test
+    void anInsetOfItsOwnHoldsWhereItIsMoreThanTheMargin() {
+        // FTB Quests sets its pinned quests 2 pixels in; a player may set more.
+        assertEquals(MARGIN, HudPlace.inset(2, MARGIN));
+        assertEquals(20, HudPlace.inset(20, MARGIN));
+        assertEquals(2, HudPlace.inset(2, 0));
+    }
+
+    @Test
+    void theMarginIsTheMinimapsRoomAtEverySizeOfTheInterface() {
+        // 1280 by 720: Xaero's minimap was measured 10, 5 and 3 of the interface's pixels in at sizes 1, 2 and 3.
+        assertEquals(10, HudPlace.margin(10, 1280, 720, 1));
+        assertEquals(5, HudPlace.margin(10, 1280, 720, 2));
+        assertEquals(3, HudPlace.margin(10, 1280, 720, 3));
+        assertEquals(3, HudPlace.margin(10, 1920, 1080, 4));
+        assertEquals(2, HudPlace.margin(10, 2560, 1440, 6));
+    }
+
+    @Test
+    void aLargeWindowGetsMoreAsTheMinimapDoes() {
+        assertEquals(10, HudPlace.margin(10, 2560, 1499, 1));
+        assertEquals(15, HudPlace.margin(10, 2560, 1500, 1));
+        assertEquals(20, HudPlace.margin(10, 3840, 2160, 1));
+        assertEquals(4, HudPlace.margin(10, 3840, 2160, 5));
+        // The short side counts, also where that is the width.
+        assertEquals(10, HudPlace.margin(10, 1080, 1920, 1));
+    }
+
+    @Test
+    void aMarginThatIsAskedForIsNeverNothing() {
+        assertEquals(0, HudPlace.margin(0, 1280, 720, 3));
+        assertEquals(1, HudPlace.margin(1, 1280, 720, 3));
+        assertEquals(16, HudPlace.margin(48, 1280, 720, 3));
+    }
 }

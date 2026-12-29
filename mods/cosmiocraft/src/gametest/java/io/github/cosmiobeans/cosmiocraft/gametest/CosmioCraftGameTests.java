@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
 import net.minecraft.gametest.framework.GameTest;
@@ -103,6 +104,14 @@ public final class CosmioCraftGameTests {
             ServerTickPayload tick = ServerTickPayload.CODEC.decode(buffer);
             helper.assertTrue(Math.abs(tick.averageMs() - 12.5) < 1e-6 && Math.abs(tick.worstMs() - 48.25) < 1e-6,
                     "tick " + tick.averageMs() + " " + tick.worstMs());
+            helper.assertTrue(tick.restartInSeconds().isEmpty() && tick.backupInSeconds().isEmpty(),
+                    "a tick message without a schedule names one");
+            buffer.clear();
+            ServerTickPayload.CODEC.encode(buffer,
+                    ServerTickPayload.of(12.5, 48.25, OptionalLong.of(7200), OptionalLong.empty()));
+            ServerTickPayload planned = ServerTickPayload.CODEC.decode(buffer);
+            helper.assertTrue(planned.restartInSeconds().equals(OptionalLong.of(7200)) && planned.backupInSeconds().isEmpty()
+                    && Math.abs(planned.averageMs() - 12.5) < 1e-6, "tick with a restart " + planned.data());
         } finally {
             buffer.release();
         }
@@ -115,6 +124,9 @@ public final class CosmioCraftGameTests {
             ServerTickPayload payload = Networking.tickPayload(helper.getLevel().getServer());
             helper.assertTrue(payload.averageMs() > 0, "no average tick time");
             helper.assertTrue(payload.worstMs() >= payload.averageMs(), "worst tick below the average");
+            // The GameTest server has no server tools: nobody tells of a restart or a backup.
+            helper.assertTrue(payload.restartInSeconds().isEmpty() && payload.backupInSeconds().isEmpty(),
+                    "a schedule nobody told of");
             helper.succeed();
         });
     }

@@ -79,8 +79,19 @@ the server, since a refused player's game has none of its files.
   `config/cosmiocraft-client.toml`, both on) switch each off. What mods draw at the HUD's end (the notes of picked-up
   items, Jade's tooltip, FTB Quests' pinned quests) is drawn in front of the layers: NeoForge draws each layer nearer
   than the one before and tells of the end at the depth of the first, where a note that reaches a line of chat lost its
-  start behind the chat's background (`HudPlaces.inFront`). `HudPlace` holds the numbers, with its tests; the pack's
-  `tools/check-hud.py` measures the result in a game ([With the Pack's Mods](#with-the-packs-mods));
+  start behind the chat's background (`HudPlaces.inFront`). The parts at the window's edge keep one margin from it, the
+  room Xaero's minimap leaves: 10 pixels of the screen, whatever the interface's size, so the margin is 3 of the
+  interface's pixels at size 3 and 5 at size 2 (`HudPlace.margin`; in a window of 1500 pixels or more in height it grows
+  as the minimap's own scale does). The game's effects, which stand 1 pixel of the interface from the top and the right
+  edge, are drawn that much further in (`HudPlace.effectsShift`); the notes that slide in at the top right (advancements
+  a plaque doesn't show, recipes, a mod's own notes) are moved in and down (`ToastEdgeMixin`); Jade's tooltip, which
+  touches the top edge, is held inside the margin on every side through Jade's own interface for plugins (`JadeEdge`);
+  and FTB Quests' pinned quests get the margin where their own inset is smaller (`PinnedQuestsEdgeMixin`: FTB Quests
+  keeps that inset in a file of its own kind that the pack's settings can't write). The setting **Edge Margin**
+  (`hud.edgeMargin`, 0 to 48) sets it, and 0 leaves each part where its mod or the game puts it. The hotbar, the bars,
+  the chat and a boss's bar stay the game's own, and the notes of picked-up items stand 8 pixels of the interface in by
+  their mod's setting. `HudPlace` holds the numbers, with its tests; the pack's `tools/check-hud.py` measures the result
+  in a game, the room to the window's edge included ([With the Pack's Mods](#with-the-packs-mods));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
   each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
@@ -190,22 +201,30 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
   Northstar's, and in the Overworld `music.overworld` for the songs that `MusicChoice.Mix` picks, with the pauses of
   the song the game chose. The game's own music player does the rest, so the Music slider and the pauses between
   songs work as ever. A sound the game does not know is never chosen: without the music file nothing changes.
-- The main menu and the pause menu name the song that plays ("Now Playing: In Time, by Stellardrone") for as long as it
-  plays: for the pack's tracks, the credit their license asks for. In a world a track starts unannounced; with the
-  setting `trackLine` on, the same line shows above the hotbar as one of the pack's tracks starts. Titles and artists
-  come from the music file's `tracks.json` and, for the game's own songs, from the mod's
-  `assets/cosmiocraft/game_tracks.json` (the names the game itself gives them from 1.21.6), both read with the game's
-  resources; a song that neither names is called by its file ("Ascending Dawn").
-- The pause menu has three music buttons after that line (`client/menu/MusicRow`, `client/music/MusicPlayer`): **Skip**
-  and **Stop** while a song plays, **Play** while none does. Skip ends the song and starts another of the place at once,
-  a different file where the place has more than one. Stop ends it, and the next one follows after the pause the place
-  keeps between songs. Play starts one without that wait. They act on the game's own music player
-  (`MusicManagerAccessor`), which plays the game's songs, the pack's and those that mods give their biomes; music that a
-  mod plays by itself, a boss's theme for one, is named and left alone. A song's file is opened beside the game, and one
-  that is stopped before its file is open starts late, so each stopped song is told to stop again on every tick until
-  the game has let it go (`MusicChoice.Stopped`). In a world of one's own the game pauses every sound with the pause
-  menu; with the buttons on, `PauseMusicMixin` lets the music go on right after, as it does on a server. With the Music
-  slider or the Master Volume at nothing the row is not shown.
+- The main menu and the pause menu name the song that plays for as long as it plays, by its title and its artist: for
+  the pack's tracks, the credit their license asks for. The main menu has them in a line after a note, the pause menu in
+  its music player. In a world a track starts unannounced; with the setting `trackLine` on, the line "Now Playing: In
+  Time by Stellardrone" shows above the hotbar as one of the pack's tracks starts. Titles and artists come from the
+  music file's `tracks.json` and, for the game's own songs, from the mod's `assets/cosmiocraft/game_tracks.json` (the
+  names the game itself gives them from 1.21.6), both read with the game's resources; a song that neither names is
+  called by its file ("Ascending Dawn").
+- The pause menu has a music player (`client/menu/MusicPanel`, `client/music/MusicPlayer`): the cover of what plays,
+  which is the disc of one of the pack's tracks and a jukebox for any other music, its title and artist, a row of bars
+  that rise and fall while music plays (`SoundLevels`; they show that it plays and do not follow the sound), and buttons
+  with a player's signs, named under the mouse: **Skip** and **Stop** while a song plays, **Play** while none does. Skip
+  ends the song and starts another of the place at once, a different file where the place has more than one. Stop ends
+  it, and the next one follows after the pause the place keeps between songs. Play starts one without that wait. They
+  act on the game's own music player (`MusicManagerAccessor`), which plays the game's songs, the pack's and those that
+  mods give their biomes; music that a mod plays by itself, a boss's theme for one, is named and left alone. A song's
+  file is opened beside the game, and one that is stopped before its file is open starts late, so each stopped song is
+  told to stop again on every tick until the game has let it go (`MusicChoice.Stopped`). In a world of one's own the
+  game pauses every sound with the pause menu; with the buttons on, `PauseMusicMixin` lets the music go on right after,
+  as it does on a server. With the Music slider or the Master Volume at nothing the player is not shown.
+- In the Overworld, where the pack's tracks and the game's songs share the time, a button on the player's right names
+  the mix and turns it: **Mix: Pack and Game**, **Mix: Pack Only**, **Mix: Game Only** (`MusicChoice.Blend`). It writes
+  the setting `overworldShare` (50, 100 or 0 of 100 songs; a share set by hand between those reads as Pack and Game),
+  the next song is picked by the new mix, and a song that plays and that the new mix leaves out is skipped. Without the
+  music file, and in the other worlds, there is no mix and no button.
 - The settings are NeoForge's client settings of the mod (`client/ClientSettings`), `config/cosmiocraft-client.toml`,
   with a screen behind **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are
   the pack's), `space` and `trackLine` (off unless a player turns it on; until 0.2.17 it was `nowPlaying` and on,
@@ -235,7 +254,7 @@ cosmiocraft/            the both-sides mod
   src/main/templates    META-INF/neoforge.mods.toml, filled in from gradle.properties
   src/test/java         JUnit 5 tests
   src/gametest          GameTests and their structures; never in the jar
-scripts/                the local test server, gradlew.ps1, and fill-pack-client.py
+scripts/                the local test server, gradlew.ps1, testclient.ps1, and fill-pack-client.py
 ```
 
 The repository's `Checks` workflow builds and tests both mods (the `mods` job). Java packages are
@@ -429,26 +448,52 @@ Multiplayer, Mods, Options and Quit Game, the pack and game versions above the b
 on the right. Once a game was played, the band starts with a green **Continue** button (`Continue`, `LastGame`): it
 joins the server or opens the world the player was in last, which the mod records in `last-game.json`, in the game
 folder beside the session files, as the player enters a world (a server's address as the list of servers has it, or a
-world's folder, with its name; LAN games and Realms are not recorded). Over the copyright line the menu names that game,
-and asks a server for its state the way the game's list of servers does: "Last Played: Friends, Online, 2 Players", or
-Checking, Offline or Other Version in its place. The answer goes to a copy of the server's entry, so the list stays as
-it is, and is asked for again after a minute. A world whose folder is gone gives no button. `continueButton = false`
-under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button** on the mod's settings screen) leaves the
-button, the line and the question out. The pause menu shows the world blurred behind the same band with the block, Back
-to Game in green, and Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit
-to Title or Disconnect.
-Above the band it says where and when the player is (`PauseFacts`). On the left, from the band up: the dimension and the
-biome ("The Moon, Lunar Plains") and the world's day and time of day ("Day 34, 2:20 PM"; the day alone in a dimension
-without a day), and over them the music's row: the song that plays with Skip and Stop after it, or Play
-([Music](#music)). On the right: the local time, how long this visit to the world has lasted, and the world's name or
-the server's with the players there and the delay to it. A dimension is named by the mod's text
-`cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's dimensions, and otherwise by the words of its
-id; a biome by the game's own text for it. Times are written as the computer writes them. A window too narrow for both
-sides keeps the left one. Under `pauseMenu` in `config/cosmiocraft-client.toml`, `facts = false` (**Place and Time** on
-the mod's settings screen) leaves only the music's row, and `musicButtons = false` (**Music Buttons**) leaves that row
-its line alone and lets the music pause with the game again.
-Buttons other mods add to these two screens are taken away, and a title screen another mod picks (Cumulus, with the
-Aether's menu) gives way to the pack's. The demo and the pause without a menu (F3 and Esc) keep the game's screens.
+world's folder, with its name; LAN games and Realms are not recorded). Over the copyright line the menu names that game
+after the words Last Played, and asks a server for its state the way the game's list of servers does: a square in green,
+amber or red before Online, Checking, Offline or Other Version, and the number of players there. The answer goes to a
+copy of the server's entry, so the list stays as it is, and is asked for again after a minute. A world whose folder is
+gone gives no button. `continueButton = false` under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button**
+on the mod's settings screen) leaves the button, the line and the question out. The pause menu shows the world blurred
+behind the same band with Back to Game in green, and Advancements, Statistics, Options, Mods, Open to LAN (in a world of
+one's own) and Save and Quit to Title or Disconnect; the pack's name stands in the middle at the top. These screens and
+the loading screens show the name in its own letters without the pack's block, which stays the icon of the game's window
+and of a server in the list. On the band lies a deck, a strip of the band's own look across the window (`PauseFacts`),
+with three sections side by side, as wide and as high as each other and with a line between two of them; they stand over
+the row of buttons and are together at least as wide as it. On the left the place (`SkyPanel`): the dimension and its
+biome, in the Overworld a picture of the sky (`SkyScene`), and under it the world's time of day with its day and the
+time until the night or the day (the day alone in a dimension without a day). The picture has the sky in the color of
+the hour and the weather, the square sun and the square moon in its phase on their way from one side of the land to the
+other, stars at night, clouds that drift, and rain, snow or lightning as they fall where the player stands; a night of
+Enhanced Celestials has the moon in the event's light and the event's name in the sky. The weather and the moon's phase
+are named under the mouse (`SkyFacts`). In the middle the music player ([Music](#music)). On the right the visit
+(`SessionPanel`): the world's name or the server's with the players there and the delay to it under the game's own bars,
+what was done in the visit, each number under an item that stands for it (boots for the way, a pickaxe for the blocks
+mined, a sword for the mobs defeated, a skull for the deaths) and named under the mouse, and as the last line how long
+the visit has lasted, after a sandglass, and the local time, after a clock's face. On a server two more lines say what
+it tells of itself (`client/session/ServerFacts`): its load on a meter, the mean time of a tick as a share of the 50
+milliseconds a tick has, its pack's version, and the time until its planned restart and its next scheduled backup, each
+after a sign and named under the mouse; where the server's pack is not this game's, a line names the two after an amber
+square. A dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's
+dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the
+computer writes them. A section there is nothing of leaves its place to the others: without music the place and the
+visit share the deck. In a window too narrow for all three the visit is left out, and then the place.
+
+The session's numbers are the game's own statistics (`client/session/SessionNumbers`): the mod asks the server for them
+at the join, which is the starting point, and again each time the pause menu opens, and shows what was added since: the
+way on foot, by swimming, flying and riding (falls are left out), the blocks mined, the mobs defeated and the deaths.
+All four are always shown. The server's times come with its message of the tick times (`cosmiocraft:server_tick`, every
+5 seconds), as seconds from then on, so a computer's wrong clock doesn't matter; `cosmiocraft` on the server gets them
+from the server tools, which read them from the dashboard's `control.json`
+([server-files.md](cosmiocraft_server/docs/server-files.md#controljson)), by the InterModComms message `schedule`. A
+server without the tools or without a plan gives no such line, and news older than 20 seconds counts as none.
+
+Under the name at the top of the pause menu stands one of the pack's tips, the same ones the loading screen shows, and
+another one every 14 seconds with a short fade between them (`PauseTip`). Under `pauseMenu` in
+`config/cosmiocraft-client.toml`, `facts = false` (**Place and Time** on the mod's settings screen) leaves only the
+music player, `musicButtons = false` (**Music Buttons**) leaves the player without its buttons and lets the music pause
+with the game again, and `tips = false` (**Tips**) leaves the tip out. Buttons other mods add to these two screens are
+taken away, and a title screen another mod picks (Cumulus, with the Aether's menu) gives way to the pack's. The demo and
+the pause without a menu (F3 and Esc) keep the game's screens.
 
 Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
 scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
@@ -797,6 +842,7 @@ that uses them lives in an `integration` package. Each repository may serve only
 | Architectury API 13.0.12 (FTB's events use its types) | `dev.architectury:architectury-neoforge` | maven.architectury.dev |
 | Chunky 1.4.23 (server mod only) | `org.popcraft:chunky-common`, the API part | repo.codemc.io |
 | Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
+| Jade 15.11.0 (both-sides mod only; named by its file's id like EMI, and found by Jade itself through `@WailaPlugin`) | `maven.modrinth:jade` | api.modrinth.com/maven |
 | EMI 1.1.24 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: the mod asks it only when it is in the game. The search bar's place reaches into EMI's own screen classes, so `tools/test-tools.py` holds this file to be the one the pack ships) | `maven.modrinth:emi` | api.modrinth.com/maven |
 
 ## The Local Test Server
@@ -842,6 +888,11 @@ with `-HoldSeconds`. The server-only mod has no client run. `gradlew :<mod>:runS
 With a `cosmiocraft\run\client\cosmiocraft-dev-steps.txt`, the client plays the steps it lists, with no one at the
 keyboard. DevSteps in the gametest source set defines the steps, among them:
 
+- `shown`, only as the file's first step, shows the game's window. Without it the window is hidden for as long as the
+  game runs, its volume is turned down, and the game closes when its steps are done: a game that plays steps takes its
+  window to have the focus (the step `focused`), so a window on the screen would hold the pointer every time it got the
+  focus. The game draws all the same, and pictures and measurements read what it drew ([Out of Sight](#out-of-sight)).
+
 - `census 128` logs the mobs within 128 blocks by category, for checking spawn rates.
 - `frames 30 name` (or `frames begin name` and later `frames end`) logs the frame rate, 1% low, slowest frames,
   garbage collections, memory and server tick over that stretch.
@@ -850,9 +901,9 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files,
   `text Team One` types that text into the open screen's text field (the one that has the focus, or its first one),
   `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
-- `music` logs the song the game's music player holds, the pause menu's music row, and every sound channel the game
-  holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's next
-  one.
+- `music` logs the song the game's music player holds, what the pause menu's music player shows, and every sound channel
+  the game holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's
+  next one.
 - `keys` logs every key binding with its key, modifier and context, its mod's own default and its category. In a
   game with the pack's mods (below), `python tools/check-keys.py <the game's log>` in the pack compares them with
   `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.
@@ -887,11 +938,26 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `held` logs the key bindings that count as held down, which shows which of two bindings on one key a press reaches,
   and `binding key.use down` holds a binding whatever key or button it is on (`up` lets go).
 
+### Out of Sight
+
+```powershell
+.\scripts\testclient.ps1 :cosmiocraft:runClient
+.\scripts\testclient.ps1 -Pbinary_minecraft=true :cosmiocraft:runClientPack
+```
+
+A game's window takes the focus as it opens, before any mod can hide it. `testclient.ps1` runs Gradle, and with it the
+game, on a Windows desktop of its own, CosmioCraftTests, that is never shown: the window never comes on the screen,
+never has the focus of the desktop someone works on, and gets none of their keys and clicks. It is the way to run a game
+that plays steps on a computer that is in use. Gradle runs without its daemon there (a running daemon would start the
+game on the desktop it was started on), what Gradle and the game print goes to `testclient.log` in the tools folder or
+to the file `-Log` names, and the script waits and exits with Gradle's exit code. With `-Shown` it runs Gradle on the
+desktop in use, as `gradlew.ps1` does; the window then shows when the steps file begins with `shown`.
+
 ### With the Pack's Mods
 
 ```powershell
 python scripts\fill-pack-client.py --extras ok-zoomer --steps steps.txt
-.\scripts\gradlew.ps1 -Pbinary_minecraft=true :cosmiocraft:runClientPack
+.\scripts\testclient.ps1 -Pbinary_minecraft=true :cosmiocraft:runClientPack
 ```
 
 `fill-pack-client.py` fills `cosmiocraft\run\pack-client` the way the CosmioCraft app installs the pack (the

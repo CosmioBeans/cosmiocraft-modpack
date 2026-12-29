@@ -38,6 +38,7 @@
     "NorthstarStarsMixin",
     "NorthstarSunMixin",
     "PauseMusicMixin",
+    "PinnedQuestsEdgeMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
     "QuarkPieceListMixin",
@@ -48,6 +49,8 @@
     "SlotHighlightMixin",
     "SoundEngineAccessor",
     "SoundManagerAccessor",
+    "StatsArrivedMixin",
+    "ToastEdgeMixin",
     "ToastTextMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin"

@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
+import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -22,27 +23,34 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
- * The pack's pause menu: the world blurred behind a band across the bottom with the block, the green Back to Game button
- * and the others in a row (Advancements, Statistics, Options, Mods, Open to LAN in a world of one's own, and Save and
- * Quit to Title or Disconnect), and above the band the facts of {@link PauseFacts}: the place and the world's time on
- * the left, the local time and the session on the right. Over the left ones is the music's row, {@link MusicRow}: the
- * song that plays with the buttons Skip and Stop, or Play. It is the game's pause screen with its own parts, so whatever
- * looks for the pause screen still finds it; the feedback, bug report, server links and player reporting buttons are
- * left out. The pause without a menu (F3 and Esc) stays the game's own.
+ * The pack's pause menu: the world blurred behind a band across the bottom with the green Back to Game button and the
+ * others in a row (Advancements, Statistics, Options, Mods, Open to LAN in a world of one's own, and Save and Quit to
+ * Title or Disconnect), and on the band the deck of {@link PauseFacts}, a strip of the band's look with three
+ * sections side by side: the place with a picture of the sky on the left, the music player in the middle
+ * ({@link MusicPanel}: the cover and the name of what plays with the buttons to the next song and stop, or play, and
+ * in the Overworld the button for the mix), and the visit and the server on the right. In the middle at the top is
+ * the pack's name in its own letters, and under it a tip that changes, {@link PauseTip}. It is the game's pause
+ * screen with its own parts, so whatever looks for the pause screen still finds it;
+ * the feedback, bug report, server links and player reporting buttons are left out. The pause without a menu (F3 and
+ * Esc) stays the game's own.
  */
 public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
     private static final int PADDING = 8;
-    private static final int CUBE = 22;
-    private static final int CUBE_GAP = 16;
+    /** Where the pack's name starts below the window's top, and how far under the name the tip starts. */
+    private static final int BRAND_TOP = 10;
+    private static final int TIP_GAP = 5;
     private static final int MARGIN = 8;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
-    private MusicRow music;
-    private int cubeX;
+    private final PauseTip tip = new PauseTip();
+    private MusicPanel music;
+    private int rowWidth;
 
     public CosmioPauseScreen() {
         super(true);
+        // The numbers of the session are the server's to tell: they come a moment after the menu is up.
+        SessionNumbers.ask();
     }
 
     @Override
@@ -71,7 +79,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.getReportingContext().draftReportHandled(minecraft, this, this::leave, true);
         }));
 
-        int rowWidth = CUBE + CUBE_GAP + back.getWidth() + MenuLook.GO_GAP;
+        rowWidth = back.getWidth() + MenuLook.GO_GAP;
         for (MenuButton button : row) {
             button.setWidth(font.width(button.getMessage()) + 2 * PADDING);
             rowWidth += button.getWidth();
@@ -79,8 +87,6 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.fit(minecraft, rowWidth + 2 * MARGIN);
         int x = (space.width() - rowWidth) / 2;
         int y = space.height() - MenuLook.ROW_TOP;
-        cubeX = x;
-        x += CUBE + CUBE_GAP;
         back.setRectangle(back.getWidth(), MenuLook.GO_HEIGHT, x, y - 1);
         add(back);
         x += back.getWidth() + MenuLook.GO_GAP;
@@ -89,7 +95,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             x += button.getWidth();
             add(button);
         }
-        music = new MusicRow(font, this::add);
+        music = new MusicPanel(this::add);
     }
 
     private MenuButton button(Component label, Consumer<MenuButton> action) {
@@ -136,17 +142,19 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.begin(graphics);
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
-        int musicWidth = music.measure(font);
-        int rows = ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get()
-                ? PauseFacts.draw(graphics, font, minecraft, space.width(), height, musicWidth) : 0;
-        music.draw(graphics, font, MenuLook.TEXT_SIDE, MenuLook.lineTop(font, height, rows));
-        MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, MenuLook.CUBE_PIXELS,
-                MenuLook.CUBE_PIXELS);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
+        List<Component> name = PauseFacts.draw(graphics, font, minecraft, space.width(), height,
+                ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get(), music, rowWidth, x, y);
+        MenuLook.picture(graphics, MenuLook.BRAND, (space.width() - MenuLook.BRAND_WIDTH) / 2, BRAND_TOP,
+                MenuLook.BRAND_WIDTH, MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
+        if (ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_TIPS.get()) {
+            tip.draw(graphics, font, space.width(), BRAND_TOP + MenuLook.BRAND_HEIGHT + TIP_GAP);
+        }
         for (AbstractWidget widget : own) {
             widget.render(graphics, x, y, partialTick);
         }
+        PauseFacts.name(graphics, font, name, space.width(), x, y);
         space.end(graphics);
     }
 

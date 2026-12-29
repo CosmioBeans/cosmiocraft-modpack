@@ -13,6 +13,8 @@ import io.github.cosmiobeans.cosmiocraft.client.menu.WorldLoading;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
 import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
+import io.github.cosmiobeans.cosmiocraft.client.session.ServerFacts;
+import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import io.github.cosmiobeans.cosmiocraft.client.sky.Skies;
 import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
@@ -49,11 +51,13 @@ public final class CosmioCraftClient {
             @Override
             public void onPack(PackPayload payload) {
                 recorder.onPack(payload);
+                ServerFacts.onPack(payload);
             }
 
             @Override
             public void onServerTick(ServerTickPayload payload) {
                 recorder.onServerTick(payload);
+                ServerFacts.onServerTick(payload);
             }
         });
         RefusalScreens.register();
@@ -61,6 +65,8 @@ public final class CosmioCraftClient {
         MenuBands.register();
         WorldLoading.register();
         HudPlaces.register();
+        ServerFacts.register();
+        SessionNumbers.register();
         VoiceChatHint.register();
         UpdateNote.register();
         Typing.register();

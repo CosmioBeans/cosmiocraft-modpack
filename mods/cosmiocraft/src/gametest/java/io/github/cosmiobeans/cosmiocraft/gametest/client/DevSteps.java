@@ -56,6 +56,7 @@ import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
 import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
 import net.neoforged.neoforge.network.negotiation.NegotiationResult;
 import net.neoforged.neoforge.network.negotiation.NetworkComponentNegotiator;
+import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -104,7 +105,12 @@ import org.slf4j.Logger;
  * screen RefusalScreen 2               waits for a screen of that class name, then 2 s
  * wait 3                               waits 3 s
  * press menu.singleplayer             presses the button whose text has that translation key
- * focus                                asks for the window to have the focus
+ * shown                                only as the first step: the game's window shows, as any game's does, and
+ *                                      takes the keyboard and the pointer when it has the focus. Without this
+ *                                      step the window is hidden for as long as the game runs: the steps play in
+ *                                      the background of whoever works at the computer, and the game closes when
+ *                                      they are done
+ * focus                                asks for the window to have the focus (only after "shown")
  * focused                              from here on, the game takes its window to have the focus, so frames are
  *                                      counted and the fixed test runs behind other windows
  * screenshot title                     saves screenshots/title.png
@@ -195,6 +201,13 @@ public final class DevSteps {
     private static final String FILE = "cosmiocraft-dev-steps.txt";
     private static final String MORE = "cosmiocraft-dev-more.txt";
     private static final long GIVE_UP_NANOS = 180_000_000_000L;
+    /** The master volume of a hidden game: its music still plays, for the steps that ask about it, and is not heard. */
+    private static final double HIDDEN_VOLUME = 0.02;
+    /** How long a hidden game waits for more steps before it closes: nobody sees it to close it. */
+    private static final long HIDDEN_MORE_NANOS = 600_000_000_000L;
+    /** Hides a window where it is, without a wait for the thread the window belongs to. */
+    private static final int HIDE = User32.SWP_HIDEWINDOW | User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOZORDER
+            | User32.SWP_NOACTIVATE | User32.SWP_ASYNCWINDOWPOS;
     private final List<String[]> steps = new ArrayList<>();
     private int next;
     private long stepStarted;
@@ -205,6 +218,9 @@ public final class DevSteps {
     private final Set<String> windowSkip = new HashSet<>();
     private final List<String> windowOnly = new ArrayList<>();
     private boolean focused;
+    /** Whether the game's window shows (the first step "shown"); as it comes, the steps play in a hidden one. */
+    private boolean shown;
+    private boolean quieted;
     /** Where the last mouse step put the mouse, as Windows writes it: y in the high half, x in the low one. */
     private long mouseAt;
 
@@ -220,12 +236,55 @@ public final class DevSteps {
             return;
         }
         LOGGER.info("DevSteps: {} steps", steps.size());
+        if (steps.isEmpty()) {
+            return;
+        }
+        if (steps.get(0)[0].equals("shown")) {
+            steps.remove(0);
+            shown = true;
+        } else {
+            keepHidden();
+        }
         if (!steps.isEmpty() && steps.get(0)[0].equals("loadshots")) {
             String[] step = steps.remove(0);
             loadShots(step[1], (long) (Double.parseDouble(step[2]) * 1000));
         }
         frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
+    }
+
+    /**
+     * Keeps the game's window hidden while it runs. A game that plays steps takes its window to have the focus (the
+     * step "focused") and never lets the pointer go, so it would hold the pointer whenever Windows gave the window the
+     * real focus: as it opens, at a click on it, when another window closes. A hidden window gets no focus and no
+     * click, and the game draws all the same: pictures and measurements read what the game drew, not the screen. The
+     * mods load on other threads while the game's own thread is busy, so the window is asked to hide without a wait
+     * for that thread, and again whenever something shows it. The window is on the screen from the game's start
+     * until this runs; scripts/testclient.ps1 hides it from outside for that time.
+     */
+    private static void keepHidden() {
+        if (Util.getPlatform() != Util.OS.WINDOWS) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try {
+                while (true) {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    if (minecraft != null && minecraft.getWindow() != null) {
+                        long window = GLFWNativeWin32.glfwGetWin32Window(minecraft.getWindow().getWindow());
+                        if (window != 0 && User32.IsWindowVisible(window)) {
+                            User32.SetWindowPos(window, 0, 0, 0, 0, 0, HIDE);
+                        }
+                    }
+                    Thread.sleep(40);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, "DevSteps hidden window");
+        thread.setDaemon(true);
+        thread.start();
+        LOGGER.info("DevSteps: the game's window stays hidden; the first step \"shown\" shows it");
     }
 
     /**
@@ -325,10 +384,24 @@ public final class DevSteps {
      * does, and goes on to the next step.
      */
     private void onTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
         if (next >= steps.size()) {
+            if (!shown && minecraft.isRunning()) {
+                // Nobody sees a hidden game to close it.
+                LOGGER.info("DevSteps: the steps are done; the hidden game closes");
+                minecraft.stop();
+            }
             return;
         }
-        Minecraft minecraft = Minecraft.getInstance();
+        if (!shown && !quieted) {
+            // Only for this run, like the pause below: a game nobody sees is not heard either.
+            quieted = true;
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(HIDDEN_VOLUME);
+        }
+        if (!shown && Util.getPlatform() != Util.OS.WINDOWS
+                && GLFW.glfwGetWindowAttrib(minecraft.getWindow().getWindow(), GLFW.GLFW_VISIBLE) == GLFW.GLFW_TRUE) {
+            GLFW.glfwHideWindow(minecraft.getWindow().getWindow());
+        }
         // Only for this run: the options file keeps its own value.
         minecraft.options.pauseOnLostFocus = false;
         if (focused) {
@@ -356,7 +429,11 @@ public final class DevSteps {
                 yield true;
             }
             case "focus" -> {
-                GLFW.glfwFocusWindow(minecraft.getWindow().getWindow());
+                if (shown) {
+                    GLFW.glfwFocusWindow(minecraft.getWindow().getWindow());
+                } else {
+                    LOGGER.info("DevSteps: a hidden window takes no focus; the first step \"shown\" shows it");
+                }
                 yield true;
             }
             case "frames" -> switch (step[1]) {
@@ -386,7 +463,7 @@ public final class DevSteps {
                     MusicPlayer.Playing row = MusicPlayer.playing();
                     LOGGER.info("DevSteps: music plays {}; the pause menu's row is {} \"{}\"",
                             song == null || song.getSound() == null ? "nothing" : song.getSound().getLocation(), row.now(),
-                            row.line().map(Component::getString).orElse(""));
+                            row.song().map(named -> named.title() + " / " + named.artist()).orElse(""));
                     // Each channel of music, asked beside the game: a paused one neither plays nor is stopped.
                     SoundManagerAccessor sounds = (SoundManagerAccessor) minecraft.getSoundManager();
                     Map<SoundInstance, ChannelAccess.ChannelHandle> channels =
@@ -726,6 +803,10 @@ public final class DevSteps {
         } else if (!name.equals("wait") && !name.equals("more") && !name.equals("windowmap")
                 && now - stepStarted > GIVE_UP_NANOS) {
             LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
+            next = steps.size();
+            minecraft.stop();
+        } else if (name.equals("more") && !shown && now - stepStarted > HIDDEN_MORE_NANOS) {
+            LOGGER.info("DevSteps: no more steps came; the hidden game closes");
             next = steps.size();
             minecraft.stop();
         }

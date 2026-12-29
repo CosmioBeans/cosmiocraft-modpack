@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,24 +12,37 @@ import net.minecraft.network.chat.Component;
 /**
  * A button of the menus: a label on the band that gets a lighter cell under the mouse or the keyboard's focus
  * ({@link Style#PLAIN}), the green button that goes back to the game ({@link Style#GO}), a line of text that opens a
- * screen and is underlined under the mouse ({@link Style#TEXT}), or a small button beside a line of text over the
- * world, a cell in the band's color ({@link Style#SMALL}). Its size is set by the screen that lays it out.
+ * screen and is underlined under the mouse ({@link Style#TEXT}), a small button on the pause menu's deck, a cell
+ * with a line around it ({@link Style#SMALL}), or such a cell with a sign in place of its label
+ * ({@link Style#SIGN}). Its size is set by the screen that lays it out.
  */
 final class MenuButton extends AbstractButton {
     enum Style {
         PLAIN,
         GO,
         TEXT,
-        SMALL
+        SMALL,
+        SIGN
     }
 
     private final Style style;
     private final Consumer<MenuButton> action;
+    @Nullable
+    private final PixelPicture sign;
 
     MenuButton(Component label, Style style, Consumer<MenuButton> action) {
         super(0, 0, 0, 0, label);
         this.style = style;
         this.action = action;
+        this.sign = null;
+    }
+
+    /** A button with a sign in place of its label, which is still what a screen reader says. */
+    MenuButton(Component label, PixelPicture sign, Consumer<MenuButton> action) {
+        super(0, 0, 0, 0, label);
+        this.style = Style.SIGN;
+        this.action = action;
+        this.sign = sign;
     }
 
     @Override
@@ -58,8 +72,14 @@ final class MenuButton extends AbstractButton {
                 centered(graphics, font, x, y, getWidth(), getHeight(), color);
             }
             case SMALL -> {
-                graphics.fill(x, y, right, bottom, lit ? MenuLook.CELL_HOVER : MenuLook.SIDE);
+                cell(graphics, x, y, right, bottom, lit);
                 centered(graphics, font, x, y, getWidth(), getHeight(), lit ? MenuLook.TEXT : MenuLook.TEXT_SOFT);
+            }
+            case SIGN -> {
+                cell(graphics, x, y, right, bottom, lit);
+                if (sign != null) {
+                    sign.draw(graphics, x + (getWidth() - sign.width()) / 2, y + (getHeight() - sign.height()) / 2);
+                }
             }
             case TEXT -> {
                 graphics.drawString(font, getMessage(), x, y, MenuLook.TEXT, true);
@@ -69,6 +89,11 @@ final class MenuButton extends AbstractButton {
                 }
             }
         }
+    }
+
+    private static void cell(GuiGraphics graphics, int x, int y, int right, int bottom, boolean lit) {
+        graphics.fill(x, y, right, bottom, lit ? MenuLook.STRONG : MenuLook.LINE);
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, lit ? MenuLook.CELL_HOVER : MenuLook.SIDE);
     }
 
     private void centered(GuiGraphics graphics, Font font, int x, int y, int width, int height, int color) {

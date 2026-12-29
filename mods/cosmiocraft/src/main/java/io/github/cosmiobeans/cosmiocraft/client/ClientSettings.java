@@ -5,8 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
  * CosmioCraft, Config): where the pack's music plays, whether the main menu, the pause menu and the loading screen are
- * the pack's and what they hold, where the chat and the oxygen display stand on the HUD, what the pack adds to the
- * chat, and whether windows take the dark look. The music's volume is the game's own Music slider.
+ * the pack's and what they hold, where the chat and the oxygen display stand on the HUD and how far its parts keep
+ * from the window's edge, what the pack adds to the chat, and whether windows take the dark look. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -19,11 +19,13 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue PACK_PAUSE_MENU;
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
     public static final ModConfigSpec.BooleanValue MUSIC_BUTTONS;
+    public static final ModConfigSpec.BooleanValue PAUSE_TIPS;
     public static final ModConfigSpec.BooleanValue MENU_BANDS;
     public static final ModConfigSpec.BooleanValue LOADING_SCREEN;
     public static final ModConfigSpec.BooleanValue WORLD_LOADING;
     public static final ModConfigSpec.BooleanValue CHAT_ABOVE_BARS;
     public static final ModConfigSpec.BooleanValue OXYGEN_ROW;
+    public static final ModConfigSpec.IntValue EDGE_MARGIN;
     public static final ModConfigSpec.BooleanValue ITEM_LINKS;
     public static final ModConfigSpec.BooleanValue UPDATE_NOTE;
     public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
@@ -69,13 +71,18 @@ public final class ClientSettings {
                         + "without the place and time and without the music buttons.")
                 .define("packPauseMenu", true);
         PAUSE_FACTS = builder
-                .comment("The pause menu names the place, the world's day and time, the local time, how long the session "
-                        + "has lasted, and the world or the server.")
+                .comment("The pause menu names the place, the world's day and time and the Overworld's sky, the local time, "
+                        + "how long the session has lasted and what was done in it, the world or the server, and what "
+                        + "the server tells of itself: its load, its pack, its next restart and its next backup.")
                 .define("facts", true);
         MUSIC_BUTTONS = builder
-                .comment("The pause menu has buttons for the music: Skip and Stop while a song plays, Play while none does. "
-                        + "With them, the music goes on while that menu is open in a world of one's own.")
+                .comment("The pause menu has buttons for the music: Skip and Stop while a song plays, Play while none does, "
+                        + "and in the Overworld one that turns the mix of the pack's tracks and the game's songs. With "
+                        + "them, the music goes on while that menu is open in a world of one's own.")
                 .define("musicButtons", true);
+        PAUSE_TIPS = builder
+                .comment("The pause menu shows one of the pack's tips at its top, another one every few seconds.")
+                .define("tips", true);
         builder.pop();
         builder.comment("The game's other menus and its loading screens.").push("gameMenus");
         MENU_BANDS = builder
@@ -100,6 +107,12 @@ public final class ClientSettings {
                 .comment("The oxygen left in a space suit of Northstar's is shown as a row above the food. Off, it stands "
                         + "right of the hotbar, where a held gun's picture covers it on a small screen.")
                 .define("oxygenRow", true);
+        EDGE_MARGIN = builder
+                .comment("How many pixels of the screen the parts at the window's edge stay from it: Jade's tooltip, the "
+                        + "notes that slide in at the top right, the effects and FTB Quests' pinned quests. 10 is the "
+                        + "room Xaero's minimap keeps, and a window of 1500 pixels or more in height gets more, as the "
+                        + "minimap does. 0: each stands where its mod or the game puts it.")
+                .defineInRange("edgeMargin", 10, 0, 48);
         builder.pop();
         builder.comment("What the pack adds to the chat.").push("chat");
         ITEM_LINKS = builder
