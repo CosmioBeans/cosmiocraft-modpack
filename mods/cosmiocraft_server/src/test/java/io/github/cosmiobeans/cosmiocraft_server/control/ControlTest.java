@@ -9,6 +9,7 @@ import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
 import io.github.cosmiobeans.cosmiocraft_server.health.LagWatch;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** control.json, release.json, the countdown, lag detection and the spawn setting. */
@@ -54,6 +55,19 @@ class ControlTest {
         assertEquals(new Countdown.Target("restart", RESTART), ControlFile.parse(
                 "{\"v\":1,\"restartAt\":1765400000}").target());
         assertNull(ControlFile.NONE.target());
+    }
+
+    @Test
+    void theScheduleNamesTheNextRestartAndTheNextBackup() {
+        assertEquals(Map.of(), ControlFile.NONE.schedule());
+        ControlFile planned = ControlFile.parse("{\"v\":1,\"restartAt\":1900000000,\"backupAt\":1900000600}");
+        assertEquals(1900000600L, planned.backupAt());
+        assertEquals(Map.of(ControlFile.RESTART_AT, 1900000000L, ControlFile.BACKUP_AT, 1900000600L), planned.schedule());
+        // A restart under way counts before the planned one, as in the ping; a stop is no restart.
+        ControlFile warned = ControlFile.parse(
+                "{\"v\":1,\"restartAt\":1900000000,\"warning\":{\"kind\":\"restart\",\"at\":1900000004}}");
+        assertEquals(Map.of(ControlFile.RESTART_AT, 1900000004L), warned.schedule());
+        assertEquals(Map.of(), ControlFile.parse("{\"v\":1,\"backupAt\":0}").schedule());
     }
 
     @Test

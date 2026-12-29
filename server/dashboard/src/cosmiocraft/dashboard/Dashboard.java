@@ -264,6 +264,7 @@ public final class Dashboard {
         timers.scheduleWithFixedDelay(safely(healthPage::sample), 5, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(healthPage::noteDisk), 15, 3600, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(worldPage::scheduledBackup), 90, 60, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(this::noteNextBackup), 20, 30, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> log.addKnownNames(players.knownNames())), 60, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> pack.status(true)), 20, 3600, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(tls::check), 10, 10, TimeUnit.MINUTES);
@@ -344,6 +345,15 @@ public final class Dashboard {
      * Error (a class missing after a half-replaced jar, memory used up for a moment) would do that as a
      * RuntimeException would.
      */
+    /** Keeps the next scheduled backup's time in control.json, where the mod reads it for the players' pause menu. */
+    private void noteNextBackup() {
+        try {
+            files.noteBackupAt(backups.nextAhead(System.currentTimeMillis()));
+        } catch (IOException e) {
+            System.err.println("dashboard: the next backup's time was not written: " + e);
+        }
+    }
+
     private static Runnable safely(Runnable r) {
         return () -> {
             try {

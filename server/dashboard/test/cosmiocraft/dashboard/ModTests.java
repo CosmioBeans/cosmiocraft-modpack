@@ -428,6 +428,16 @@ final class ModTests {
         same(true, written.get("maintenance"));
         same(new ServerFiles.Control(1_900_000_000_000L, true), files.control());
         yes(!Files.exists(file.resolveSibling("control.json.tmp")), "no temporary file is left");
+        yes(!written.containsKey("backupAt"), "no backup time without a schedule");
+        // The next scheduled backup's time is kept beside the plan, in whole seconds, and a change of the plan keeps it.
+        files.noteBackupAt(1_900_000_600_700L);
+        written = Json.object(Json.parse(Files.readString(file)));
+        same(1_900_000_600L, Json.number(written.get("backupAt")));
+        same(1_900_000_000L, Json.number(written.get("restartAt")));
+        files.updateControl(c -> c.withRestartAt(null));
+        same(new ServerFiles.Control(null, true, null, 1_900_000_600_000L), files.control());
+        files.noteBackupAt(null);
+        same(new ServerFiles.Control(null, true), files.control());
         files.writeControl(new ServerFiles.Control(null, false));
         written = Json.object(Json.parse(Files.readString(file)));
         yes(written.containsKey("restartAt") && written.get("restartAt") == null, "restartAt is written as null");

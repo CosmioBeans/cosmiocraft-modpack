@@ -410,9 +410,10 @@ console.
   `shareInStatus = true` under `[milestones]` in that file, the server adds the newest firsts, by player and party name,
   and the goals' scores to its status answer, and the app shows them on Home as **Milestones**. Anyone who can reach the
   server's port can read that answer, so the setting is off at first.
-- **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, and a stop or restart
-  under way. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the flag and the pack
-  version in the status ping. It never stops or restarts the server itself.
+- **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, a stop or restart under way,
+  and the next scheduled backup. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the
+  flag and the pack version in the status ping. The time until the planned restart and until the next backup also
+  reaches the players' games, whose pause menu shows both. It never stops or restarts the server itself.
 - **`requests/`**: the `/cosmiocraft` commands that need the dashboard, and its answers.
 
 ## Players and Logins

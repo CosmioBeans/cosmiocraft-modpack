@@ -12,7 +12,7 @@ every file it reads and writes, every event and every field.
 | `<server>/cosmiocraft/server-mod/state.json` | the mod, every 10 s | the dashboard | The server's state now |
 | `<server>/cosmiocraft/server-mod/rules.json` | the mod, when a rule changes | the dashboard | Every game rule, its value and its default |
 | `<server>/cosmiocraft/server-mod/addresses.json` | the mod | the mod | Each player name's addresses |
-| `<server>/cosmiocraft/server-mod/control.json` | the dashboard | the mod, every 5 s | A planned restart, the warning before a stop or restart, and the maintenance flag |
+| `<server>/cosmiocraft/server-mod/control.json` | the dashboard | the mod, every 5 s | A planned restart, the warning before a stop or restart, the maintenance flag and the next scheduled backup |
 | `<server>/cosmiocraft/server-mod/requests/<id>.json` | the mod | the dashboard, every second | A /cosmiocraft command for the dashboard |
 | `<server>/cosmiocraft/dashboard/answers/<id>-<n>.json` | the dashboard | the mod, every second | The dashboard's answers to a command |
 | `<server>/cosmiocraft/dashboard/running.json` | the dashboard, every 5 s | the mod, every 5 s | That the dashboard runs, and the backups' names |
@@ -31,7 +31,8 @@ server.properties). The world records travel with the world when it is copied or
 - UTF-8, JSON. Event files have one compact JSON object per line; the other files are indented.
 - Every object at the top of a file, and every event, has `"v"`: the major version of its format, now 1.
 - Times are ISO-8601 with milliseconds and the server's UTC offset, for example `2026-12-10T14:03:22.418-03:00`.
-  `restartAt` and `warning.at` in control.json and `restartAt` in the ping are the exception: Unix time in seconds.
+  `restartAt`, `warning.at` and `backupAt` in control.json and `restartAt` in the ping are the exception: Unix time in
+  seconds.
   The command files have Unix time in milliseconds (`time`, `at`), as the dashboard counts it.
 - A field whose value is unknown is written as `null`, not left out.
 - Player addresses are written as the server sees them, without port. A connection inside the same process (a
@@ -218,8 +219,8 @@ Rewritten every 10 s, and a last time when the server stops (then `stopped` is s
 - `tick` covers the whole server; `dimensions` gives each dimension's own times. `blockEntities` counts the block
   entities the dimension ticks.
 - `works` has the score of every fake holder `#<goal>` on the `cc_works` objective.
-- `control` is the control.json the mod last read (below); `warning` is there only while a stop or restart is under
-  way.
+- `control` is the control.json the mod last read (below); `warning` is there only while a stop or restart is under way,
+  and `backupAt` only while the dashboard names a scheduled backup ahead.
 - `pregen.tasks` holds the latest progress Chunky reported for each world since the server started.
 - `connections.held` lists logins the hold refused in the last 24 hours that no operator approved yet.
 - A state.json whose `time` is more than a minute old means the server is stopped, frozen or saving is paused
@@ -252,7 +253,8 @@ The dashboard writes it; the mod reads it every 5 s. A missing or unreadable fil
 planned and no maintenance.
 
 ```json
-{"v": 1, "restartAt": 1765400000, "maintenance": false, "warning": {"kind": "restart", "at": 1765400004}}
+{"v": 1, "restartAt": 1765400000, "maintenance": false, "warning": {"kind": "restart", "at": 1765400004},
+ "backupAt": 1765411200}
 ```
 
 - `restartAt`: when the dashboard will restart the server as planned, in Unix seconds, or null. It puts the time in
@@ -261,6 +263,15 @@ planned and no maintenance.
   `stop` or `restart`, `at` when it happens. A planned restart begins with such a warning, a few seconds after the
   plan's own time minus WARN_SECONDS, so for a moment both are there; the mod takes them as one restart.
 - `maintenance`: shown in the ping, so the app can say the server is in maintenance.
+- `backupAt`: when the dashboard's schedule makes the next backup, in Unix seconds. The field is left out without a
+  schedule and while a backup is due or under way; the dashboard looks every 30 seconds and writes the file only when
+  the time changed.
+
+The mod hands the two times ahead, `restartAt` (a restart under way, else the planned one) and `backupAt`, to the mod
+`cosmiocraft` on the same server, which sends each player how many seconds are left with its message of the server's
+tick times, every 5 seconds; the pause menu of the player's game shows them ([mods/README.md](../../README.md)). The two
+mods share no code for it: at the server's start this mod sends the other one the InterModComms message `schedule`, a
+`Supplier` of a `Map` with `restart_at` and `backup_at`, and a server without either mod goes without the lines.
 
 The mod counts down to the warning, else to the planned restart: a title and a chat line to every player, in each
 player's language, 10 and 5 minutes, 1 minute, 30 and 10 seconds before. A stop or restart first seen less than ten

@@ -264,6 +264,15 @@ public final class Backups {
     }
 
     /**
+     * When the next scheduled backup will be made, for telling the players: null when backups are only made by hand,
+     * and while one is due or under way.
+     */
+    public Long nextAhead(long now) {
+        Long due = nextDue(now);
+        return due == null || due <= now ? null : due;
+    }
+
+    /**
      * Makes a world backup. With the server running, saving is paused and the world written out first, and saving is
      * turned back on whatever happens. Returns the new backup.
      */

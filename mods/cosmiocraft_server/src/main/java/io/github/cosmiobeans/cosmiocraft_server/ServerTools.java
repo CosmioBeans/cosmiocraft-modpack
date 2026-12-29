@@ -32,6 +32,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -266,6 +267,15 @@ public final class ServerTools {
 
     public ControlFile control() {
         return control;
+    }
+
+    /**
+     * The next restart and the next scheduled backup as control.json has them now ({@link ControlFile#schedule()}):
+     * what the mod CosmioCraft asks for every few seconds, to tell each player's pause menu.
+     */
+    public static Map<String, Long> schedule() {
+        ServerTools tools = active;
+        return tools == null ? Map.of() : tools.control.schedule();
     }
 
     /** The pack version from release.json, or null when the file is missing. */
@@ -583,6 +593,9 @@ public final class ServerTools {
             warning.addProperty("kind", now2.warning().kind());
             warning.addProperty("at", now2.warning().at());
             controlJson.add("warning", warning);
+        }
+        if (now2.backupAt() != null) {
+            controlJson.addProperty("backupAt", now2.backupAt());
         }
         state.add("control", controlJson);
         state.add("pregen", pregen.json());

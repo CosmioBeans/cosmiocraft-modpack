@@ -3,23 +3,33 @@ package io.github.cosmiobeans.cosmiocraft_server.control;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * {@code <server>/cosmiocraft/server-mod/control.json}, which the dashboard writes:
  * {@code {"v":1, "restartAt": <epoch seconds or null>, "maintenance": <bool>, "warning": {"kind": "stop" or
- * "restart", "at": <epoch seconds>}}}. The warning is there while the dashboard waits WARN_SECONDS before a stop or
- * restart. A missing, unreadable or unknown-version file means no restart planned, no warning and no maintenance.
+ * "restart", "at": <epoch seconds>}, "backupAt": <epoch seconds>}}. The warning is there while the dashboard waits
+ * WARN_SECONDS before a stop or restart, and backupAt while a scheduled backup lies ahead. A missing, unreadable or
+ * unknown-version file means no restart planned, no warning, no maintenance and no backup known.
  */
-public record ControlFile(Long restartAt, boolean maintenance, Warning warning) {
+public record ControlFile(Long restartAt, boolean maintenance, Warning warning, Long backupAt) {
     public static final int FORMAT = 1;
-    public static final ControlFile NONE = new ControlFile(null, false, null);
+    public static final ControlFile NONE = new ControlFile(null, false, null, null);
+    /** The names of the times in {@link #schedule()}. */
+    public static final String RESTART_AT = "restart_at";
+    public static final String BACKUP_AT = "backup_at";
 
     /** A stop or restart the players are being warned about, and when it happens (epoch seconds). */
     public record Warning(String kind, long at) {
     }
 
     public ControlFile(Long restartAt, boolean maintenance) {
-        this(restartAt, maintenance, null);
+        this(restartAt, maintenance, null, null);
+    }
+
+    public ControlFile(Long restartAt, boolean maintenance, Warning warning) {
+        this(restartAt, maintenance, warning, null);
     }
 
     public static ControlFile parse(String text) {
@@ -43,7 +53,7 @@ public record ControlFile(Long restartAt, boolean maintenance, Warning warning) 
                 warning = new Warning(kind, at);
             }
         }
-        return new ControlFile(restartAt, on, warning);
+        return new ControlFile(restartAt, on, warning, positive(root.get("backupAt")));
     }
 
     /**
@@ -61,6 +71,22 @@ public record ControlFile(Long restartAt, boolean maintenance, Warning warning) 
     /** When the server restarts next, as the status ping tells it: a restart under way, else the planned one. */
     public Long nextRestart() {
         return warning != null && warning.kind().equals("restart") ? Long.valueOf(warning.at()) : restartAt;
+    }
+
+    /**
+     * The times a player's pause menu shows, for the pack's mod of both sides to send on: the next restart and the
+     * next scheduled backup, each in epoch seconds and left out when there is none.
+     */
+    public Map<String, Long> schedule() {
+        Map<String, Long> times = new HashMap<>();
+        Long restart = nextRestart();
+        if (restart != null) {
+            times.put(RESTART_AT, restart);
+        }
+        if (backupAt != null) {
+            times.put(BACKUP_AT, backupAt);
+        }
+        return Map.copyOf(times);
     }
 
     private static Long positive(JsonElement value) {

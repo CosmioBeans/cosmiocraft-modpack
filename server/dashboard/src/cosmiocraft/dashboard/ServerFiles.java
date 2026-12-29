@@ -21,7 +21,8 @@ import java.util.regex.Pattern;
 /**
  * The files of CosmioCraft server tools, a server-side mod, in {@code <server>/cosmiocraft/server-mod/}: state.json
  * (the server's state, rewritten every 10 s), the event files (read by {@link ModLog}) and control.json, which the
- * dashboard writes (a planned restart, the maintenance flag and the warning before a stop or restart; the mod reads it
+ * dashboard writes (a planned restart, the maintenance flag, the warning before a stop or restart and the next
+ * scheduled backup's time; the mod reads it
  * every 5 s and shows the players the countdown), and rules.json (the game rules with their defaults, rewritten when
  * one changes). The world's own records are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json.
  * Every file and event has "v", the version of its format: the dashboard reads version 1 and skips anything else.
@@ -81,26 +82,34 @@ public final class ServerFiles {
     }
 
     /**
-     * control.json: when the dashboard will restart the server (ms, or null), the maintenance flag, and the warning
-     * under way before a stop or restart (or null).
+     * control.json: when the dashboard will restart the server (ms, or null), the maintenance flag, the warning
+     * under way before a stop or restart (or null), and when the next scheduled backup is made (ms, or null).
      */
-    public record Control(Long restartAt, boolean maintenance, Warning warning) {
-        static final Control NONE = new Control(null, false, null);
+    public record Control(Long restartAt, boolean maintenance, Warning warning, Long backupAt) {
+        static final Control NONE = new Control(null, false, null, null);
 
         public Control(Long restartAt, boolean maintenance) {
-            this(restartAt, maintenance, null);
+            this(restartAt, maintenance, null, null);
+        }
+
+        public Control(Long restartAt, boolean maintenance, Warning warning) {
+            this(restartAt, maintenance, warning, null);
         }
 
         Control withRestartAt(Long at) {
-            return new Control(at, maintenance, warning);
+            return new Control(at, maintenance, warning, backupAt);
         }
 
         Control withMaintenance(boolean on) {
-            return new Control(restartAt, on, warning);
+            return new Control(restartAt, on, warning, backupAt);
         }
 
         Control withWarning(Warning w) {
-            return new Control(restartAt, maintenance, w);
+            return new Control(restartAt, maintenance, w, backupAt);
+        }
+
+        Control withBackupAt(Long at) {
+            return new Control(restartAt, maintenance, warning, at);
         }
     }
 
@@ -202,7 +211,18 @@ public final class ServerFiles {
         if (w.get("at") instanceof Number n && ("stop".equals(w.get("kind")) || "restart".equals(w.get("kind")))) {
             warning = new Warning((String) w.get("kind"), n.longValue() * 1000);
         }
-        return new Control(at, Boolean.TRUE.equals(json.get("maintenance")), warning);
+        Long backupAt = json.get("backupAt") instanceof Number n ? n.longValue() * 1000 : null;
+        return new Control(at, Boolean.TRUE.equals(json.get("maintenance")), warning, backupAt);
+    }
+
+    /**
+     * Puts the time of the next scheduled backup into control.json (ms, or null for none), where the mod reads it for
+     * the players. The file holds whole seconds. Without the mod's folder nothing is written: nobody would read it.
+     */
+    public void noteBackupAt(Long at) throws IOException {
+        if (!Files.isDirectory(folder)) return;
+        Long seconds = at == null ? null : Math.floorDiv(at, 1000) * 1000;
+        updateControl(c -> c.withBackupAt(seconds));
     }
 
     /**
@@ -228,6 +248,7 @@ public final class ServerFiles {
             w.put("at", Math.floorDiv(c.warning().at(), 1000));
             m.put("warning", w);
         }
+        if (c.backupAt() != null) m.put("backupAt", Math.floorDiv(c.backupAt(), 1000));
         Files.createDirectories(folder);
         Path file = folder.resolve("control.json");
         Path tmp = folder.resolve("control.json.tmp");
