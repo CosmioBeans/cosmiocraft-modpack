@@ -20,7 +20,8 @@ the CosmioCraft mod 0.2.32. The server and the games on it update together.
   which could end the game.
 - **The middle mouse button sorts the hotbar.** With the mouse over the hotbar, in any window, **Sort Inventory** puts
   the hotbar in order; it sorted the three rows above it before. The rows and the hotbar are sorted each by itself, so
-  no item goes from one to the other.
+  no item goes from one to the other. An item whose own window is open, such as a backpack or a filter in the hand,
+  stays in its place.
 - Over the list of an ME terminal, which the terminal keeps in order by itself, **Sort Inventory** leaves the player's
   inventory alone.
 
