@@ -86,6 +86,17 @@ class CommandChoicesTest {
     }
 
     @Test
+    void aWordTheSourceMayNotUseIsNotOffered() {
+        CommandDispatcher<Object> dispatcher = tree(new ArrayList<>());
+        dispatcher.register(LiteralArgumentBuilder.<Object>literal("gather").requires(source -> false)
+                .executes(c -> 1));
+        JsonObject answer = JsonParser.parseString(CommandChoices.answer(dispatcher, new Object(), "ga"))
+                .getAsJsonObject();
+        assertEquals(List.of("gamemode", "gamerule"), texts(answer));
+        assertEquals(2, answer.get("total").getAsInt());
+    }
+
+    @Test
     void aPartOfAWordOffersTheWordsThatStartWithIt() {
         JsonObject answer = ask("game");
         assertEquals(List.of("gamemode", "gamerule"), texts(answer));

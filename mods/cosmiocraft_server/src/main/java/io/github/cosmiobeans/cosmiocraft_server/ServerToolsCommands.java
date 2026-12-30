@@ -35,7 +35,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 /**
- * {@code /cosmiocraft}, for operators (permission level 3): the server's state, stops and restarts, backups, the
+ * {@code /cosmiocraft}, for operators (permission level 3) but for {@code week}, this week's quests, which every player
+ * can ask for: the server's state, stops and restarts, backups, the
  * maintenance flag, the pack version and the dashboard's logbook, plus {@code approve} for a held login and
  * {@code settings reload} for a changed server.properties, which the mod does itself, and {@code choices} for the
  * dashboard's console, which is the console's alone. Everything else that changes the server goes to the server
@@ -62,6 +63,9 @@ public final class ServerToolsCommands {
         dispatcher.register(Commands.literal("cosmiocraft")
                 .executes(c -> help(c.getSource()))
                 .then(op("help").executes(c -> help(c.getSource())))
+                .then(Commands.literal("week")
+                        .requires(CommandSourceStack::isPlayer)
+                        .executes(c -> week(tools, c.getSource().getPlayerOrException())))
                 .then(op("status").executes(c -> status(tools, c.getSource())))
                 .then(op("restart")
                         .executes(c -> request(tools, c, "restart", when("now")))
@@ -161,6 +165,11 @@ public final class ServerToolsCommands {
         for (String command : HELP) {
             source.sendSuccess(() -> Component.literal(Translations.text(language, "help." + command)), false);
         }
+        return 1;
+    }
+
+    private static int week(ServerTools tools, ServerPlayer player) {
+        player.sendSystemMessage(tools.week.answer(player));
         return 1;
     }
 

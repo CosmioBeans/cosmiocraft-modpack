@@ -6,6 +6,8 @@
                                              to run the dashboard from the source: java ... Main --web server/dashboard/web
     tools/build-dashboard.py --texts         only check the page's language files, and list the texts each language
                                              still has in English
+    tools/build-dashboard.py --live FOLDER   compile it and try it on the running server in FOLDER: LiveRun.java in the
+                                             tests, for the local test server (mods/scripts/testserver.ps1 -Dashboard)
 
 It compiles server/dashboard/src for Java 21 with javac (from a JDK 21 or newer, on PATH or in JAVA_HOME), runs the
 tests in server/dashboard/test, and downloads the fonts pinned in server/dashboard/fonts.json into downloads/
@@ -634,11 +636,16 @@ def sources(folder):
     return sorted(out)
 
 
-def compile_and_test(javac, java, work):
+def compile_all(javac, work):
     classes, tests = os.path.join(work, "classes"), os.path.join(work, "tests")
     flags = ["--release", str(JAVA_RELEASE), "-Xlint:all,-serial", "-Werror", "-encoding", "UTF-8"]
     run([javac, *flags, "-d", classes, *sources(os.path.join(HERE, "src"))], "compiling the dashboard")
     run([javac, *flags, "-cp", classes, "-d", tests, *sources(os.path.join(HERE, "test"))], "compiling its tests")
+    return classes, tests
+
+
+def compile_and_test(javac, java, work):
+    classes, tests = compile_all(javac, work)
     run([java, "-cp", os.pathsep.join([classes, tests]), "cosmiocraft.dashboard.Tests"], "its tests", show=True)
     return classes
 
@@ -808,6 +815,16 @@ def main():
         texts_or_exit(verbose=True)
         print("The dashboard's texts are in order.")
         return
+    if args[:1] == ["--live"] and len(args) == 2:
+        try:
+            javac, java = find_jdk()
+        except NoJdk as e:
+            sys.exit(f"Not building: {e}.")
+        with tempfile.TemporaryDirectory(prefix="dashboard-") as work:
+            # Not from the server folder: the dashboard refuses to run there (Main.java).
+            r = subprocess.run([java, "-cp", os.pathsep.join(compile_all(javac, work)), "cosmiocraft.dashboard.LiveRun",
+                                os.path.abspath(args[1])], cwd=work)
+        sys.exit(r.returncode)
     out = os.path.join(ROOT, "dist", "dashboard.jar")
     if args[:1] == ["--out"] and len(args) == 2:
         out = os.path.abspath(args[1])

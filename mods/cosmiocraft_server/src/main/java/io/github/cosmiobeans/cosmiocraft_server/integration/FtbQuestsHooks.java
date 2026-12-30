@@ -5,11 +5,14 @@ import dev.architectury.event.EventResult;
 import dev.ftb.mods.ftbquests.events.ObjectCompletedEvent;
 import dev.ftb.mods.ftbquests.quest.BaseQuestFile;
 import dev.ftb.mods.ftbquests.quest.Chapter;
+import dev.ftb.mods.ftbquests.quest.Quest;
+import dev.ftb.mods.ftbquests.quest.QuestObject;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.translation.TranslationKey;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
 import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
 import io.github.cosmiobeans.cosmiocraft_server.Translations;
+import io.github.cosmiobeans.cosmiocraft_server.world.WeekQuests;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +34,7 @@ public final class FtbQuestsHooks {
         ServerTools tools = ServerTools.active();
         if (tools != null) {
             tools.milestones.setChapterTitles(FtbQuestsHooks::titleById);
+            tools.week.setBook(new Book());
         }
         if (registered) {
             return;
@@ -40,6 +44,15 @@ public final class FtbQuestsHooks {
             if (event.getData().getFile().isServerSide() && ServerToolsConfig.LOG_OPTIONAL_MOD_EVENTS.get()) {
                 LOGGER.info("FTB Quests: team {} completed quest {} at {}", event.getData().getTeamId(),
                         event.getQuest().getCodeString(), event.getTime().toInstant());
+            }
+            try {
+                ServerTools current = ServerTools.active();
+                if (current != null && event.getData().getFile().isServerSide()) {
+                    current.week.onQuest(event.getQuest().getCodeString(), event.getData().getTeamId().toString(),
+                            event.getOnlineMembers());
+                }
+            } catch (RuntimeException e) {
+                LOGGER.warn("CosmioCraft server tools: looking at a finished quest failed", e);
             }
             return EventResult.pass();
         });
@@ -70,7 +83,7 @@ public final class FtbQuestsHooks {
     }
 
     private static String englishTitle(Chapter chapter) {
-        String title = chapterTitle(chapter, Translations.FALLBACK);
+        String title = title(chapter, Translations.FALLBACK);
         return title != null ? title : clean(chapter.getTitle().getString());
     }
 
@@ -81,13 +94,13 @@ public final class FtbQuestsHooks {
             return null;
         }
         long id = QuestObjectBase.parseCodeString(codeString);
-        return file.getBase(id) instanceof Chapter chapter ? chapterTitle(chapter, language) : null;
+        return file.getBase(id) instanceof Chapter chapter ? title(chapter, language) : null;
     }
 
-    private static String chapterTitle(Chapter chapter, String language) {
+    private static String title(QuestObject object, String language) {
         try {
-            return chapter.getQuestFile().getTranslationManager()
-                    .getStringTranslation(chapter, language.toLowerCase(java.util.Locale.ROOT), TranslationKey.TITLE)
+            return object.getQuestFile().getTranslationManager()
+                    .getStringTranslation(object, language.toLowerCase(java.util.Locale.ROOT), TranslationKey.TITLE)
                     .map(FtbQuestsHooks::clean)
                     .filter(text -> !text.isBlank())
                     .orElse(null);
@@ -100,6 +113,41 @@ public final class FtbQuestsHooks {
     private static String clean(String text) {
         String plain = ChatFormatting.stripFormatting(text);
         return plain == null ? "" : plain.replaceAll("&[0-9a-fk-or]", "").trim();
+    }
+
+    /** What this week's quests ask the quest book. */
+    private static final class Book implements WeekQuests.Book {
+        @Override
+        public List<String> open(List<String> chapterIds) {
+            BaseQuestFile file = ServerQuestFiles.current();
+            if (file == null) {
+                return List.of();
+            }
+            return chapterIds.stream()
+                    .map(id -> file.getBase(QuestObjectBase.parseCodeString(id)))
+                    .filter(Chapter.class::isInstance)
+                    .flatMap(chapter -> ((Chapter) chapter).getQuests().stream())
+                    .filter(Quest::canBeRepeated)
+                    .filter(quest -> file.getAllTeamData().stream().anyMatch(team ->
+                            team.areDependenciesComplete(quest)))
+                    .map(quest -> quest.getCodeString())
+                    .toList();
+        }
+
+        @Override
+        public String title(String quest, String language) {
+            BaseQuestFile file = ServerQuestFiles.current();
+            if (file == null || !(file.getBase(QuestObjectBase.parseCodeString(quest)) instanceof Quest found)) {
+                return null;
+            }
+            String title = FtbQuestsHooks.title(found, language);
+            return title != null ? title : FtbQuestsHooks.title(found, Translations.FALLBACK);
+        }
+
+        @Override
+        public String party(ServerPlayer player) {
+            return ServerQuestFiles.current().getOrCreateTeamData(player).getTeamId().toString();
+        }
     }
 
     /** The server's quest file, behind its own class so nothing loads it before FTB Quests is there. */

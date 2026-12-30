@@ -32,6 +32,9 @@ public final class ServerToolsConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> WORKS_THRESHOLDS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> WORKS_GOAL_THRESHOLDS;
 
+    public static final ModConfigSpec.BooleanValue WEEK;
+    public static final ModConfigSpec.IntValue WEEK_LEVELS;
+
     public static final ModConfigSpec.BooleanValue PREGEN_PAUSE;
 
     public static final ModConfigSpec.IntValue LAG_MILLISECONDS;
@@ -118,6 +121,16 @@ public final class ServerToolsConfig {
                 .comment("Thresholds for single goals, as goal=score,score; for example titanium=50,100,200.")
                 .defineListAllowEmpty("goalThresholds", List.of(), () -> "goal=100",
                         o -> o instanceof String s && s.matches("[^=\\s]+=\\d+(,\\d+)*"));
+        builder.pop();
+
+        builder.comment("This week's quests: three of the quest book's repeatable quests, others every Monday").push("week");
+        WEEK = builder
+                .comment("Picks a boss rematch, a hunt and a delivery that some party can already do, and tells each",
+                        "player at the first join of a day which of them the party has left.")
+                .define("enabled", true);
+        WEEK_LEVELS = builder
+                .comment("Experience levels for each player of a party online when it first finishes one of them.")
+                .defineInRange("extraLevels", 5, 0, 100);
         builder.pop();
 
         builder.comment("Pregeneration with Chunky").push("pregeneration");

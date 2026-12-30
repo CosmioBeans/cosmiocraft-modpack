@@ -7,7 +7,8 @@
     1. Installs the test server first if needed (setup-testserver.ps1).
     2. Builds the jars with Gradle (gradlew assemble), unless -SkipBuild.
     3. Empties the server's mods folder and copies in the built jars, plus any -Extras from the CosmioCraft pack's
-       downloads folder, each checked against the SHA-512 in the pack's pack/mods.json.
+       downloads folder, each checked against the SHA-512 in the pack's pack/mods.json. With FTB Quests among them,
+       the quest book is built from pack/quests and put in place of the server's.
     4. Starts the server, waits for "Done", runs each -Commands entry through RCON and prints the answers.
     5. Waits -HoldSeconds (for example to join with gradlew :cosmiocraft:runClient), then stops the server.
     6. Copies the console output, latest.log, debug.log, any new crash report and the RCON answers into
@@ -38,6 +39,10 @@
 .PARAMETER FreshWorld
     Delete the test world first, so the server makes a new one.
 
+.PARAMETER Dashboard
+    After the commands, try the server dashboard on the running server: tools/build-dashboard.py --live. It needs
+    Python and a JDK 21 or newer; the one in -Tools is used.
+
 .PARAMETER HoldSeconds
     Seconds to keep the server running after the commands. Default 0.
 
@@ -64,6 +69,9 @@
     .\scripts\testserver.ps1 -SkipBuild -Mods cosmiocraft_server -FreshWorld
 
 .EXAMPLE
+    .\scripts\testserver.ps1 -Extras chunky,ftb-quests -Dashboard
+
+.EXAMPLE
     .\scripts\testserver.ps1 -ServerSet -Java 'C:\Program Files\Java\jdk-25\bin\java.exe' -TimeoutSeconds 1500
 #>
 [CmdletBinding()]
@@ -74,6 +82,7 @@ param(
     [string[]]$Mods = @('cosmiocraft_server', 'cosmiocraft'),
     [switch]$SkipBuild,
     [switch]$FreshWorld,
+    [switch]$Dashboard,
     [int]$HoldSeconds = 0,
     [int]$TimeoutSeconds = 600,
     [string]$Tools,
@@ -225,6 +234,15 @@ if ($Extras.Count -gt 0 -or $ServerSet) {
         Copy-Item -LiteralPath $file -Destination $modsFolder
         $installed.Add($entry.filename)
     }
+    if ($chosen.Contains('ftb-quests')) {
+        # The quest book of this checkout, as an update would put it there.
+        & python (Join-Path $paths.Pack 'tools\build-quests.py')
+        if ($LASTEXITCODE -ne 0) { throw 'The quest book was not built.' }
+        $book = Join-Path $server 'config\ftbquests\quests'
+        if (Test-Path -LiteralPath $book) { Remove-Item -LiteralPath $book -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $book) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $paths.Pack 'dist\quests') -Destination $book -Recurse
+    }
 }
 Write-Host ('Mods: ' + ($installed -join ', '))
 
@@ -301,6 +319,22 @@ try {
             Write-Host $text
             if ($answer -match '^(Unknown or incomplete command|Error executing)') {
                 $failures.Add("The command '$line' failed.")
+            }
+        }
+
+        if ($Dashboard) {
+            $previousJavaHome = $env:JAVA_HOME
+            $previousPreference = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+                if (Test-Path -LiteralPath (Join-Path $paths.Jdk 'bin\java.exe')) { $env:JAVA_HOME = $paths.Jdk }
+                & python (Join-Path $paths.Pack 'tools\build-dashboard.py') --live $server 2>&1 |
+                    ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $runFolder 'dashboard.log') |
+                    ForEach-Object { Write-Host $_ }
+                if ($LASTEXITCODE -ne 0) { $failures.Add('The dashboard on the running server failed a check.') }
+            } finally {
+                $env:JAVA_HOME = $previousJavaHome
+                $ErrorActionPreference = $previousPreference
             }
         }
 

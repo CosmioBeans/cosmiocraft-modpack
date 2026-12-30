@@ -22,6 +22,7 @@ import io.github.cosmiobeans.cosmiocraft_server.world.CommonWorks;
 import io.github.cosmiobeans.cosmiocraft_server.world.Milestones;
 import io.github.cosmiobeans.cosmiocraft_server.world.Pregen;
 import io.github.cosmiobeans.cosmiocraft_server.world.RulesFile;
+import io.github.cosmiobeans.cosmiocraft_server.world.WeekQuests;
 import io.github.cosmiobeans.cosmiocraft_server.world.WorldCertificate;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -77,6 +78,7 @@ public final class ServerTools {
     public final Connections connections;
     public final Milestones milestones;
     public final CommonWorks works;
+    public final WeekQuests week;
     public final Health health;
     private final JoinTimes joinTimes = new JoinTimes();
     public final Pregen pregen;
@@ -109,6 +111,7 @@ public final class ServerTools {
         this.connections = new Connections(this);
         this.milestones = new Milestones(this);
         this.works = new CommonWorks(this);
+        this.week = new WeekQuests(this);
         this.health = new Health(this);
         this.pregen = new Pregen(this);
         this.rules = new RulesFile(this);
@@ -165,6 +168,7 @@ public final class ServerTools {
                 tools.joinTimes.joined(player.getUUID(), player.getGameProfile().getName(), Instant.now(),
                         System.nanoTime());
                 tools.milestones.onJoin(player);
+                tools.week.onJoin(player, Instant.now());
             }
         }));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> safely("a leave", () -> {
@@ -316,6 +320,7 @@ public final class ServerTools {
         // A startup read, before any player can join: the world's own records.
         milestones.load(ModPaths.worldRecords(world));
         works.load(ModPaths.worldRecords(world));
+        week.load(ModPaths.worldRecords(world));
         updateStatusField();
         writer.submit(dashboard::clearOld);
     }
@@ -393,6 +398,7 @@ public final class ServerTools {
         // The server has saved; write what is pending even if saving was paused.
         milestones.flush(true);
         works.flush(true);
+        week.flush();
         connections.flush(true);
         JsonObject state = finalState != null ? finalState : new JsonObject();
         finalState = null;
@@ -479,11 +485,13 @@ public final class ServerTools {
         pregen.poll();
         health.checkLag(current, now);
         works.poll(current, now);
+        week.poll(now);
         milestones.tick(current, now);
         countdown(current, now);
         if (!savingPaused) {
             milestones.flush(false);
             works.flush(false);
+            week.flush();
             connections.flush(false);
             rules.poll(current, now);
         }

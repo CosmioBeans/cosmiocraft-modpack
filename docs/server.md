@@ -173,6 +173,8 @@ RCON:
 | `/cosmiocraft update` | Installed and newest pack versions, and how to update |
 | `/cosmiocraft logbook [count]` | The dashboard's latest actions (1 to 50) |
 
+`/cosmiocraft week` is for every player: it names this week's quests that the party has not done yet.
+
 `/cosmiocraft` alone lists them; from the console or RCON, answers go to the server log. Only
 `/cosmiocraft settings reload` and `/cosmiocraft approve <name> [<address>]` work without the dashboard (see
 [With CosmioCraft Server Tools](#with-cosmiocraft-server-tools)).
@@ -410,6 +412,10 @@ console.
   `shareInStatus = true` under `[milestones]` in that file, the server adds the newest firsts, by player and party name,
   and the goals' scores to its status answer, and the app shows them on Home as **Milestones**. Anyone who can reach the
   server's port can read that answer, so the setting is off at first.
+- **`week.json`** in `<world>/cosmiocraft/`: this week's quests. Every Monday the mod picks a boss rematch, a hunt and a
+  delivery out of the quest book's repeatable quests that some party can already do. A party gets five extra levels the
+  first time it finishes each, and a player's first join of a day names those that are left. `enabled` and
+  `extraLevels` under `[week]` in `config/cosmiocraft_server-common.toml` change that.
 - **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, a stop or restart under way,
   and the next scheduled backup. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the
   flag and the pack version in the status ping. The time until the planned restart and until the next backup also
@@ -644,7 +650,7 @@ delete `world-before-restore`.
 | `cosmiocraft/pending/` | A waiting update: the release, its checked files, and `ready`, written last |
 | `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid`, and under it a line that tells the process from a later one with the same id (`lock.takeover` for a moment while one takes over a stale lock) |
 | `cosmiocraft/server-mod/` | [CosmioCraft server tools'](#with-cosmiocraft-server-tools) files, including `addresses.json` |
-| `world/cosmiocraft/` | CosmioCraft server tools' records for the world (`world.json`, `records.json`, `works.json`, `players.json`), kept in world backups |
+| `world/cosmiocraft/` | CosmioCraft server tools' records for the world (`world.json`, `records.json`, `works.json`, `week.json`, `players.json`), kept in world backups |
 | `world/cosmiocraft-world.json` | The world's id, written by the dashboard |
 | `tacz/` | Timeless and Classics Zero's gun packs: the release's (listed in `cosmiocraft/state`) and any added by hand; TaCZ writes its own default pack in `tacz_default_gun/` |
 | `user_jvm_args.txt` | The server's memory and Java settings |

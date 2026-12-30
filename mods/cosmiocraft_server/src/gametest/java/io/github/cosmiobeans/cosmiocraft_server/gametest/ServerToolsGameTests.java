@@ -10,11 +10,13 @@ import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
 import io.github.cosmiobeans.cosmiocraft_server.Translations;
 import io.github.cosmiobeans.cosmiocraft_server.files.EventLog;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
+import io.github.cosmiobeans.cosmiocraft_server.world.WeekQuests;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.lang.reflect.Method;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -230,6 +232,7 @@ public final class ServerToolsGameTests {
         JsonObject own = choices(helper, server, "cosmiocraft ");
         helper.assertTrue(choiceTexts(own).contains("restart"), "the mod's own commands: " + own);
         helper.assertFalse(choiceTexts(own).contains("choices"), "the asking command is offered: " + own);
+        helper.assertFalse(choiceTexts(own).contains("week"), "a player's command is offered: " + own);
 
         JsonObject times = choices(helper, server, "time set ");
         helper.assertTrue(choiceTexts(times).contains("noon"), "for a time: " + times);
@@ -288,6 +291,57 @@ public final class ServerToolsGameTests {
             helper.assertTrue(join != null && Json.string(join, "time").equals(Json.string(time, "time")),
                     "the times of the join and of its timing differ");
         });
+    }
+
+    /**
+     * This week's quests with a book of three: the answer names them, the first time a party finishes one its players
+     * get the levels, the second time nothing, and a finished one is no longer named.
+     */
+    @GameTest(template = "empty")
+    public static void aQuestOfTheWeekGivesLevelsOnce(GameTestHelper helper) {
+        ServerTools tools = ServerTools.active();
+        MinecraftServer server = helper.getLevel().getServer();
+        WeekQuests week = new WeekQuests(tools);
+        week.setBook(new WeekQuests.Book() {
+            @Override
+            public List<String> open(List<String> chapterIds) {
+                return List.of("Quest" + chapterIds.get(0));
+            }
+
+            @Override
+            public String title(String quest, String language) {
+                return "Title of " + quest;
+            }
+
+            @Override
+            public String party(ServerPlayer player) {
+                return "party";
+            }
+        });
+        week.poll(Instant.now());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            // The ids of the chapters boss_rematches, bounties and supply_runs, as the quest book has them.
+            List<String> quests = List.of("Quest2BC2F0C74BF78F10", "Quest0262E0F0816C0EF8", "Quest0773063AA0D049BF");
+            String all = week.answer(player).getString();
+            quests.forEach(quest -> helper.assertTrue(all.contains("Title of " + quest), quest + " in: " + all));
+            int before = player.experienceLevel;
+            week.onQuest(quests.get(0), "party", List.of(player));
+            helper.assertTrue(player.experienceLevel == before + ServerToolsConfig.WEEK_LEVELS.get(),
+                    "levels after the first time: " + player.experienceLevel);
+            week.onQuest(quests.get(0), "party", List.of(player));
+            week.onQuest("another", "party", List.of(player));
+            helper.assertTrue(player.experienceLevel == before + ServerToolsConfig.WEEK_LEVELS.get(),
+                    "levels given twice: " + player.experienceLevel);
+            helper.assertFalse(week.answer(player).getString().contains(quests.get(0)), "a finished quest is named");
+            week.onQuest(quests.get(1), "party", List.of());
+            week.onQuest(quests.get(2), "party", List.of());
+            helper.assertTrue(week.answer(player).getString().equals(Translations.text("en_us", "week.none")),
+                    "with none left: " + week.answer(player).getString());
+        } finally {
+            server.getPlayerList().remove(player);
+        }
+        helper.succeed();
     }
 
     /** Runs a task on the mod's writer thread and waits for it, as the mod's own timers would. */

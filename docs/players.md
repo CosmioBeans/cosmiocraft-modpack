@@ -249,6 +249,9 @@ tracks, their licenses and the settings.
   open. Under it, **Milestones** lists the Common Works goals with their scores and the newest server firsts (who was
   first in a world, first to earn an advancement, the first party to complete a quest chapter), on a server whose
   operator shares them; on other servers the panel is not there.
+- **This week's quests.** Every Monday the server picks three quests that can be done again: a boss rematch, a hunt and
+  a delivery. The first time a party finishes one, each of its players online gets extra levels. The first join of a day
+  names the ones that are left, and `/cosmiocraft week` does at any time.
 - **Links in the chat.** A web address in a message (a word that starts with `http://`, `https://` or `www.`) is a link
   for everyone, underlined in green. A click asks before it opens the page, and the link's text is always the address it
   opens. **Web Links** and **Prompt on Links**, under Chat Settings in the game's options, switch the links and the

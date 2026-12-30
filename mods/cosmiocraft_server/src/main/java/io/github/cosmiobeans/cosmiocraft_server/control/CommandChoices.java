@@ -12,8 +12,10 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -69,9 +71,12 @@ public final class CommandChoices {
         ParseResults<S> parse = dispatcher.parse(new StringReader(typed), source);
         Suggestions all = suggestions(dispatcher, parse, typed.length());
         String before = typed.substring(0, Math.min(typed.length(), all.getRange().getStart()));
+        Set<String> refused = refused(source, parse, typed.length());
         List<Suggestion> list = new ArrayList<>();
         for (Suggestion suggestion : all.getList()) {
-            if (!hidden.test(before + suggestion.getText())) list.add(suggestion);
+            if (!refused.contains(suggestion.getText()) && !hidden.test(before + suggestion.getText())) {
+                list.add(suggestion);
+            }
         }
         Suggestions found = new Suggestions(all.getRange(), list);
 
@@ -125,6 +130,22 @@ public final class CommandChoices {
             // A command whose choices fail or take long has none here; the game's chat shows none then either.
         }
         return Suggestions.empty().join();
+    }
+
+    /**
+     * The words at the cursor that the source may not use, such as a command for players alone at the console: the
+     * command tree offers them all the same, since a player's game gets a tree without them.
+     */
+    private static <S> Set<String> refused(S source, ParseResults<S> parse, int cursor) {
+        Set<String> words = new HashSet<>();
+        try {
+            for (CommandNode<S> next : parse.getContext().findSuggestionContext(cursor).parent.getChildren()) {
+                if (next instanceof LiteralCommandNode && !next.canUse(source)) words.add(next.getName());
+            }
+        } catch (RuntimeException e) {
+            // No place in the tree for this cursor: nothing is offered there either.
+        }
+        return words;
     }
 
     /** What may follow at the cursor that is no fixed word: {@code <targets> [<reason>]}. */

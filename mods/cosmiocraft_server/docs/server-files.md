@@ -21,6 +21,7 @@ every file it reads and writes, every event and every field.
 | `<world>/cosmiocraft/world.json` | the mod, once | anyone | The world's birth certificate |
 | `<world>/cosmiocraft/records.json` | the mod | the mod, anyone | Server firsts and quest chapter completions |
 | `<world>/cosmiocraft/works.json` | the mod | the mod, anyone | When each Common Works goal passed each threshold |
+| `<world>/cosmiocraft/week.json` | the mod | the mod | This week's quests and the parties that have done them |
 | `<world>/cosmiocraft/players.json` | the mod | the mod | When each player last left |
 
 `<server>` is the server's folder (the game directory) and `<world>` is the world folder (`level-name` in
@@ -382,6 +383,22 @@ Written once, the first time the server starts a world with this mod; never chan
 players.json gives the "since the last session" line: when a player joins, one chat line in their language lists
 up to three firsts and chapter completions since they last left.
 
+## week.json
+
+```json
+{"v": 1, "week": "2026-12-28",
+ "picks": {"REMATCH": "1A2B3C4D5E6F7081", "HUNT": "...", "DELIVERY": "..."}, "before": {"HUNT": "..."},
+ "done": {"1A2B3C4D5E6F7081": ["<party id>"]}, "told": {"<player id>": "2026-12-30"}}
+```
+
+This week's quests, with FTB Quests: a boss rematch, a hunt and a delivery (a supply run or a Common Works hand-in) out
+of the quest book's repeatable quests. A week is named by its Monday, in the server's time zone. A quest is picked only
+when some party has done what it needs, so on a new server a kind stays empty until then; the mod looks once a minute.
+`before` has last week's quests, which are not picked again while there is another. The first time a party finishes one,
+each of its players online gets the levels of `week.extraLevels` and a line in the chat. A player is told what the
+party has left at the first join of a day (`told`) and by `/cosmiocraft week`, the one `/cosmiocraft` command that every
+player can use. The chapters are named by their keys in `pack/quests` (`WeekPicks.Kind`).
+
 ## Settings
 
 `<server>/config/cosmiocraft_server-common.toml` (COMMON settings, read by the server only):
@@ -405,6 +422,8 @@ up to three firsts and chapter completions since they last left.
 | `milestones.shareInStatus` | false | Adds the newest firsts, by name, and the Common Works scores to the status ping, where the app shows them on Home; anyone who can reach the port can read them |
 | `commonWorks.thresholds` | [100, 250, 500, 1000, 2500] | Thresholds of every goal |
 | `commonWorks.goalThresholds` | [] | Thresholds of single goals, as `goal=50,100,200` |
+| `week.enabled` | true | Picks this week's quests and tells the players |
+| `week.extraLevels` | 5 | Levels for each player of a party online when it first finishes one of them |
 | `pregeneration.pauseWhilePlayersOnline` | true | Pauses Chunky while players are online |
 | `health.lagMilliseconds` | 50 | Mean milliseconds per tick above which a dimension lags |
 | `health.lagSeconds` | 10 | Seconds of lag before a `lag` event |

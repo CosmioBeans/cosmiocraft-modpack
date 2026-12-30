@@ -106,6 +106,9 @@ The looks, and when each is due:
   that is light.
 - **The local test server with the server's whole set** (`mods\scripts\testserver.ps1 -ServerSet`), after a change
   to the mods' data: loot tables rolled, recipes and commands tried, the log read for errors.
+- **The dashboard on the running test server** (`mods\scripts\testserver.ps1 -Extras chunky,ftb-quests -Dashboard`),
+  after a change to the dashboard's Java code or to the server mod, and before a release: its own tests answer for the
+  game, and here the game answers.
 - **The dashboard's pages in a browser** on a test server folder, after a change to a page or to what it is sent
   ([The Server Dashboard](#the-server-dashboard)).
 - **The app's screens**, after a change to a screen: `npm run pages` in `app/` shows them in a browser on a made-up
