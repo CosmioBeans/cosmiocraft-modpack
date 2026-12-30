@@ -23,7 +23,7 @@ storage_travel = [
   "chests", "backpack", "upgrade_base", "pickup", "magnet", "feeding", "crafting", "iron_backpack", "gold_backpack",
   "diamond_backpack", "netherite_backpack", "stack_upgrade", "ender_chest", "waystone", "warp_stone",
   "own_waystone", "sharestone", "return_scroll", "rails", "sleeping_bag", "hammock", "saddle", "boat_goat",
-  "storage_chest", "storage_tiers", "storage_stack", "storage_hopper", "storage_controller",
+  "storage_chest", "storage_tiers", "storage_stack", "storage_hopper", "storage_controller", "mob_catcher",
 ]
 gear_combat = [
   "swing", "pick_a_weapon", "diamond_weapon", "netherite_weapon", "runic", "unique", "bow", "crossbow", "artifact",

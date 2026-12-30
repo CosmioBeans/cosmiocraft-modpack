@@ -3,6 +3,15 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.20] - 2026-12-30
+
+- **The version in the launcher stays right.** The name of the pack's installation, such as "CosmioCraft 1.13.0", could
+  stay at an earlier version with SKlauncher: open during an update, it writes its own list of installations back. The
+  app corrects the name the next time Home shows and the launcher is closed. A name of the player's own stays.
+- **An open SKlauncher is seen in every form.** On Windows the app saw only the one its setup installs, and now also a
+  downloaded jar or program in any folder. An update asks to close it first, as before.
+- The green square of a chosen option is centered together with its label.
+
 ## [0.7.19] - 2026-12-30
 
 - **Set Up** says that the pack also plays without a server, whose address can be entered later on Home, and, after an

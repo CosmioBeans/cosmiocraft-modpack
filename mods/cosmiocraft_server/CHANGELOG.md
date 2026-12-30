@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.12
+
+- A join and its timing have the same time in the event files (`join` and `join-time`): both use the moment of the join.
+  They read the clock one after the other before and could be a millisecond apart.
+
 ## 0.3.11
 
 - Three quests of the week, with FTB Quests (`world/WeekPicks`, `world/WeekQuests`): every Monday a boss rematch, a hunt

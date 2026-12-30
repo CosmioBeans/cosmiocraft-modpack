@@ -11,6 +11,27 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.13.0 (2026-12-30)
+
+With the server tools 0.3.12.
+
+- **Added** (Players): Footsteps differ by block, pace and boots (The Sound of Walking); F10 opens the settings.
+  [1.13.0]
+- **Added** (Players): Rain has its own sound on metal, glass, leaves, wool, water and lava (Cool Rain Reforged).
+  [1.13.0]
+- **Added** (Players): Water and lava that drip are heard where they land (Drip Sounds). [1.13.0]
+- **Added** (Players): More sounds play at the same time (Raise Sound Limit Simplified). [1.13.0]
+- **Added** (Players): Players are seen eating, drinking, reading a map, climbing and rowing (Not Enough Animations).
+  [1.13.0]
+- **Added** (Players): Doors, gates, levers and buttons turn smoothly, and lanterns swing (Fancy World Animations).
+  [1.13.0]
+- **Added** (Players): An optional quest, Mob Catcher, for the backpack upgrade of that name. [1.13.0]
+- **Added** (Servers): Cool Rain Reforged runs on the server too. [1.13.0]
+- **Fixed** (Servers): The square of a chosen option on the dashboard is centered together with its label. [1.13.0]
+- **Fixed** (Servers): A join and its timing have the same time in the server tools' event files. [1.13.0]
+- **Added** (Contributors): A check fails for a mod for players' games only whose tags a server would have to send.
+  [1.13.0]
+
 ### Pack 1.12.9 (2026-12-30)
 
 With the CosmioCraft mod 0.2.31 and the server tools 0.3.11.
@@ -429,6 +450,13 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 
 ## The App
 
+### App 0.7.20 (2026-12-30)
+
+- **Fixed** (App): The name of the pack's installation in the launcher no longer stays at an earlier version. [app
+  0.7.20]
+- **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
+- **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
+
 ### App 0.7.19 (2026-12-30)
 
 - **Changed** (App): Set Up says that the pack also plays without a server, and that the first start of the game takes
@@ -496,6 +524,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
 [1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
 [1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
@@ -520,6 +549,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 [1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0
 [1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
 [1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
+[app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 [app 0.7.19]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.19
 [app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 [app 0.7.17]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.17

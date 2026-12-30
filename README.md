@@ -93,48 +93,36 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.12.9 (2026-12-30)
+### Pack 1.13.0 (2026-12-30)
 
-With the CosmioCraft mod 0.2.31 and the server tools 0.3.11.
+With the server tools 0.3.12.
 
-- **Added** (Players): A chapter, The Voyage, leads from the first tree to the last world in 24 steps, each pointing to
-  a quest and its chapter. [1.12.9]
-- **Added** (Players): Three quests of the week on a server, a boss rematch, a hunt and a delivery, with extra levels
-  for a party's first finish. [1.12.9]
-- **Added** (Players): One key, the middle mouse button at first, sorts what the mouse is over in every window. [1.12.9]
-- **Changed** (Players): An anvil costs 39 levels at the most and never refuses an item as too expensive. [1.12.9]
-- **Changed** (Players): Enchantments go up to level X at an anvil, with a few that end sooner. [1.12.9]
-- **Added** (Players): A line in the chat names the place of a death, and a click on it opens the world map there.
-  [1.12.9]
-- **Added** (Players): An aurora over cold land in two of three clear nights, and a meteor shower in one night of eight.
-  [1.12.9]
-- **Added** (Players): Dust in the air of Mars and ash in that of Venus; the End's dust and far galaxy show with the BSL
-  shaders too. [1.12.9]
-- **Changed** (Players): Silk Touch takes budding amethyst. [1.12.9]
-- **Fixed** (Players): An ME terminal's view cell slots stand beside the terminal, not off the screen. [1.12.9]
-- **Changed** (Players): A new install's first join says how to open the quest book, and the Welcome chapter fits the
-  window. [1.12.9]
-- **Changed** (Players): 24 quests that are ticked off by hand show what they are about in place of a check mark.
-  [1.12.9]
-- **Fixed** (Players): The tip about recipes names its keys, R and U. [1.12.9]
-- **Fixed** (Players): The pause menu and the main menu keep their size in languages with long labels. [1.12.9]
-- **Fixed** (Servers): The dashboard's Logbook has no green bar down the page while a player is online. [1.12.9]
-- **Fixed** (Servers): The choices under the dashboard's command line leave out words that the console may not use.
-  [1.12.9]
-- **Added** (Contributors): A check fails when a released quest is gone from the book. [1.12.9]
-- **Added** (Contributors): The server dashboard is tried on the running test server. [1.12.9]
-- **Added** (Contributors): Checks for a mod's window part far from its window, for a renamed class of another mod, and
-  for the menus' colors. [1.12.9]
-- **Added** (Contributors): The front page shows the pack in pictures. [1.12.9]
-- **Fixed** (Contributors): The dashboard compiles with JDK 23 and newer. [1.12.9]
+- **Added** (Players): Footsteps differ by block, pace and boots (The Sound of Walking); F10 opens the settings.
+  [1.13.0]
+- **Added** (Players): Rain has its own sound on metal, glass, leaves, wool, water and lava (Cool Rain Reforged).
+  [1.13.0]
+- **Added** (Players): Water and lava that drip are heard where they land (Drip Sounds). [1.13.0]
+- **Added** (Players): More sounds play at the same time (Raise Sound Limit Simplified). [1.13.0]
+- **Added** (Players): Players are seen eating, drinking, reading a map, climbing and rowing (Not Enough Animations).
+  [1.13.0]
+- **Added** (Players): Doors, gates, levers and buttons turn smoothly, and lanterns swing (Fancy World Animations).
+  [1.13.0]
+- **Added** (Players): An optional quest, Mob Catcher, for the backpack upgrade of that name. [1.13.0]
+- **Added** (Servers): Cool Rain Reforged runs on the server too. [1.13.0]
+- **Fixed** (Servers): The square of a chosen option on the dashboard is centered together with its label. [1.13.0]
+- **Fixed** (Servers): A join and its timing have the same time in the server tools' event files. [1.13.0]
+- **Added** (Contributors): A check fails for a mod for players' games only whose tags a server would have to send.
+  [1.13.0]
 
-### App 0.7.19 (2026-12-30)
+### App 0.7.20 (2026-12-30)
 
-- **Changed** (App): Set Up says that the pack also plays without a server, and that the first start of the game takes
-  longer. [app 0.7.19]
+- **Fixed** (App): The name of the pack's installation in the launcher no longer stays at an earlier version. [app
+  0.7.20]
+- **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
+- **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
-[app 0.7.19]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.19
+[1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
+[app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->
 

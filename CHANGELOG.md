@@ -5,6 +5,41 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.13.0] - 2026-12-30
+
+Six mods for sound and movement: footsteps that differ by ground, rain that sounds like what it falls on, drops heard
+where they land, more sounds at once, players seen eating and climbing, and doors and levers that turn. With the server
+tools 0.3.12 and app 0.7.20. The server and the games on it update together.
+
+### For Players
+
+- **Footsteps change with the ground.** The Sound of Walking gives players and mobs steps that differ by block, pace
+  and boots. F10 opens its settings, such as the volume of each kind of step.
+- **Rain sounds like what it falls on.** Cool Rain Reforged gives rain its own sound on metal, glass, leaves, wool,
+  water and lava, and amethyst and note blocks chime in it.
+- **Drops are heard where they land.** With Drip Sounds, water and lava that drip through a ceiling make a sound on the
+  floor below.
+- **No sound is left out in a busy place.** Raise Sound Limit Simplified lets more sounds play at the same time.
+- **Players are seen doing what they do.** With Not Enough Animations, others and the third-person view show eating,
+  drinking, reading a map, climbing a ladder, riding and rowing.
+- **Doors and levers move instead of jumping.** With Fancy World Animations, doors, trapdoors, fence gates, levers and
+  buttons turn smoothly from one place to the other, and lanterns, chains and hanging signs swing.
+- A new optional quest, **Mob Catcher**, in Storage and Travel: the mob catcher upgrade works with the backpack held in
+  a hand. With both hands empty, sneaking and right-clicking a mob lifts it with Carry On instead.
+
+### For Servers
+
+- Cool Rain Reforged runs on the server too, which sends every game the list of blocks that sound like metal. The other
+  five new mods are for players' games only.
+- The dashboard's options, such as the console's filters, have the green square centered together with its label.
+- A join and its timing have the same time in the server tools' event files. They could be a millisecond apart.
+
+### For Contributors
+
+- `tools/check-mods.py` fails for a mod for players' games only that ships tags with entries. A server without the mod
+  sends none of them, so what the mod does with them is missing there. `CLIENT_TAGS` in the script lists the mods whose
+  tags nobody misses.
+
 ## [1.12.9] - 2026-12-30
 
 The Voyage, a new chapter, leads through the whole quest book, and a server has three quests of the week. One key sorts
@@ -1991,6 +2026,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
 [1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
 [1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
