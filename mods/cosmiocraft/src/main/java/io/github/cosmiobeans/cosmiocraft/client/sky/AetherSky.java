@@ -1,12 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.sky;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
@@ -32,7 +27,7 @@ public final class AetherSky extends WorldSky {
     /** The Milky Way's light against its light in space. */
     private static final float MILKY_WAY = 0.7F;
     private VertexBuffer haze;
-    private VertexBuffer curtains;
+    private final MovingLight curtains = new MovingLight();
     private float[] quads;
 
     AetherSky() {
@@ -55,13 +50,11 @@ public final class AetherSky extends WorldSky {
         float dark = StarSky.dark(level.getTimeOfDay(partialTick)) * clear;
         if (haze == null) {
             haze = StarSky.buffer(Aurora.haze(), VertexBuffer.Usage.STATIC);
-            curtains = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
             quads = new float[Aurora.length()];
             LOGGER.info("The star map is drawn in place of the Aether's stars, with a haze and an aurora of {} columns",
                     quads.length / (2 * 4 * Aurora.CORNER));
         }
-        // The aurora's time runs through a day of the clock, so its steps stay fine.
-        double seconds = (level.getGameTime() % 1_728_000 + partialTick) / 20.0;
+        double seconds = MovingLight.seconds(level, partialTick);
         float[] before = RenderSystem.getShaderColor().clone();
         Runnable draw = () -> {
             StarSky.air(turned, projection, new float[] {1, 1, 1, 1}, StarSky.seconds(level, partialTick),
@@ -71,10 +64,7 @@ public final class AetherSky extends WorldSky {
                 haze.bind();
                 haze.drawWithShader(still, projection, GameRenderer.getPositionColorShader());
                 Aurora.curtains(seconds, quads);
-                MeshData mesh = mesh(quads);
-                curtains.bind();
-                curtains.upload(mesh);
-                curtains.drawWithShader(still, projection, GameRenderer.getPositionColorShader());
+                curtains.draw(quads, still, projection, dark);
             }
         };
         if (Extras.iris()) {
@@ -84,15 +74,5 @@ public final class AetherSky extends WorldSky {
             draw.run();
         }
         RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
-    }
-
-    private static MeshData mesh(float[] quads) {
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
-                DefaultVertexFormat.POSITION_COLOR);
-        for (int at = 0; at < quads.length; at += Aurora.CORNER) {
-            builder.addVertex(quads[at], quads[at + 1], quads[at + 2])
-                    .setColor(quads[at + 3], quads[at + 4], quads[at + 5], quads[at + 6]);
-        }
-        return builder.buildOrThrow();
     }
 }

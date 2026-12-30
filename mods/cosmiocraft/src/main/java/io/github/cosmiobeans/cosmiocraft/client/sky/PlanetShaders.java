@@ -40,7 +40,7 @@ import org.slf4j.Logger;
  * root simpler ones for worlds it doesn't know). The planet's programs are made from the folder Iris itself reads for
  * that world ({@link ShaderPatches#folder}), so two worlds of one kind can have different ones.
  *
- * <p>The Overworld gets the same for its stars alone. No option is set there, so the pack is not read a second time:
+ * <p>The Overworld gets the same for its stars alone, and the End for the dust and the galaxy the mod draws there. No option is set there, so the pack is not read a second time:
  * its code as Iris read it is changed. With the switch of such a world's sky off ({@link Skies#draws}), the pack keeps
  * its own stars there.
  */
@@ -53,7 +53,20 @@ public final class PlanetShaders {
     /** The programs Iris chose, by the planet's that took their place. */
     private static final Map<ProgramSet, ProgramSet> CHOSEN = new WeakHashMap<>();
 
+    private static boolean aurora;
+    private static boolean end;
+
     private PlanetShaders() {
+    }
+
+    /** Whether the mod's aurora stands over the Overworld's cold land with the shader pack in use. */
+    static boolean aurora() {
+        return aurora;
+    }
+
+    /** Whether the shader pack in use shows the mod's dust and galaxy in the End. */
+    static boolean end() {
+        return end;
     }
 
     /** What the mixin on Iris' {@code ShaderPack} opens. */
@@ -87,8 +100,11 @@ public final class PlanetShaders {
             Set<String> names = new HashSet<>(options.getBooleanOptions().keySet());
             names.addAll(options.getStringOptions().keySet());
             Optional<ShaderPatches.Pack> known = patches.pack(names);
+            aurora = known.isPresent() && known.get().aurora();
+            end = known.isPresent() && known.get().end();
             boolean home = kind.get().equals(ShaderPatches.HOME);
-            if (home && !Skies.draws(world.toString())) {
+            boolean inEnd = kind.get().equals(ShaderPatches.END);
+            if ((home || inEnd) && !Skies.draws(world.toString()) || inEnd && !end) {
                 return chosen;
             }
             if (known.isEmpty()) {
@@ -107,6 +123,8 @@ public final class PlanetShaders {
             }
             if (home) {
                 LOGGER.info("{}: {} with the pack's star map for its stars", world, known.get().name());
+            } else if (inEnd) {
+                LOGGER.info("{}: {} with the pack's dust and far galaxy in its sky", world, known.get().name());
             } else {
                 LOGGER.info("{}: {} with the settings for a world with {}", world, known.get().name(),
                         kind.get().equals(ShaderPatches.SPACE) ? "no air" : "its own air");

@@ -3,6 +3,7 @@ package io.github.cosmiobeans.cosmiocraft.client.links;
 import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.EditBoxAccessor;
 import io.github.cosmiobeans.cosmiocraft.links.LinkText;
+import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ final class ChatLinkList {
     private static final int NARROWEST = 150;
     private static final int WIDEST = 280;
     /** The green of the pack's grass, for a name in the chat line that will be a link. */
-    private static final Style LINK = Style.EMPTY.withColor(0x56D690);
+    private static final Style LINK = Style.EMPTY.withColor(WebLinks.COLOR);
 
     private static WeakReference<EditBox> line = new WeakReference<>(null);
     private static String text;

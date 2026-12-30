@@ -29,6 +29,7 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue ITEM_LINKS;
     public static final ModConfigSpec.BooleanValue UPDATE_NOTE;
     public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
+    public static final ModConfigSpec.BooleanValue DEATH_PLACE;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
     public static final ModConfigSpec.BooleanValue OVERWORLD_SKY;
     public static final ModConfigSpec.BooleanValue SPACE_SKY;
@@ -122,12 +123,16 @@ public final class ClientSettings {
                 .define("itemLinks", true);
         UPDATE_NOTE = builder
                 .comment("A line in the chat at the first join after a pack update names the new version and links to "
-                        + "what changed.")
+                        + "what changed. A new install's first join gets a line that names the quest book's key.")
                 .define("updateNote", true);
         VOICE_CHAT_HINT = builder
                 .comment("A line in the chat says so when voice chat has not connected 20 seconds after joining a "
                         + "server that runs it.")
                 .define("voiceChatHint", true);
+        DEATH_PLACE = builder
+                .comment("A line in the chat after a death names the place of it, and a click on its numbers opens the "
+                        + "map there.")
+                .define("deathPlace", true);
         builder.pop();
         builder.comment("The windows of the game and of its mods.").push("windows");
         // The look repaints the pictures as the game reads them, so a change counts from the next start.
@@ -142,8 +147,8 @@ public final class ClientSettings {
         builder.comment("The skies the pack draws. Off, a world keeps the sky of its own mod.").push("skies");
         OVERWORLD_SKY = builder
                 .comment("The Overworld's night shows the pack's star map: colored stars that twinkle and the Milky "
-                        + "Way, also in a rocket's flight. Off, it shows the white stars of ATMOSPHERICS, and "
-                        + "Northstar's in a flight.")
+                        + "Way, also in a rocket's flight, with an aurora over cold land and a meteor shower on some "
+                        + "nights. Off, it shows the white stars of ATMOSPHERICS, and Northstar's in a flight.")
                 .define("overworldSky", true);
         SPACE_SKY = builder
                 .comment("The Moon, Mercury and the orbits show the pack's star map. Off, they show Northstar's white "
@@ -151,11 +156,12 @@ public final class ClientSettings {
                 .define("spaceSky", true);
         MARS_SKY = builder
                 .comment("Mars has a butterscotch sky, a blue glow around a low sun and the star map through its "
-                        + "dust. Off, its sky is the one color of Northstar's fog, with white stars at night.")
+                        + "dust, and dust drifts through its air. Off, its air is clear and its sky is the one "
+                        + "color of Northstar's fog, with white stars at night.")
                 .define("marsSky", true);
         VENUS_SKY = builder
-                .comment("Venus has the underside of its cloud deck for a sky, with lightning. Off, its sky is the "
-                        + "one color of Northstar's fog.")
+                .comment("Venus has the underside of its cloud deck for a sky, with lightning, and ash sinks "
+                        + "through its air. Off, its air is clear and its sky is the one color of Northstar's fog.")
                 .define("venusSky", true);
         AETHER_SKY = builder
                 .comment("The Aether's night shows the star map, a violet haze and an aurora. Off, it shows the "

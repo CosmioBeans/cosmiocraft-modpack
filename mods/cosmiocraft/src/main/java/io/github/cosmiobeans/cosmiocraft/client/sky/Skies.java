@@ -80,9 +80,14 @@ public final class Skies {
         return sky != null && sky.on();
     }
 
-    /** Before the sky of a frame is drawn. */
-    public static void newSky() {
+    /**
+     * Before the sky of a frame is drawn.
+     *
+     * @param view the way the camera looks, so the sky as it stands over the land
+     */
+    public static void newSky(Matrix4f view) {
         atmosphericsStars = false;
+        OVERWORLD.view(view);
     }
 
     /** The sky's color in a world, from the one the game has worked out. */
@@ -200,10 +205,18 @@ public final class Skies {
     }
 
     /**
-     * Once a game tick. Where a shader pack leaves out its own stars for the pack's ({@link ShaderPatches#HOME}), its
-     * programs were made for the switch as it stood, so a change of one has Iris make them again.
+     * Once a game tick. Where a shader pack leaves out its own stars for the pack's ({@link ShaderPatches#HOME}) or
+     * has room for the End's dust ({@link ShaderPatches#END}), its programs were made for the switch as it stood, so
+     * a change of one has Iris make them again.
      */
     private static void tick() {
+        OVERWORLD.tick(Minecraft.getInstance());
+        if (Minecraft.getInstance().level != null) {
+            WorldSky sky = drawn(Minecraft.getInstance().level);
+            if (sky != null) {
+                BlownDust.tick(Minecraft.getInstance(), sky);
+            }
+        }
         if (Minecraft.getInstance().level == null) {
             shaderSwitches = -1;
             return;
@@ -211,7 +224,8 @@ public final class Skies {
         int now = 0;
         for (int at = 0; at < ALL.size(); at++) {
             WorldSky sky = ALL.get(at);
-            if (ShaderPatches.HOME.equals(sky.shaderWorld()) && sky.on()) {
+            boolean known = ShaderPatches.HOME.equals(sky.shaderWorld()) || ShaderPatches.END.equals(sky.shaderWorld());
+            if (known && sky.on()) {
                 now |= 1 << at;
             }
         }

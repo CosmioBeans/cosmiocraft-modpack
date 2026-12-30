@@ -46,8 +46,15 @@ the server, since a refused player's game has none of its files.
   in their chests ([Where Items Come From](#where-items-come-from));
 - one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What Changed]**, which
   opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside the session
-  files; a new install and a game without a pack version show nothing. `updateNote = false` under `chat` (**Update
+  files. A new install's first join gets "The quest book opens with Y." in its place, with the key as it is set; a game
+  without a pack version shows nothing. `updateNote = false` under `chat` (**Update
   Note**) leaves the line out;
+- one chat line as a player is back after a death, "Place of Death: Overworld [120, 64, -300]", which a click opens
+  Xaero's World Map at, in the dimension of the death (`client/map`). The player's own game knows the place, so the line
+  needs nothing from the server and nobody else sees it. The map has no call to open it at a place, so the mod does by
+  reflection what a player does by hand, and picks the player's own dimension again when that map closes; without the
+  map, or where that fails, the click copies the numbers. `deathPlace = false` under `chat` (**Place of Death**) leaves
+  the line out;
 - the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
   turn with the game's own songs in the Overworld), the lines that name a track and its artist, and a music disc
   for each track ([Music](#music));
@@ -147,13 +154,13 @@ the server, since a refused player's game has none of its files.
   game's own. It holds for the anvil upgrade of Sophisticated Backpacks too, and for a price that another mod sets;
 - enchantments up to level X at an anvil (`EnchantmentCaps`): two items with an enchantment of one level make the next,
   past the enchantment's own highest level. Those with a single level keep it, and those whose next level would do
-  nothing or harm end sooner: Depth Strider at III, Lure, Quick Charge and Swift Sneak at V, Breach, Thorns and
-  Create's Potato Recovery at VII, the Bumblezone's Neurotoxins at II and the Twilight Forest's Destruction at III.
-  Enchanting tables, loot and villagers read the enchantment's own level and give what they gave. Quark's ancient
-  tomes go by the same caps (`AncientTomesModuleMixin`, `AncientTomeItemMixin`), and their page in the recipe viewer
-  says so (`assets/quark/lang`). Quark also takes over the anvil for every item with a level above the enchantment's
-  own, where it makes no higher level and repairs nothing; the anvil does that work itself here. The anvil's GameTests run with Quark too when its jar and Zeta's are in the run's mods
-  folder;
+  nothing or harm end sooner: Depth Strider at III, Lure, Quick Charge and Swift Sneak at V, Breach, Thorns and Create's
+  Potato Recovery at VII, the Bumblezone's Neurotoxins at II and the Twilight Forest's Destruction at III. Enchanting
+  tables, loot and villagers read the enchantment's own level and give what they gave. Quark's ancient tomes go by the
+  same caps (`AncientTomesModuleMixin`, `AncientTomeItemMixin`), and their page in the recipe viewer says so
+  (`assets/quark/lang`). Quark also takes over the anvil for every item with a level above the enchantment's own, where
+  it makes no higher level and repairs nothing; the anvil does that work itself here. The anvil's GameTests run with
+  Quark too when its jar and Zeta's are in the run's mods folder;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
@@ -327,13 +334,17 @@ their squares. Code in the file names a part of the sky as Iris does, with the m
 pack's own code has Iris' numbers filled in before the mod sees it, and the file's code gets them when the programs are
 made.
 
+The End is in the file as `end`, and a pack takes part when it is marked `"end": true`. Like `home`, it gets none of the
+planets' options and none of the changes without a `world`, and no other pack's programs are touched there. A pack
+marked `"aurora": true` has no aurora of its own, so the Overworld's shows with it.
+
 A change whose place none of the pack's programs has does nothing, and the log names it when the planet's programs are
 made ("... has other code than its changes were written for; these fit none of its programs: ..."): an update of the
 pack has then rewritten the code the change was for, as Solas Shader 3.10 did with the line that keeps the stars and the
 planets in its sky. Where the changed programs don't compile, the pack's own are used. A shader pack added to the pack
-or updated is checked on the Moon, on Mars, on Venus, in Noctilume, over the Overworld and in the Aether, by day and by
-night, and the log of that game is read for that line (`fill-pack-client.py --extras iris` and the steps `shaders` and
-`screenshot` under [With the Pack's Mods](#with-the-packs-mods)).
+or updated is checked on the Moon, on Mars, on Venus, in Noctilume, over the Overworld, in the Aether and in the End, by
+day and by night, and the log of that game is read for that line (`fill-pack-client.py --extras iris` and the steps
+`shaders` and `screenshot` under [With the Pack's Mods](#with-the-packs-mods)).
 
 ## The Skies
 
@@ -385,6 +396,16 @@ in a sky another mod draws, so the map is named as the stars for a shader pack (
 it is under [Shader Packs on Planets](#shader-packs-on-planets). Enhanced Celestials colors the night of a lunar event
 and the stars with it: under a Blue Moon nothing in the sky has red light.
 
+Two things come to the Overworld's nights, and the number of the day alone tells which nights have them (`Nights`), so
+every player of a server has them at once and the server sends nothing. In two of three nights the Aether's aurora
+(`Aurora`, below) stands in the north over cold land, where the ground at the player's place is cold enough for snow; at
+such a land's edge it comes and goes over eight seconds. In one night of every eight there is a meteor shower
+(`Meteors`): up to five meteors at a time fly away from one point high in the northeast, each a row of squares with a
+white one in front and a fading tail, worked out from the world's time. A line in the chat names the shower once the
+night is dark and clear. Rain takes both away, and a rocket's flight has neither. Complementary, Solas and Photon draw
+an aurora over snow themselves, so the mod's shows only without a shader pack and with those marked `aurora` in
+`planet_shaders.json`, BSL and MakeUp; the shower shows with every pack, named as the stars.
+
 The Aether draws its own sky: its colors, the game's sun and moon, and the game's white stars for the night. The pack's
 night is drawn in place of those stars (`AetherStarsMixin`, `AetherSky`). The stars come out with the light the game
 gives its own for the time of day, as the Aether's did. The Aether floats above the clouds, so they have thirteen tenths
@@ -432,6 +453,13 @@ nearly black, and it thins out as the player rises to where the air ends (`North
 the deck named as the stars (`ShaderStage`); Venus is `air thin` in `planet_shaders.json`, so it keeps its colors over
 the pack's own sky.
 
+Northstar leaves the air of both worlds empty on the surface. The mod fills it around the player (`BlownDust`): dust in
+the colors of Mars that the wind carries along, and pale and gray ash that sinks on Venus. The wind turns once around in
+a quarter of an hour and is the same for every player. The specks appear only over the highest block, so never under a
+roof or a dome of glass, and go with the switch of their world's sky. With the game's Particles setting at Decreased
+there are two fifths of them, and at Minimal none. The Undergarden and the other worlds have specks of their own from
+their mods.
+
 Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
 picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns
 once in two of the game's days and is lit from where the sun stands, so it has its phases without a picture for each
@@ -450,8 +478,9 @@ The End keeps its sky, which ATMOSPHERICS draws as clouds of purple, and the mod
 (`LevelRendererSkyMixin`, `EndSky`, with its numbers in `EndDust`). Clouds of dust in square cells are lit violet,
 magenta and teal along a band and dark where they are thick. A far galaxy stands west of the middle island, 35 degrees
 up: a spiral seen at a slant, with two arms and a warm middle. The band lies around the galaxy, so the sky near it stays
-clear, and the dust drifts around it once in an hour. With a shader pack neither is drawn: a pack draws the End's sky
-itself, and the mod changes a pack's programs only for the worlds in `planet_shaders.json`, where the End is not.
+clear, and the dust drifts around it once in an hour. A shader pack paints an End sky of its own over whatever was drawn
+before it, so the two layers show only with a pack marked `end` in `planet_shaders.json`, BSL: there they are named as
+the stars (`ShaderStage`) and mixed into the pack's sky. With any other pack its own End is left as it is.
 
 The hooks are written for Northstar 0.6.6, ATMOSPHERICS 2.6.5 and the Aether 1.5.10 and do nothing where their code
 differs: their own stars and squares then show again. The log says once in a game that each took ("The star map is drawn
@@ -528,26 +557,27 @@ taken away, and a title screen another mod picks (Cumulus, with the Aether's men
 the pause without a menu (F3 and Esc) keep the game's screens.
 
 Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
-scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
-while the game loads its mods and whenever it reloads its resources, is on the same dark ground and in the same units.
-It has the pack's name, a green bar, and under the bar a line with the stage (**Loading Mods** or **Loading Resources**)
-on the left and the percentage on the right. Slanted stripes run along the bar's filled part with every frame the game
-draws, so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five
-rows with what loads now (`LoadingParts`): the steps NeoForge is on while it sets the mods up, each with its count, and
-the parts of the resource reload that are working. A part of the game is named by what it loads (**Textures**,
-**Models**, **Sounds**), a mod's part by the mod. The game reads the files of every part at once and then builds one
-part at a time: while it reads, the list has the parts still being read, and after that the part it builds, with a green
-square, and the parts that wait, with a grey one. When more is loading than fits, the last row counts the rest. The game
-itself reports one number for a whole reload, so `SimpleReloadInstanceMixin` keeps each part and its result beside the
-reload and hands a reload of the game's resources to the list once it is built. The list reads that one and not the
-reload the loading screen holds, because a mod may put a reload of its own in front of the game's (Moonlight Lib does).
-None of the three hooks is required, and without them the list has only NeoForge's steps. The note to leave the mouse
-and keyboard alone is at the foot of the window, dimmer, and in smaller letters where the window is large enough for
-them (three window pixels to a unit, a window 1,080 pixels high); where it needs two lines, they are about equally long.
-Until the game's own font and texts have loaded, late in the first load, the texts are drawn with the letters of the
-game's font pictures and the pack's language files, read straight from the resources (`EarlyText`); a language whose
-letters aren't in those pictures shows English until then, and a mod whose name has such letters is left out of the
-list. The early window before it is NeoForge's.
+scale the player chose. Where the row of buttons wouldn't fit across the window, as in a language with long labels, the
+room beside its labels gives way first, down to 5 units, and only then the unit gets smaller (`MenuRow`). The loading
+screen, shown while the game loads its mods and whenever it reloads its resources, is on the same dark ground and in the
+same units. It has the pack's name, a green bar, and under the bar a line with the stage (**Loading Mods** or **Loading
+Resources**) on the left and the percentage on the right. Slanted stripes run along the bar's filled part with every
+frame the game draws, so a bar that stands still means the game is busy with one long step. Below the line is a list of
+at most five rows with what loads now (`LoadingParts`): the steps NeoForge is on while it sets the mods up, each with
+its count, and the parts of the resource reload that are working. A part of the game is named by what it loads
+(**Textures**, **Models**, **Sounds**), a mod's part by the mod. The game reads the files of every part at once and then
+builds one part at a time: while it reads, the list has the parts still being read, and after that the part it builds,
+with a green square, and the parts that wait, with a grey one. When more is loading than fits, the last row counts the
+rest. The game itself reports one number for a whole reload, so `SimpleReloadInstanceMixin` keeps each part and its
+result beside the reload and hands a reload of the game's resources to the list once it is built. The list reads that
+one and not the reload the loading screen holds, because a mod may put a reload of its own in front of the game's
+(Moonlight Lib does). None of the three hooks is required, and without them the list has only NeoForge's steps. The note
+to leave the mouse and keyboard alone is at the foot of the window, dimmer, and in smaller letters where the window is
+large enough for them (three window pixels to a unit, a window 1,080 pixels high); where it needs two lines, they are
+about equally long. Until the game's own font and texts have loaded, late in the first load, the texts are drawn with
+the letters of the game's font pictures and the pack's language files, read straight from the resources (`EarlyText`); a
+language whose letters aren't in those pictures shows English until then, and a mod whose name has such letters is left
+out of the list. The early window before it is NeoForge's.
 
 The waits between worlds are the same screen without the list and the note (`WorldLoading`, `LoadingLook.between`). A
 world of one's own that loads has **Loading World** under the bar with the percentage, in place of the game's map of
@@ -767,10 +797,10 @@ The hotbar, the armor and the other hand are never touched. The key does nothing
 creative inventory, and in two places where the button has another use: in creative mode it copies the item under the
 mouse, and in an ME terminal it opens the crafting of an item the network can make.
 
-`client/keys/SortKey` finds what the mouse is over and sends the optional channel `cosmiocraft:sort` (`SortPayload`): the
-open window and one of its slots. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
-together, works out the new contents before anything moves, and leaves everything in place when an item would be lost,
-a slot doesn't take its item, or the window would close, as a bag's does once the bag has moved. A slot whose item can't
+`client/keys/SortKey` finds what the mouse is over and sends the optional channel `cosmiocraft:sort` (`SortPayload`):
+the open window and one of its slots. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
+together, works out the new contents before anything moves, and leaves everything in place when an item would be lost, a
+slot doesn't take its item, or the window would close, as a bag's does once the bag has moved. A slot whose item can't
 be taken out stays as it is. On a server without the mod the key works in Sophisticated's windows alone.
 
 What counts as storage is told by the window's slots, not by a list of windows: slots of one inventory and one kind,

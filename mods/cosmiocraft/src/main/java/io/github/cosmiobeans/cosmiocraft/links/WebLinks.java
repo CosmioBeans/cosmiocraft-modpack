@@ -21,7 +21,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
  * {@link ItemLinks} puts the links into a message together with its item links.
  */
 public final class WebLinks {
-    /** The pack's link color, as the update note's link has it. */
+    /** The pack's link color, which every link the mod writes in chat has. */
     public static final int COLOR = 0x56D690;
     /** Set as the mod is set up; until then the rule counts as on. */
     private static volatile GameRules.Key<GameRules.BooleanValue> rule;

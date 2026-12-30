@@ -27,8 +27,9 @@ abstract class LevelRendererSkyMixin {
     private ClientLevel level;
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = SKY))
-    private void cosmiocraft$newSky(CallbackInfo info) {
-        Skies.newSky();
+    private void cosmiocraft$newSky(DeltaTracker delta, boolean blockOutline, Camera camera, GameRenderer renderer,
+            LightTexture lightTexture, Matrix4f view, Matrix4f projection, CallbackInfo info) {
+        Skies.newSky(view);
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = SKY))

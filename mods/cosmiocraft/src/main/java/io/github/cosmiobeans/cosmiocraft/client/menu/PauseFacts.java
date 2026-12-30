@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.PlaceNames;
 import io.github.cosmiobeans.cosmiocraft.client.session.ServerFacts;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
@@ -9,7 +10,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
 import net.minecraft.Util;
@@ -50,8 +50,7 @@ import org.joml.Vector2i;
  * deck, and with the facts switched off the music player has it alone. In a window too narrow for all of them the
  * visit is left out, and then the place.
  *
- * <p>A dimension is named by the text {@code cosmiocraft.dimension.<namespace>.<path>}, which the mod has for the
- * dimensions of the pack, and otherwise by its id's words. A biome is named by the game's own text for it.
+ * <p>A dimension is named by {@link PlaceNames}, a biome by the game's own text for it.
  */
 final class PauseFacts {
     /** Ticks in a day of the game, and in one of its hours; a day starts at six in the morning. */
@@ -80,18 +79,6 @@ final class PauseFacts {
     static Clock clock(long dayTime) {
         long ticks = Math.floorMod(dayTime, DAY);
         return new Clock(Math.floorDiv(dayTime, DAY) + 1, (int) ((ticks / HOUR + 6) % 24), (int) (ticks % HOUR * 60 / HOUR));
-    }
-
-    /** A name from an id's path: {@code the_deep_end} is "The Deep End". */
-    static String plainName(String path) {
-        StringBuilder name = new StringBuilder();
-        for (String word : path.replace('/', '_').split("_")) {
-            if (!word.isEmpty()) {
-                name.append(name.isEmpty() ? "" : " ").append(word.substring(0, 1).toUpperCase(Locale.ROOT))
-                        .append(word.substring(1));
-            }
-        }
-        return name.toString();
     }
 
     /** A time of day as this computer writes one. Spaces that the game's font has no letter for become plain ones. */
@@ -229,14 +216,11 @@ final class PauseFacts {
     /** The night's event of Enhanced Celestials by its own name. */
     private static Component eventName(ResourceLocation event) {
         String key = Util.makeDescriptionId("lunar.event", event);
-        return I18n.exists(key) ? Component.translatable(key) : Component.literal(plainName(event.getPath()));
+        return I18n.exists(key) ? Component.translatable(key) : Component.literal(PlaceNames.plain(event.getPath()));
     }
 
     private static MenuLine place(ClientLevel level, LocalPlayer player) {
-        ResourceLocation dimension = level.dimension().location();
-        String key = "cosmiocraft.dimension." + dimension.getNamespace() + "." + dimension.getPath();
-        MenuLine line = new MenuLine()
-                .strong(I18n.exists(key) ? Component.translatable(key) : Component.literal(plainName(dimension.getPath())));
+        MenuLine line = new MenuLine().strong(PlaceNames.dimension(level.dimension().location()));
         Holder<Biome> biome = level.getBiome(player.blockPosition());
         Optional<String> name = biome.unwrapKey().map(id -> Util.makeDescriptionId("biome", id.location())).filter(I18n::exists);
         return name.isEmpty() || biome.is(Tags.Biomes.IS_VOID) ? line : line.fact().soft(Component.translatable(name.get()));

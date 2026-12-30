@@ -154,7 +154,8 @@ public final class Aurora {
         return dealt(whole) * (1 - part) + dealt(whole + 1) * part;
     }
 
-    private static double dealt(long n) {
+    /** A number from 0 to 1 dealt to a whole one: always the same, and with no order from one to the next. */
+    static double dealt(long n) {
         long mixed = n * 0x9E3779B97F4A7C15L;
         mixed ^= mixed >>> 29;
         mixed *= 0xBF58476D1CE4E5B9L;
@@ -167,7 +168,7 @@ public final class Aurora {
     }
 
     /** One square with a light for each corner, in the order that faces a viewer in the middle. */
-    private static int put(float[] quads, int at, double[][] corners, double[] color, double[] lights) {
+    static int put(float[] quads, int at, double[][] corners, double[] color, double[] lights) {
         double[] a = {corners[1][0] - corners[0][0], corners[1][1] - corners[0][1], corners[1][2] - corners[0][2]};
         double[] b = {corners[3][0] - corners[0][0], corners[3][1] - corners[0][1], corners[3][2] - corners[0][2]};
         double toward = (a[1] * b[2] - a[2] * b[1]) * corners[0][0] + (a[2] * b[0] - a[0] * b[2]) * corners[0][1]

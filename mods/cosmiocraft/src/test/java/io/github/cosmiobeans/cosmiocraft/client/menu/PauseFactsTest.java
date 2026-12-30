@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.cosmiobeans.cosmiocraft.client.PlaceNames;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Clock;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Columns;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Planned;
@@ -50,9 +51,9 @@ class PauseFactsTest {
 
     @Test
     void aDimensionWithoutATextIsNamedByItsId() {
-        assertEquals("The Deep End", PauseFacts.plainName("the_deep_end"));
-        assertEquals("Moon", PauseFacts.plainName("moon"));
-        assertEquals("Mining World", PauseFacts.plainName("mining/world"));
+        assertEquals("The Deep End", PlaceNames.plain("the_deep_end"));
+        assertEquals("Moon", PlaceNames.plain("moon"));
+        assertEquals("Mining World", PlaceNames.plain("mining/world"));
     }
 
     @Test

@@ -217,13 +217,16 @@ game and Northstar draw them: the chat's lowest line on the armor, the oxygen ri
 
 The same settings screen switches more of what the pack's own mod adds, each part on its own: the main menu and the
 pause menu (**Pack's Main Menu**, **Pack's Pause Menu**), the loading screen (**Loading Screen**), the bands behind the
-other menus and the screens between worlds, the item links in the chat (**Item Links**), and the two lines the mod
-writes into the chat (**Update Note**, **Voice Chat Hint**). Off, each is the game's own or is left out.
+other menus and the screens between worlds, the item links in the chat (**Item Links**), and the three lines the mod
+writes into the chat (**Update Note**, **Voice Chat Hint**, **Place of Death**). Off, each is the game's own or is left
+out. The update note is the line after a pack update, and at a new install's first join the line with the quest book's
+key.
 
 The skies the mod draws have their switches under Skies on that screen: **The Overworld**, **Space** (the Moon, Mercury
 and the orbits), **Mars**, **Venus**, **The Aether** and **The End**, and **Cube Suns and Planets** for the cubes in the
 skies of Northstar's worlds. Off, a world keeps the sky of its own mod, at once: white stars in place of the pack's star
-map, one flat color over Mars and Venus, flat squares for suns, planets and moons.
+map, no aurora or meteor shower over the Overworld, one flat color over Mars and Venus and nothing in their air, flat
+squares for suns, planets and moons.
 
 The pack has music of its own, six space ambient tracks: the only music of the menus and of space, and about every
 second song in the Overworld. A track starts unannounced; the main menu and the pause menu name the track that

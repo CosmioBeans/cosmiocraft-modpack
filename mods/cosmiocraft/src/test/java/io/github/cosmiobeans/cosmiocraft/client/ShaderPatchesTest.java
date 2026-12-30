@@ -222,11 +222,15 @@ class ShaderPatchesTest {
             assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("minecraft:overworld"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("aether:the_aether"));
+            assertEquals(Optional.of(ShaderPatches.END), patches.world("minecraft:the_end"));
             assertEquals(5, patches.packs().size());
             for (ShaderPatches.Pack pack : patches.packs()) {
                 assertFalse(pack.name().isEmpty());
                 assertFalse(pack.options(ShaderPatches.SPACE).isEmpty(), pack.name());
                 assertTrue(pack.options(ShaderPatches.HOME).isEmpty(), pack.name());
+                assertTrue(pack.options(ShaderPatches.END).isEmpty(), pack.name());
+                String end = pack.change("/world1/gbuffers_skybasic.fsh", "void main() {\n}\n", ShaderPatches.END);
+                assertEquals(pack.end(), end.contains("COSMIOCRAFT_STARS"), pack.name() + " in the End");
                 String stars = pack.change("/world0/gbuffers_skybasic.fsh", "void main() {\n}\n", ShaderPatches.HOME);
                 assertTrue(stars.contains("COSMIOCRAFT_STARS"), pack.name());
             }

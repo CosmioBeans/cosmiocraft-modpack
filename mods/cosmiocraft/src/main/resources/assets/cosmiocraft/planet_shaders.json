@@ -1,6 +1,7 @@
 {
   "worlds": {
     "minecraft:overworld": "home",
+    "minecraft:the_end": "end",
     "aether:the_aether": "home",
     "northstar:moon": "space",
     "northstar:mercury": "space",
@@ -184,6 +185,8 @@
     },
     {
       "name": "BSL",
+      "aurora": true,
+      "end": true,
       "has": [
         "FOG_DENSITY_NETHER",
         "SKY_DESATURATION",
@@ -306,6 +309,23 @@
           ]
         },
         {
+          "world": "end",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "gl_FragData[0] = renderStage == COSMIOCRAFT_STARS ? starLight : vec4(0.0, 0.0, 0.0, 1.0); return;",
+          "needs": [
+            "uniform int renderStage",
+            "varying vec4 starLight"
+          ]
+        },
+        {
+          "world": "end",
+          "file": ".*deferred1\\.fsh",
+          "replace": "color\\.rgb\\s*=\\s*GetEndSkyColor\\(viewPos\\.xyz\\);",
+          "with": "color.rgb = 0.6 * color.rgb + 0.5 * GetEndSkyColor(viewPos.xyz);",
+          "optional": true
+        },
+        {
           "world": "home",
           "function": "DrawStars",
           "start": "return;"
@@ -331,7 +351,7 @@
           ]
         },
         {
-          "world": "space air home",
+          "world": "space air home end",
           "file": ".*gbuffers_skybasic\\.vsh",
           "function": "main",
           "start": "starLight = gl_Color;",
@@ -674,6 +694,7 @@
     },
     {
       "name": "MakeUp",
+      "aurora": true,
       "has": [
         "V_CLOUDS",
         "COLOR_SCHEME",

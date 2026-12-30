@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceLocation;
  * Measures are in the menus' own units ({@link MenuSpace}).
  */
 final class MenuLook {
+    // The app's own colors, from GROUND to INK and CELL_HOVER: tools/test-tools.py fails when one differs from its
+    // name in app/src/renderer/design/tokens.css, which the dashboard is made from too.
     static final int GROUND = 0xFF171614;
     static final int SIDE = 0xFF1D1B18;
     static final int FIELD = 0xFF121110;

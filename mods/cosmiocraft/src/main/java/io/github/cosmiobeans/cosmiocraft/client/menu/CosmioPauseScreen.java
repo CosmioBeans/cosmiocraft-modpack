@@ -35,11 +35,11 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  * Esc) stays the game's own.
  */
 public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
+    /** The room on each side of a button's label where the window has it. */
     private static final int PADDING = 8;
     /** Where the pack's name starts below the window's top, and how far under the name the tip starts. */
     private static final int BRAND_TOP = 10;
     private static final int TIP_GAP = 5;
-    private static final int MARGIN = 8;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
@@ -60,7 +60,6 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.setScreen(null);
             minecraft.mouseHandler.grabMouse();
         });
-        back.setWidth(font.width(back.getMessage()) + 2 * MenuLook.GO_PADDING);
         List<MenuButton> row = new ArrayList<>();
         row.add(button(Component.translatable("gui.advancements"),
                 b -> minecraft.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this))));
@@ -79,17 +78,22 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.getReportingContext().draftReportHandled(minecraft, this, this::leave, true);
         }));
 
-        rowWidth = back.getWidth() + MenuLook.GO_GAP;
+        int words = font.width(back.getMessage());
         for (MenuButton button : row) {
-            button.setWidth(font.width(button.getMessage()) + 2 * PADDING);
-            rowWidth += button.getWidth();
+            words += font.width(button.getMessage());
         }
-        space.fit(minecraft, rowWidth + 2 * MARGIN);
+        space.fit(minecraft, MenuRow.narrowest(PADDING, words, row.size(), true));
+        MenuRow room = MenuRow.fitting(PADDING, words, row.size(), true, space.width());
+        rowWidth = room.width(words, row.size(), true);
+        back.setWidth(font.width(back.getMessage()) + 2 * room.go());
+        for (MenuButton button : row) {
+            button.setWidth(font.width(button.getMessage()) + 2 * room.label());
+        }
         int x = (space.width() - rowWidth) / 2;
         int y = space.height() - MenuLook.ROW_TOP;
         back.setRectangle(back.getWidth(), MenuLook.GO_HEIGHT, x, y - 1);
         add(back);
-        x += back.getWidth() + MenuLook.GO_GAP;
+        x += back.getWidth() + room.gap();
         for (MenuButton button : row) {
             button.setRectangle(button.getWidth(), MenuLook.ROW_HEIGHT, x, y);
             x += button.getWidth();

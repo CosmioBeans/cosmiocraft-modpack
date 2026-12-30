@@ -3,7 +3,6 @@ package io.github.cosmiobeans.cosmiocraft.client.sky;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -80,12 +79,6 @@ class SkiesTest {
                 assertTrue(withSky.contains(world), world + " is \"" + kinds + "\" and has no sky");
             }
         });
-    }
-
-    @Test
-    void theEndIsLeftToTheShaderPacks() throws IOException {
-        assertNull(Skies.END.shaderWorld());
-        assertFalse(shaderWorlds().containsKey("minecraft:the_end"));
     }
 
     @Test

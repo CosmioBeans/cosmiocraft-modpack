@@ -18,7 +18,8 @@ import org.slf4j.Logger;
  * The End's sky ({@link EndDust}), drawn after the sky the game or ATMOSPHERICS (2.6.5) draws there: clouds of dust
  * that drift along their band, and one far galaxy that stands still, so it tells the way. The End has no stars.
  *
- * <p>A shader pack draws an End sky of its own in place of the game's; that one stays as the pack made it.
+ * <p>A shader pack draws an End sky of its own in place of the game's. The packs with a rich one keep it as it is; one
+ * marked {@code end} in {@code planet_shaders.json} gets the dust and the galaxy in it, named as the stars.
  */
 public final class EndSky extends WorldSky {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -28,15 +29,19 @@ public final class EndSky extends WorldSky {
     private VertexBuffer galaxy;
 
     EndSky() {
-        // The shader packs know the End, so it is not in planet_shaders.json.
-        super("end", null, () -> ClientSettings.END_SKY.get(), "minecraft:the_end");
+        super("end", ShaderPatches.END, () -> ClientSettings.END_SKY.get(), "minecraft:the_end");
     }
 
     @Override
     void after(ClientLevel level, float partialTick, Camera camera, Matrix4f view, Matrix4f projection) {
-        if (Skies.shaderPack()) {
-            return;
+        if (!Skies.shaderPack()) {
+            draw(level, partialTick, view, projection);
+        } else if (PlanetShaders.end()) {
+            ShaderStage.stars(() -> draw(level, partialTick, view, projection));
         }
+    }
+
+    private void draw(ClientLevel level, float partialTick, Matrix4f view, Matrix4f projection) {
         if (dust == null) {
             float[] dustQuads = EndDust.dust();
             float[] galaxyQuads = EndDust.galaxy();

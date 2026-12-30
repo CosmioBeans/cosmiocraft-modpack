@@ -39,7 +39,7 @@ class SeenVersionTest {
     @Test
     void withoutARecordOnlyAGamePlayedBeforeIsTold() {
         assertEquals(SeenVersion.Answer.SHOW, answer("1.9.0", null, true));
-        assertEquals(SeenVersion.Answer.RECORD, answer("1.9.0", null, false));
+        assertEquals(SeenVersion.Answer.WELCOME, answer("1.9.0", null, false));
         assertEquals(SeenVersion.Answer.SHOW, answer("1.9.0", "not a version", true));
     }
 

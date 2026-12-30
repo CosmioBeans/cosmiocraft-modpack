@@ -32,6 +32,8 @@ public final class ShaderPatches {
     public static final String THIN = "thin";
     /** The Overworld, where a pack is at home and only its stars change. */
     public static final String HOME = "home";
+    /** The End, which the packs know: one that marks itself {@code end} shows the mod's dust and galaxy in its sky. */
+    public static final String END = "end";
     /**
      * The parts of the sky by Iris' names. Code in the file names one as {@code COSMIOCRAFT_STARS} and compares it
      * with the pack's {@code renderStage}; the number is filled in when the programs are made.
@@ -52,7 +54,7 @@ public final class ShaderPatches {
     /**
      * The kinds of a world, separated by spaces: {@link #SPACE} or {@link #AIR}, {@link #GLOW} where what glows
      * lights the land in its own color, and {@link #THIN} where the air lets the star map's colors through; or
-     * {@link #HOME}. Empty for a world the shader packs draw as they like.
+     * {@link #HOME} or {@link #END}. Empty for a world the shader packs draw as they like.
      */
     public Optional<String> world(String id) {
         return Optional.ofNullable(file.worlds.get(id));
@@ -81,11 +83,11 @@ public final class ShaderPatches {
 
     /**
      * Whether an entry for these kinds counts in a world. An entry that names no kind is for every planet, and not
-     * for {@link #HOME}.
+     * for {@link #HOME} or {@link #END}.
      */
     private static boolean counts(String entry, String world) {
         List<String> kinds = kinds(world);
-        return entry == null ? !kinds.contains(HOME) : kinds(entry).stream().anyMatch(kinds::contains);
+        return entry == null ? !kinds.contains(HOME) && !kinds.contains(END) : kinds(entry).stream().anyMatch(kinds::contains);
     }
 
     /** The entry of the pack with these options, if the file has one. */
@@ -130,9 +132,21 @@ public final class ShaderPatches {
         private Map<String, List<String>> programs = Map.of();
         /** The file names of those that {@link #HOME} gets too. */
         private List<String> home = List.of();
+        /** Whether the mod's aurora stands over cold land with this pack, which draws none of its own there. */
+        private boolean aurora;
+        /** Whether the pack's End sky leaves room for the mod's dust and galaxy, by its changes for {@link #END}. */
+        private boolean end;
 
         public String name() {
             return name;
+        }
+
+        public boolean aurora() {
+            return aurora;
+        }
+
+        public boolean end() {
+            return end;
         }
 
         /** The options for a world: the ones every planet gets, then those of its kinds. */
@@ -154,7 +168,8 @@ public final class ShaderPatches {
          */
         public String change(String path, String source, String world) {
             String name = path.substring(path.lastIndexOf('/') + 1);
-            List<String> own = counts(null, world) || home.contains(name) ? programs.get(name) : null;
+            boolean mine = counts(null, world) || kinds(world).contains(HOME) && home.contains(name);
+            List<String> own = mine ? programs.get(name) : null;
             String result = own == null ? source : String.join("\n", own) + "\n";
             if (result == null) {
                 return null;

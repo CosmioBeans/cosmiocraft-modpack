@@ -29,7 +29,9 @@ public final class SeenVersion {
     public enum Answer {
         /** A newer pack than the one last told about: show the line, then record the version. */
         SHOW,
-        /** Nothing to tell (a new install, or an earlier pack put back), but the record is behind: write it. */
+        /** A new install's first join: show where to begin, then record the version. */
+        WELCOME,
+        /** Nothing to tell (an earlier pack put back), but the record is ahead: write it. */
         RECORD,
         /** The version is the recorded one, or this game doesn't know its version (a development game). */
         NOTHING
@@ -50,7 +52,7 @@ public final class SeenVersion {
         }
         Optional<PackVersion> before = seen.flatMap(PackVersion::parse);
         if (before.isEmpty()) {
-            return playedBefore ? Answer.SHOW : Answer.RECORD;
+            return playedBefore ? Answer.SHOW : Answer.WELCOME;
         }
         int order = now.get().compareTo(before.get());
         return order > 0 ? Answer.SHOW : order < 0 ? Answer.RECORD : Answer.NOTHING;

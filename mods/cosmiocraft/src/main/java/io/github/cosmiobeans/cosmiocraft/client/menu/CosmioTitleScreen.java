@@ -26,12 +26,10 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  */
 public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     private static final Component COPYRIGHT = Component.translatable("title.credits");
-    /** Room on each side of a button's label. */
+    /** The room on each side of a button's label where the window has it. */
     private static final int PADDING = 9;
     private static final int BRAND_GAP = 18;
     private static final String PACK = "CosmioCraft";
-    /** Room left free at each end of the row. */
-    private static final int MARGIN = 8;
     /** The least room between the song's line and the last game's. */
     private static final int LINES_GAP = 16;
 
@@ -74,24 +72,27 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
             last.ask();
             go = new MenuButton(Component.translatable("cosmiocraft.menu.continue"), MenuButton.Style.GO,
                     b -> last.go(this));
-            go.setWidth(font.width(go.getMessage()) + 2 * MenuLook.GO_PADDING);
             go.active = last.possible();
         }
 
-        int rowWidth = MenuLook.BRAND_WIDTH + BRAND_GAP + (go == null ? 0 : go.getWidth() + MenuLook.GO_GAP);
+        int words = MenuLook.BRAND_WIDTH + BRAND_GAP + (go == null ? 0 : font.width(go.getMessage()));
         for (MenuButton button : row) {
-            button.setWidth(font.width(button.getMessage()) + 2 * PADDING);
-            rowWidth += button.getWidth();
+            words += font.width(button.getMessage());
         }
-        space.fit(minecraft, rowWidth + 2 * MARGIN);
+        space.fit(minecraft, MenuRow.narrowest(PADDING, words, row.size(), go != null));
+        MenuRow room = MenuRow.fitting(PADDING, words, row.size(), go != null, space.width());
+        int rowWidth = room.width(words, row.size(), go != null);
+        for (MenuButton button : row) {
+            button.setWidth(font.width(button.getMessage()) + 2 * room.label());
+        }
         int x = (space.width() - rowWidth) / 2;
         int y = space.height() - MenuLook.ROW_TOP;
         brandX = x;
         x += MenuLook.BRAND_WIDTH + BRAND_GAP;
         if (go != null) {
-            go.setRectangle(go.getWidth(), MenuLook.GO_HEIGHT, x, y - 1);
+            go.setRectangle(font.width(go.getMessage()) + 2 * room.go(), MenuLook.GO_HEIGHT, x, y - 1);
             add(go);
-            x += go.getWidth() + MenuLook.GO_GAP;
+            x += go.getWidth() + room.gap();
         }
         for (MenuButton button : row) {
             button.setRectangle(button.getWidth(), MenuLook.ROW_HEIGHT, x, y);

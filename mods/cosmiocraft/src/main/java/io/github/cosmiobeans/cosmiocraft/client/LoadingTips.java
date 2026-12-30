@@ -1,5 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.cosmiobeans.cosmiocraft.tips.Tips;
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -93,8 +94,13 @@ public final class LoadingTips {
         }
         Tips.Tip chosen = ours.get(random.nextInt(ours.size()));
         lastKey = chosen.langKey();
-        Object[] keys = chosen.keys().stream().map(Component::keybind).toArray();
+        Object[] keys = chosen.keys().stream().map(LoadingTips::key).toArray();
         return Component.translatable(chosen.langKey(), keys);
+    }
+
+    /** A key as the game writes it: a binding by the key it is on, and a key itself by its own name. */
+    private static Component key(String name) {
+        return Tips.isKey(name) ? InputConstants.getKey(name).getDisplayName() : Component.keybind(name);
     }
 
     private static void onRender(ScreenEvent.Render.Post event) {

@@ -3,6 +3,7 @@ package io.github.cosmiobeans.cosmiocraft.client;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.PackVersion;
+import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import io.github.cosmiobeans.cosmiocraft.pack.SeenVersion;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -24,15 +26,14 @@ import org.slf4j.Logger;
 
 /**
  * One chat line, only in this game, at the first join after a pack update: "CosmioCraft 1.9.0 is installed." and
- * "[What changed]", which opens that release's page. A new install shows nothing, and neither does a game that
- * doesn't know its pack version. {@link SeenVersion} decides and keeps the record of the version last told about.
+ * "[What changed]", which opens that release's page. A new install's first join gets another line, which names the key
+ * of the quest book. A game that doesn't know its pack version shows nothing. {@link SeenVersion} decides and keeps the
+ * record of the version last told about.
  */
 public final class UpdateNote {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Five seconds in the world, so that the line comes after the join's own messages. */
     private static final int WAIT_TICKS = 100;
-    /** The pack's link color, as an item link in chat has it. */
-    private static final int LINK_COLOR = 0x56D690;
     private static SeenVersion.Answer answer = SeenVersion.Answer.NOTHING;
     private static int ticksInWorld;
 
@@ -62,7 +63,7 @@ public final class UpdateNote {
         if (++ticksInWorld < WAIT_TICKS) {
             return;
         }
-        boolean show = answer == SeenVersion.Answer.SHOW;
+        SeenVersion.Answer told = answer;
         answer = SeenVersion.Answer.NOTHING;
         Path game = FMLPaths.GAMEDIR.get();
         Optional<PackVersion> version = CosmioCraft.identity().version().flatMap(PackVersion::parse);
@@ -70,8 +71,13 @@ public final class UpdateNote {
             return;
         }
         String text = version.get().toString();
-        if (show && ClientSettings.UPDATE_NOTE.get()) {
-            minecraft.gui.getChat().addMessage(line(text, SeenVersion.page(SeenVersion.repository(game), version.get())));
+        if (ClientSettings.UPDATE_NOTE.get()) {
+            if (told == SeenVersion.Answer.SHOW) {
+                minecraft.gui.getChat().addMessage(
+                        line(text, SeenVersion.page(SeenVersion.repository(game), version.get())));
+            } else if (told == SeenVersion.Answer.WELCOME && ModList.get().isLoaded("ftbquests")) {
+                minecraft.gui.getChat().addMessage(welcome());
+            }
         }
         Util.ioPool().execute(() -> {
             try {
@@ -82,9 +88,15 @@ public final class UpdateNote {
         });
     }
 
+    /** "The quest book opens with Y. Its first chapter, Welcome, shows how the pack works." */
+    static MutableComponent welcome() {
+        return Component.translatable("cosmiocraft.update.welcome",
+                Component.keybind("key.ftbquests.quests").withColor(WebLinks.COLOR)).withStyle(ChatFormatting.GRAY);
+    }
+
     /** "CosmioCraft 1.9.0 is installed. [What changed]", the second part a link to the release's page. */
     static MutableComponent line(String version, String page) {
-        Style link = Style.EMPTY.withColor(LINK_COLOR)
+        Style link = Style.EMPTY.withColor(WebLinks.COLOR)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, page))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                         Component.translatable("cosmiocraft.update.page", page)));

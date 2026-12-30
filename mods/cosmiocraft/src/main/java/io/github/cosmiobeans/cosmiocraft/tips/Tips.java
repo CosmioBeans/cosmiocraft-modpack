@@ -9,7 +9,10 @@ import java.util.List;
  * only when that mod is loaded.
  */
 public final class Tips {
-    /** One tip: its id, the mod it needs (null for none), and the key bindings it names. */
+    /**
+     * One tip: its id, the mod it needs (null for none), and the keys it names, each a key binding of the game or, for
+     * a mod that keeps its keys elsewhere, the key itself ({@link #isKey}).
+     */
     public record Tip(String id, String mod, List<String> keys) {
         public String langKey() {
             return "cosmiocraft.tip." + id;
@@ -42,5 +45,10 @@ public final class Tips {
             new Tip("app", null, List.of()));
 
     private Tips() {
+    }
+
+    /** Whether a tip's name is a key of the keyboard or the mouse itself, not a key binding a player can change. */
+    public static boolean isKey(String name) {
+        return name.startsWith("key.keyboard.") || name.startsWith("key.mouse.");
     }
 }
