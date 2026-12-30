@@ -11,6 +11,13 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.12.8 (2026-12-29)
+
+With the CosmioCraft mod 0.2.30.
+
+- **Changed** (Players): The pause menu's rows of words in its left and right sections reach the section's top and
+  bottom, level with the music player's cover and buttons. [1.12.8]
+
 ### Pack 1.12.7 (2026-12-29)
 
 With the CosmioCraft mod 0.2.29.
@@ -449,6 +456,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5

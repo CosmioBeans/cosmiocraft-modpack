@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.30
+
+- In the pause menu's deck the rows of words reach their section's edges: in the place (`SkyPanel`) and in the visit
+  (`SessionPanel`) the first row's capitals begin at the section's top and the last row's words stand on its bottom
+  (`MenuLine.topFrom`, `MenuLine.topOnto`), level with the music player's cover and its buttons, and the song's title
+  (`MusicPanel`) begins at the top with them. The sky's picture and the strip of numbers have the same room over them as
+  under them, 6 units (`SkyPanel.SPACE`), in place of 5 and 3. The sections are as high as before.
+
 ## 0.2.29
 
 - The main menu's lines at the window's edge are words only (`client/menu/MenuWords`): a line of words in two tones with

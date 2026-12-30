@@ -77,18 +77,12 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.12.7 (2026-12-29)
+### Pack 1.12.8 (2026-12-29)
 
-With the CosmioCraft mod 0.2.29.
+With the CosmioCraft mod 0.2.30.
 
-- **Changed** (Players): The main menu's lines at the window's edge are words only, without a square in a color or a
-  note. [1.12.7]
-- **Changed** (Players): The pause menu's right section is a row of words, a framed strip with the visit's four numbers,
-  and a row of words. [1.12.7]
-- **Removed** (Players): The pause menu no longer shows the delay to the server, the visit's length and a server's pack
-  that is the game's. [1.12.7]
-- **Fixed** (Contributors): A hidden test game can no longer take the pointer; the test script watches the pointer and
-  has a self-test. [1.12.7]
+- **Changed** (Players): The pause menu's rows of words in its left and right sections reach the section's top and
+  bottom, level with the music player's cover and buttons. [1.12.8]
 
 ### App 0.7.18 (2026-12-28)
 
@@ -102,7 +96,7 @@ With the CosmioCraft mod 0.2.29.
   0.7.18]
 - **Added** (App): Controls prints the keys on one sheet or saves it as a PDF. [app 0.7.18]
 
-[1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
+[1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 
 <!-- changes:end -->

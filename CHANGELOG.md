@@ -5,6 +5,17 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.8] - 2026-12-29
+
+The pause menu's rows of words in its left and right sections reach the section's top and bottom, level with the music
+player's cover and its buttons. With the CosmioCraft mod 0.2.30.
+
+### For Players
+
+- **The pause menu's rows of words reach their section's edges.** In the left and the right section the first row begins
+  at the section's top and the last stands on its bottom, level with the music player's cover and its buttons. The words
+  have more room from the sky's picture and from the strip of numbers, the same over them as under them.
+
 ## [1.12.7] - 2026-12-29
 
 The main menu's lines at the window's edge are words only, and the pause menu's right section is built as its left one:
@@ -1899,6 +1910,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
