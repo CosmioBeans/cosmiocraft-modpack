@@ -23,8 +23,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * The key Sort Inventory: which slots of a window it sorts, and the sorting itself, on the server. The player's side is
  * {@code client.keys.SortKey}, which asks {@link #storage} the same question for the slot under the mouse.
  *
- * <p><b>What is sorted.</b> In any window the player's own inventory: its three rows, never the hotbar. And a
- * container's storage: the slots of one inventory and one kind that hold items for keeping. Slots with a purpose keep
+ * <p><b>What is sorted.</b> In any window the player's own inventory: its three rows or the hotbar, each by itself, so
+ * no item goes from one to the other. And a container's storage: the slots of one inventory and one kind that hold items
+ * for keeping. Slots with a purpose keep
  * their items: a crafting grid, a machine's fuel and input, a filter, an album's pages. A group of slots counts as
  * storage when it is all the window has beside the player's own slots (a hopper, a dispenser), or when it has at least
  * {@link #LARGE} slots (a horse's chest beside its saddle). Slots that show an item they wouldn't take back, such as a
@@ -79,10 +80,10 @@ public final class Sorting {
         if (player.isSpectator() || menu.containerId != payload.container() || !menu.stillValid(player)) {
             return false;
         }
-        boolean own = payload.slot() == SortPayload.OWN;
+        boolean own = payload.slot() == SortPayload.OWN || payload.slot() == SortPayload.HOTBAR;
         List<Slot> slots;
         if (own) {
-            slots = own(menu, player);
+            slots = payload.slot() == SortPayload.HOTBAR ? hotbar(menu, player) : own(menu, player);
         } else if (payload.slot() >= 0 && payload.slot() < menu.slots.size()) {
             slots = storage(menu, menu.slots.get(payload.slot()), player);
         } else {
@@ -103,11 +104,27 @@ public final class Sorting {
         return slot.container == player.getInventory();
     }
 
+    /** Whether the slot is one of the player's hotbar. */
+    public static boolean isHotbar(Slot slot, Player player) {
+        return isOwn(slot, player) && Inventory.isHotbarSlot(slot.getContainerSlot());
+    }
+
     /** The slots of the player's three rows that this window shows. */
     public static List<Slot> own(AbstractContainerMenu menu, Player player) {
         List<Slot> slots = new ArrayList<>();
         for (Slot slot : menu.slots) {
             if (isOwn(slot, player) && slot.getContainerSlot() >= FIRST_OWN && slot.getContainerSlot() < END_OWN) {
+                slots.add(slot);
+            }
+        }
+        return slots;
+    }
+
+    /** The slots of the player's hotbar that this window shows. */
+    public static List<Slot> hotbar(AbstractContainerMenu menu, Player player) {
+        List<Slot> slots = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            if (isHotbar(slot, player)) {
                 slots.add(slot);
             }
         }

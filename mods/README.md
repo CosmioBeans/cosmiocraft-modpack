@@ -37,8 +37,8 @@ the server, since a refused player's game has none of its files.
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
   lists items to link by name, and a link shows the item's picture and description to everyone
   ([Item Links in Chat](#item-links-in-chat));
-- one key that sorts what the mouse is over, in every window: the middle mouse button on a chest, a backpack or the
-  player's own inventory ([Sorting](#sorting));
+- one key that sorts what the mouse is over, in every window: the middle mouse button on a chest, a backpack, the
+  player's own inventory or the hotbar ([Sorting](#sorting));
 - web links in chat: a web address in a chat message is a link for every player, which asks before it opens and always
   shows its own address ([Web Links in Chat](#web-links-in-chat));
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
@@ -794,16 +794,19 @@ every window with slots.
 |---|---|
 | A container's storage: a chest, a barrel, a hopper, a horse's chest, a mod's storage block | That storage |
 | A backpack, barrel or chest of Sophisticated Backpacks and Storage | That storage, by its own order and with the slots its settings keep |
-| The player's own slots, in any window | The player's three rows |
-| Slots with a purpose: a furnace's, a crafting grid's, an ME terminal's list, which is always sorted | The player's three rows |
+| The player's three rows, in any window | The three rows |
+| The hotbar, in any window | The hotbar |
+| An ME terminal's list | Nothing: the terminal keeps it in the order its own buttons set |
+| Slots with a purpose: a furnace's, a crafting grid's, the armor's | The player's three rows |
 | The window between its slots | What the nearest slot belongs to |
 
-The hotbar, the armor and the other hand are never touched. The key does nothing while text is being typed, in the
+The rows and the hotbar are sorted each by itself, so no item goes from one to the other. The armor and the other hand
+are never touched. The key does nothing while text is being typed, in the
 creative inventory, and in two places where the button has another use: in creative mode it copies the item under the
 mouse, and in an ME terminal it opens the crafting of an item the network can make.
 
 `client/keys/SortKey` finds what the mouse is over and sends the optional channel `cosmiocraft:sort` (`SortPayload`):
-the open window and one of its slots. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
+the open window and one of its slots, or the rows or the hotbar. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
 together, works out the new contents before anything moves, and leaves everything in place when an item would be lost, a
 slot doesn't take its item, or the window would close, as a bag's does once the bag has moved. A slot whose item can't
 be taken out stays as it is. On a server without the mod the key works in Sophisticated's windows alone.

@@ -104,7 +104,7 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Quark: Insert Items | Moves items into the open container when it already holds the same kind. | Use the buttons |
 | *not bound* | Quark: Extract Items | Takes items out of the open container when the inventory already holds the same kind. | Use the buttons |
 | *not bound* | Carry On: Pick Up | Picks up a block or creature to carry; in this pack, sneak and right-click with empty hands. | Sneak + right-click with empty hands, as designed |
-| Middle click (wheel) | Sort Inventory | Sorts what the cursor is over, in any window: the container, or the player's inventory. | Windows with slots only; over a furnace or a crafting grid, sorts the player's inventory |
+| Middle click (wheel) | Sort Inventory | Sorts what the cursor is over, in any window: a container, the inventory's rows or the hotbar. | Windows with slots only; over a furnace or a crafting grid, sorts the inventory's rows |
 | Shift+T | Link Item in Chat | With the cursor over an item, in an inventory, a container or the recipe viewer, puts a link to it in chat. | Windows with items only; the keys of Quark's item sharing, which the pack turns off |
 | Ctrl+T | Trash Slot: Show/Hide | In inventory screens, shows or hides the trash slot. | Inventory screens only; with Ctrl, so the slot isn't hidden by accident |
 | Delete | Trash Slot: Delete the Item Under the Cursor | In inventory screens, deletes the item under the cursor; the trash slot keeps the last one. | Inventory screens only |

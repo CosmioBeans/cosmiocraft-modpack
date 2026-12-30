@@ -144,6 +144,40 @@ public final class SortingGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void theHotbarIsSortedByItselfInAnyWindow(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "hotbar");
+        Inventory inventory = player.getInventory();
+        SimpleContainer chest = new SimpleContainer(27);
+        List<AbstractContainerMenu> windows = List.of(player.inventoryMenu,
+                ChestMenu.threeRows(WINDOW, inventory, chest), new CraftingMenu(WINDOW, inventory),
+                new Window(inventory, List.of()));
+        for (AbstractContainerMenu window : windows) {
+            inventory.clearContent();
+            chest.setItem(5, new ItemStack(Items.BREAD, 11));
+            ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+            inventory.setItem(3, new ItemStack(Items.BREAD, 40));
+            inventory.setItem(5, pickaxe);
+            inventory.setItem(8, new ItemStack(Items.BREAD, 30));
+            inventory.setItem(20, new ItemStack(Items.BREAD, 7));
+            inventory.offhand.set(0, new ItemStack(Items.BREAD, 9));
+            player.containerMenu = window;
+            helper.assertTrue(Sorting.sort(player, new SortPayload(window.containerId, SortPayload.HOTBAR)),
+                    "nothing sorted in " + window);
+            List<ItemStack> first = List.of(inventory.getItem(0), inventory.getItem(1), inventory.getItem(2));
+            helper.assertTrue(first.contains(pickaxe), "the pickaxe is not among the first three, or is a copy: " + first);
+            helper.assertTrue(first.stream().filter(stack -> stack.is(Items.BREAD)).mapToInt(ItemStack::getCount).sum() == 70
+                    && first.stream().anyMatch(stack -> stack.is(Items.BREAD) && stack.getCount() == 64),
+                    "the bread is not together: " + first);
+            for (int place = 3; place < 9; place++) {
+                helper.assertTrue(inventory.getItem(place).isEmpty(), "an item is left at place " + place);
+            }
+            helper.assertTrue(inventory.getItem(20).getCount() == 7 && inventory.offhand.get(0).getCount() == 9
+                    && chest.getItem(5).getCount() == 11, "the rows, the other hand or the chest was touched");
+        }
+        done(helper, player);
+    }
+
+    @GameTest(template = "empty")
     public static void slotsWithAPurposeAreNoStorage(GameTestHelper helper) {
         ServerPlayer player = player(helper, "purpose");
         Inventory inventory = player.getInventory();
@@ -265,7 +299,7 @@ public final class SortingGameTests {
         chest.setItem(20, new ItemStack(Items.BREAD));
         player.containerMenu = ChestMenu.threeRows(WINDOW, player.getInventory(), chest);
         for (SortPayload stray : List.of(new SortPayload(WINDOW + 1, 3), new SortPayload(WINDOW, 4000),
-                new SortPayload(WINDOW, -2), new SortPayload(WINDOW, 30))) {
+                new SortPayload(WINDOW, -3), new SortPayload(WINDOW, 30))) {
             helper.assertTrue(!Sorting.sort(player, stray), "sorted for " + stray);
         }
         helper.assertTrue(chest.getItem(20).getCount() == 1, "the chest was touched");

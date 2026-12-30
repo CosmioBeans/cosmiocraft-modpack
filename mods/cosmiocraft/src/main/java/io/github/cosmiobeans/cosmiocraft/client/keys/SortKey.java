@@ -28,9 +28,10 @@ import org.slf4j.Logger;
 
 /**
  * The key Sort Inventory (the middle mouse button) sorts what the mouse is over, in every window with slots; the
- * server does it ({@link Sorting}). Over a container's storage it sorts that, over the player's own slots their
- * inventory. Between slots it takes the nearest one, and over slots with a purpose, such as a furnace's or a crafting
- * grid's, it sorts the player's inventory, so a press anywhere in a window does something.
+ * server does it ({@link Sorting}). Over a container's storage it sorts that, over the player's three rows those, and
+ * over the hotbar the hotbar. Between slots it takes the nearest one, and over slots with a purpose, such as a furnace's
+ * or a crafting grid's, it sorts the player's rows, so a press anywhere in a window does something. A terminal of Applied
+ * Energistics 2 keeps its list in order by itself, by the order its buttons set: a press over it moves nothing.
  *
  * <p>A backpack, barrel or chest of Sophisticated Backpacks and Storage sorts itself, by its own order and with the
  * slots its settings keep. This key asks it to and comes before that mod's own, which sits on the same button. Two
@@ -89,12 +90,15 @@ public final class SortKey {
         }
         AbstractContainerMenu menu = window.getMenu();
         boolean storesItself = !Sorting.isOwn(slot, player) && extendsClass(menu, SELF_SORTING);
+        boolean inOrder = slot.getClass().getName().equals(TERMINAL_SLOT);
         int target = SortPayload.OWN;
-        if (!storesItself) {
+        if (!storesItself && !inOrder) {
             if (!connection.hasChannel(SortPayload.TYPE)) {
                 return false;
             }
-            if (!Sorting.storage(menu, slot, player).isEmpty()) {
+            if (Sorting.isHotbar(slot, player)) {
+                target = SortPayload.HOTBAR;
+            } else if (!Sorting.storage(menu, slot, player).isEmpty()) {
                 target = slot.index;
             } else if (Sorting.own(menu, player).isEmpty()) {
                 return false;
@@ -107,7 +111,7 @@ public final class SortKey {
                 if (!sortItself(menu)) {
                     return false;
                 }
-            } else {
+            } else if (!inOrder) {
                 PacketDistributor.sendToServer(new SortPayload(menu.containerId, target));
             }
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

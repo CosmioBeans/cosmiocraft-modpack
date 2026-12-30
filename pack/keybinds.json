@@ -2729,10 +2729,10 @@
       "group": "Inventory",
       "label": "Sort Inventory",
       "label_es": "Ordenar inventario",
-      "about": "Sorts what the cursor is over, in any window: the container, or the player's inventory.",
-      "about_es": "Ordena lo que está bajo el cursor, en cualquier ventana: el contenedor o el inventario del jugador.",
-      "note": "Windows with slots only; over a furnace or a crafting grid, sorts the player's inventory",
-      "note_es": "Solo en ventanas con espacios; sobre un horno o una cuadrícula de fabricación, ordena el inventario del jugador"
+      "about": "Sorts what the cursor is over, in any window: a container, the inventory's rows or the hotbar.",
+      "about_es": "Ordena lo que está bajo el cursor, en cualquier ventana: un contenedor, las filas del inventario o la barra rápida.",
+      "note": "Windows with slots only; over a furnace or a crafting grid, sorts the inventory's rows",
+      "note_es": "Solo en ventanas con espacios; sobre un horno o una cuadrícula de fabricación, ordena las filas del inventario"
     },
     {
       "name": "key.cosmiocraft.link_item",
