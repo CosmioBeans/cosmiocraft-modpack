@@ -3723,7 +3723,7 @@ text = "Una mesa de encantamientos pasa a ser la mesa de encantamientos matricia
 
 [quest.quark.ancient_tome]
 title = "Tomos ancestrales"
-text = "Los tomos ancestrales de los cofres de las mazmorras suben un encantamiento por encima de su máximo habitual."
+text = "En un yunque, un tomo ancestral de un cofre de mazmorra sube su encantamiento un nivel, por encima del máximo habitual y hasta el nivel X en la mayoría. Dos libros del mismo nivel también hacen el nivel siguiente. Esta misión pide un libro encantado por encima del máximo habitual."
 
 [quest.quark.runes]
 title = "Runas de color"

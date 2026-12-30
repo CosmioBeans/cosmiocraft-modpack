@@ -144,7 +144,16 @@ the server, since a refused player's game has none of its files.
   the files of that kind that are left as they are;
 - no "Too Expensive!" at an anvil (`AnvilMenuMixin`). Each use of an item at an anvil doubles the price of the next,
   and the game refuses work of 40 levels and more; a price above 39 levels is 39 levels, and lower prices are the
-  game's own. It holds for the anvil upgrade of Sophisticated Backpacks too;
+  game's own. It holds for the anvil upgrade of Sophisticated Backpacks too, and for a price that another mod sets;
+- enchantments up to level X at an anvil (`EnchantmentCaps`): two items with an enchantment of one level make the next,
+  past the enchantment's own highest level. Those with a single level keep it, and those whose next level would do
+  nothing or harm end sooner: Depth Strider at III, Lure, Quick Charge and Swift Sneak at V, Breach, Thorns and
+  Create's Potato Recovery at VII, the Bumblezone's Neurotoxins at II and the Twilight Forest's Destruction at III.
+  Enchanting tables, loot and villagers read the enchantment's own level and give what they gave. Quark's ancient
+  tomes go by the same caps (`AncientTomesModuleMixin`, `AncientTomeItemMixin`), and their page in the recipe viewer
+  says so (`assets/quark/lang`). Quark also takes over the anvil for every item with a level above the enchantment's
+  own, where it makes no higher level and repairs nothing; the anvil does that work itself here. The anvil's GameTests run with Quark too when its jar and Zeta's are in the run's mods
+  folder;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that

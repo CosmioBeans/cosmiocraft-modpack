@@ -100,7 +100,7 @@ give = "minecraft:lapis_lazuli*8"
 key = "ancient_tome"
 title = "Ancient Tomes"
 needs = "matrix"
-text = "Ancient tomes from dungeon chests raise an enchantment above its usual maximum."
+text = "At an anvil, an ancient tome from a dungeon chest raises its enchantment by one level, above the usual maximum and up to level X for most. Two books of the same level make the next level too. This quest wants an enchanted book above the usual maximum."
 advancement = "quark:content/overlevel_enchant"
 xp_levels = 10
 

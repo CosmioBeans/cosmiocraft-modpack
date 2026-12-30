@@ -65,6 +65,15 @@ versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
 
+# Quark's text about its ancient tome says how far a tome raises an enchantment, which this mod changes
+# (EnchantmentCaps, assets/quark/lang): loading after it makes this mod's text the one the game shows.
+[[dependencies.${mod_id}]]
+modId="quark"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
 # Naturalist takes the game's pigs out of forests and its cows, sheep, pigs and chickens out of savannas and swamps
 # with three biome modifiers. This mod ships a file of each name that does nothing
 # (data/naturalist/neoforge/biome_modifier): loading after Naturalist makes this mod's files the ones the game keeps.

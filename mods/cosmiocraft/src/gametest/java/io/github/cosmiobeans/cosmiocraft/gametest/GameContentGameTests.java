@@ -108,7 +108,6 @@ public final class GameContentGameTests {
         return true;
     }
 
-    /** Each advancement loads exactly when the mods in its conditions are present, and always with its parent. */
     /** The game gives nothing for budding amethyst; the pack's own table gives the block for Silk Touch. */
     @GameTest(template = "empty")
     public static void silkTouchTakesBuddingAmethyst(GameTestHelper helper) {
@@ -127,6 +126,7 @@ public final class GameContentGameTests {
         helper.succeed();
     }
 
+    /** Each advancement loads exactly when the mods in its conditions are present, and always with its parent. */
     @GameTest(template = "empty")
     public static void advancementsLoadOnlyWithTheirMods(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
