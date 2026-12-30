@@ -55,6 +55,19 @@ item = "sophisticatedbackpacks:feeding_upgrade"
 give = "minecraft:cooked_beef*8"
 
 [[quest]]
+key = "mob_catcher"
+title = "Mob Catcher"
+needs = "upgrade_base"
+optional = true
+text = [
+  "The mob catcher upgrade keeps passive mobs in the backpack's slots.",
+  "It works with the backpack held in a hand: sneak and right-click the mob. With both hands empty, the same click lifts the mob with Carry On instead.",
+  "A click on a stored mob in the backpack's screen lets it out again.",
+]
+item = "sophisticatedbackpacks:mob_catcher_upgrade"
+give = "minecraft:lead*2"
+
+[[quest]]
 key = "crafting"
 title = "Crafting on the Go"
 needs = "upgrade_base"

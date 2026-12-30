@@ -990,17 +990,24 @@ a.button {
   color: var(--text);
 }
 
-/* As wide as the square, after the label: the label sits in the middle whether the square shows or not. */
-.segment-mark,
-.segment::after {
+.segment-mark {
   flex: none;
   width: 8px;
   height: 8px;
-  content: '';
 }
 
 .segment[aria-pressed='true'] > .segment-mark {
   background: var(--accent);
+}
+
+/* The square and the label sit in the middle together. An option that isn't chosen has no square, and its padding
+   takes the square's width and gap, so choosing one moves no other. */
+.segment[aria-pressed='false'] {
+  padding: 0 20px;
+}
+
+.segment[aria-pressed='false'] > .segment-mark {
+  display: none;
 }
 
 /* The square moves to a new choice behind the words. */
@@ -3111,9 +3118,8 @@ details[open] summary {
     padding: 0 8px;
   }
 
-  /* Three views fit on one line without it, in Spanish too. */
-  .segment::after {
-    display: none;
+  .segment[aria-pressed='false'] {
+    padding: 0 16px;
   }
 
   .segments:has(> :nth-child(4):last-child) {

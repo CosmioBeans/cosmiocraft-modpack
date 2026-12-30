@@ -538,6 +538,14 @@ text = "Atrae los objetos cercanos (y la experiencia)."
 title = "Hora de comer"
 text = "Da de comer desde la mochila cuando el hambre aprieta."
 
+[quest.storage_travel.mob_catcher]
+title = "Atrapa criaturas"
+text = [
+  "La mejora atrapa criaturas guarda criaturas pacíficas en las ranuras de la mochila.",
+  "Funciona con la mochila en una mano: agacharse y hacer clic derecho en la criatura. Con las dos manos vacías, el mismo clic levanta la criatura con Carry On.",
+  "Un clic en una criatura guardada, en la pantalla de la mochila, la vuelve a soltar.",
+]
+
 [quest.storage_travel.crafting]
 title = "Fabricar sobre la marcha"
 
