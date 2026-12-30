@@ -452,34 +452,36 @@ world's folder, with its name; LAN games and Realms are not recorded). Over the 
 after the words Last Played, and asks a server for its state the way the game's list of servers does: it says Online,
 Checking, Offline or Other Version, and the number of players there. A line beside the window's edge, this one, the
 song's and the versions', is words in the menus' two tones and nothing else (`MenuWords`): no picture, no sign and no
-square in a color stands in a corner. The answer goes to a
-copy of the server's entry, so the list stays as it is, and is asked for again after a minute. A world whose folder is
-gone gives no button. `continueButton = false` under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button**
-on the mod's settings screen) leaves the button, the line and the question out. The pause menu shows the world blurred
-behind the same band with Back to Game in green, and Advancements, Statistics, Options, Mods, Open to LAN (in a world of
-one's own) and Save and Quit to Title or Disconnect; the pack's name stands in the middle at the top. These screens and
-the loading screens show the name in its own letters without the pack's block, which stays the icon of the game's window
-and of a server in the list. On the band lies a deck, a strip of the band's own look across the window (`PauseFacts`),
-with three sections side by side, as wide and as high as each other and with a line between two of them; they stand over
-the row of buttons and are together at least as wide as it. On the left the place (`SkyPanel`): the dimension and its
-biome, in the Overworld a picture of the sky (`SkyScene`), and under it the world's time of day with its day and the
-time until the night or the day (the day alone in a dimension without a day). The picture has the sky in the color of
-the hour and the weather, the square sun and the square moon in its phase on their way from one side of the land to the
-other, stars at night, clouds that drift, and rain, snow or lightning as they fall where the player stands; a night of
-Enhanced Celestials has the moon in the event's light and the event's name in the sky. The weather and the moon's phase
-are named under the mouse (`SkyFacts`). In the middle the music player ([Music](#music)). On the right the visit
-(`SessionPanel`), in three rows as the place has. The first names the world or the server with the players there, and on
-a server ends with its load on a bare meter (`client/session/ServerFacts`: the mean time of a tick as a share of the 50
-milliseconds a tick has), which the mouse names with its share. In the middle is what was done in the visit, each number
-under an item that stands for it (boots for the way, a pickaxe for the blocks mined, a sword for the mobs defeated, a
-skull for the deaths) and named under the mouse. The last row has the local time, and at its end the one thing the
-server tells last, in words: its pack in amber where it is not this game's, and otherwise its planned restart or its
-next scheduled backup, whichever comes first ("Backup in 2 h 55 min"); a restart within five minutes is amber. The deck
-has no signs before its facts and no square in a color: a fact is told in words, and the section holds no more than
-these three rows. A dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for
-the pack's dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as
-the computer writes them. A section there is nothing of leaves its place to the others: without music the place and the
-visit share the deck. In a window too narrow for all three the visit is left out, and then the place.
+square in a color stands in a corner. The answer goes to a copy of the server's entry, so the list stays as it is, and
+is asked for again after a minute. A world whose folder is gone gives no button. `continueButton = false` under
+`mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button** on the mod's settings screen) leaves the button, the
+line and the question out. The pause menu shows the world blurred behind the same band with Back to Game in green, and
+Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect;
+the pack's name stands in the middle at the top. These screens and the loading screens show the name in its own letters
+without the pack's block, which stays the icon of the game's window and of a server in the list. On the band lies a
+deck, a strip of the band's own look across the window (`PauseFacts`), with three sections side by side, as wide and as
+high as each other and with a line between two of them; they stand over the row of buttons and are together at least as
+wide as it. On the left the place (`SkyPanel`): the dimension and its biome, in the Overworld a picture of the sky
+(`SkyScene`), and under it the world's time of day with its day and the time until the night or the day (the day alone
+in a dimension without a day). The picture has the sky in the color of the hour and the weather, the square sun and the
+square moon in its phase on their way from one side of the land to the other, stars at night, clouds that drift, and
+rain, snow or lightning as they fall where the player stands; a night of Enhanced Celestials has the moon in the event's
+light and the event's name in the sky. The weather and the moon's phase are named under the mouse (`SkyFacts`). In the
+middle the music player ([Music](#music)). On the right the visit (`SessionPanel`), built as the place is: a row of
+words, a framed strip, a row of words. The first row names the world or the server with the players there, and on a
+server ends with its load on a bare meter (`client/session/ServerFacts`: the mean time of a tick as a share of the 50
+milliseconds a tick has), which the mouse names with its share. The strip is as tall as the sky's picture and as wide as
+the section, and holds what was done in the visit in four cells as wide as each other with a line between them: each
+number under an item that stands for it (boots for the way, a pickaxe for the blocks mined, a sword for the mobs
+defeated, a skull for the deaths) and named under the mouse. Nothing in the section stands loose: every part begins or
+ends at the section's edges. The last row has the local time, and at its end the one thing the server tells last, in
+words: its pack in amber where it is not this game's, and otherwise its planned restart or its next scheduled backup,
+whichever comes first ("Backup in 2 h 55 min"); a restart within five minutes is amber. The deck has no signs before its
+facts and no square in a color: a fact is told in words, and the section holds no more than these three rows. A
+dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's dimensions,
+and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the computer writes
+them. A section there is nothing of leaves its place to the others: without music the place and the visit share the
+deck. In a window too narrow for all three the visit is left out, and then the place.
 
 The session's numbers are the game's own statistics (`client/session/SessionNumbers`): the mod asks the server for them
 at the join, which is the starting point, and again each time the pause menu opens, and shows what was added since: the

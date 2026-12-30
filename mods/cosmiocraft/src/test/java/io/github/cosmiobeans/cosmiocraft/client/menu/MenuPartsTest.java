@@ -89,4 +89,18 @@ class MenuPartsTest {
         assertEquals(MenuLook.AMBER, Meter.color(Meter.TIGHT));
         assertEquals(MenuLook.RED, Meter.color(Meter.FULL));
     }
+    @Test
+    void theVisitsCellsFillTheStripFromFrameToFrame() {
+        // Four cells in a strip 158 wide inside its frame: three lines between them, and no room left over.
+        int[] wide = new int[4];
+        for (int index = 0; index < 4; index++) {
+            wide[index] = SessionPanel.cellStart(158, 4, index + 1) - 1 - SessionPanel.cellStart(158, 4, index);
+        }
+        assertEquals(0, SessionPanel.cellStart(158, 4, 0));
+        assertEquals(158, SessionPanel.cellStart(158, 4, 4) - 1, "the last cell ends at the frame");
+        for (int width : wide) {
+            assertTrue(Math.abs(width - wide[1]) <= 1, "cells are as wide as each other, to a unit");
+        }
+        assertEquals(158 - 3, wide[0] + wide[1] + wide[2] + wide[3]);
+    }
 }
