@@ -103,8 +103,7 @@ public final class Milestones {
 
     // Players
 
-    public void onJoin(ServerPlayer player) {
-        Instant now = Instant.now();
+    public void onJoin(ServerPlayer player, Instant now) {
         String name = player.getGameProfile().getName();
         String address = Accounts.address(player.connection.getRemoteAddress());
         String language = player.clientInformation().language();

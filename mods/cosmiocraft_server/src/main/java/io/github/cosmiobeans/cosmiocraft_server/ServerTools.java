@@ -165,10 +165,11 @@ public final class ServerTools {
                 tools.onCreateSpawn(event)));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> safely("a join", () -> {
             if (event.getEntity() instanceof ServerPlayer player) {
-                tools.joinTimes.joined(player.getUUID(), player.getGameProfile().getName(), Instant.now(),
-                        System.nanoTime());
-                tools.milestones.onJoin(player);
-                tools.week.onJoin(player, Instant.now());
+                // One time for all: a join's event and its timing name the same moment.
+                Instant now = Instant.now();
+                tools.joinTimes.joined(player.getUUID(), player.getGameProfile().getName(), now, System.nanoTime());
+                tools.milestones.onJoin(player, now);
+                tools.week.onJoin(player, now);
             }
         }));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> safely("a leave", () -> {
