@@ -629,9 +629,11 @@ export const en = {
     serverTitle: 'Server',
     serverSet: (address: string) => `Home shows the status of ${address}.`,
     skip: 'Skip',
+    skipNote: 'The pack also plays without a server. The address can be entered later on Home.',
     installTitle: 'Install',
     installLead: 'Select optional mods, then install. Installation takes a few minutes.',
     goHome: 'Go to Home',
+    firstStart: 'The first start of the game takes longer than later ones.',
   },
 
   extras: {

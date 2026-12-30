@@ -113,6 +113,7 @@ export function Setup() {
                     {t.setup.skip}
                   </Button>
                 </div>
+                <p className={styles.note}>{t.setup.skipNote}</p>
               </>
             ) : (
               <>
@@ -159,16 +160,19 @@ export function Setup() {
               }}
             />
             {install.phase.name === 'done' && (
-              <div>
-                <Button
-                  tone="primary"
-                  onClick={() => {
-                    open('home');
-                  }}
-                >
-                  {t.setup.goHome}
-                </Button>
-              </div>
+              <>
+                <p className={styles.note}>{t.setup.firstStart}</p>
+                <div>
+                  <Button
+                    tone="primary"
+                    onClick={() => {
+                      open('home');
+                    }}
+                  >
+                    {t.setup.goHome}
+                  </Button>
+                </div>
+              </>
             )}
           </div>
         </>

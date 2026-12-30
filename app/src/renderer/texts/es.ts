@@ -618,10 +618,13 @@ export const es: Texts = {
     serverTitle: 'Servidor',
     serverSet: (address) => `Inicio muestra el estado de ${address}.`,
     skip: 'Omitir',
+    skipNote:
+      'El pack también se juega sin servidor. La dirección se puede ingresar después en Inicio.',
     installTitle: 'Instalación',
     installLead:
       'Seleccionar los mods opcionales y después instalar. La instalación tarda unos minutos.',
     goHome: 'Ir a Inicio',
+    firstStart: 'El primer inicio del juego tarda más que los siguientes.',
   },
 
   extras: {
