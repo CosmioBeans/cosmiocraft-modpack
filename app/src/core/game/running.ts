@@ -18,7 +18,7 @@ import { open, readdir, readFile, readlink, realpath, stat } from 'node:fs/promi
 import { join, posix, win32 } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isObject } from '../files.ts';
-import { defaultMinecraftDir, type UserDirs } from './folders.ts';
+import type { UserDirs } from './folders.ts';
 import type { Platform } from '../../shared/types.ts';
 
 export type RunState = 'running' | 'closed' | 'unknown';
@@ -272,8 +272,8 @@ const WINDOWS_LAUNCHERS: ReadonlyMap<string, OpenLauncher> = new Map([
 /** SKlauncher.exe, and a downloaded copy under a name such as "SKlauncher-3.2.18.exe". */
 const WINDOWS_SKLAUNCHER = /^sklauncher.*\.exe$/;
 
-/** SKlauncher 3's log, in the Minecraft folder. */
-const SKLAUNCHER_LOG = ['sklauncher', 'sklauncher_logs.txt'];
+/** SKlauncher 3's log: in the Minecraft folder, which is under %APPDATA% for SKlauncher. */
+const SKLAUNCHER_LOG = ['.minecraft', 'sklauncher', 'sklauncher_logs.txt'];
 
 async function checkLaunchersWindows(dirs: UserDirs, probe: SystemProbe): Promise<LauncherCheck> {
   const open = new Set<OpenLauncher>();
@@ -294,7 +294,7 @@ async function checkLaunchersWindows(dirs: UserDirs, probe: SystemProbe): Promis
   // A jar the player downloaded can be in any folder; its log is always in the same one.
   if (!open.has('sklauncher')) {
     const jars = await sklauncherJars(join(dirs.appData, 'sklauncher'));
-    const log = join(defaultMinecraftDir(dirs), ...SKLAUNCHER_LOG);
+    const log = join(dirs.appData, ...SKLAUNCHER_LOG);
     for (const file of (await isFile(log)) ? [...jars, log] : jars) {
       if (await isHeld(file, probe)) {
         open.add('sklauncher');
