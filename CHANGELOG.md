@@ -5,6 +5,30 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.7] - 2026-12-29
+
+The main menu's lines at the window's edge are words only, and the pause menu's right section is built as its left one:
+a row of words, a framed strip with the visit's four numbers, and a row of words. A hidden test game can no longer take
+the pointer. With the CosmioCraft mod 0.2.29.
+
+### For Players
+
+- **The main menu's lines at the window's edge are words only.** The square in a color before a server's state and the
+  note before the song are gone: the line reads Last Played, the server's name, Online and its players.
+- **The pause menu's right section is calmer.** It is built as the left one is: a row of words, a framed strip, a row of
+  words. The first row has the world or the server with its players, and on a server ends with its load on a small
+  meter. The strip has the visit's four numbers in four cells. The last row has the local time, and on a server ends
+  with its restart or its next backup in words, whichever comes first. The delay to the server, the visit's length and
+  the server's pack are no longer shown, and no fact has a sign before it; a server with another pack than the game's is
+  named in amber.
+
+### For Contributors
+
+- A hidden test game can no longer take the pointer. A desktop of its own did not keep the pointer free, since Windows
+  confines it for every desktop at once: DevSteps now tells a hidden game that its window is never active, and
+  `mods/scripts/testclient.ps1` watches the pointer, frees it and stops the game if a hidden window confines it (exit
+  code 3). `-SelfTest` tries the watch without a game.
+
 ## [1.12.6] - 2026-12-29
 
 The parts at the window's edge keep one margin from it, and the pause menu has a deck of three drawn sections: the place
@@ -1875,6 +1899,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4

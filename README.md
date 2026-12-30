@@ -77,27 +77,18 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.12.6 (2026-12-29)
+### Pack 1.12.7 (2026-12-29)
 
-With the CosmioCraft mod 0.2.28 and the server tools 0.3.10.
+With the CosmioCraft mod 0.2.29.
 
-- **Added** (Players): A web address in a chat message is a link, opened after the game's own question. [1.12.6]
-- **Fixed** (Players): A search typed in an ME terminal or a Stock Keeper stays out of EMI's search bar, and EMI's keys
-  stay quiet while a text field has the keyboard. [1.12.6]
-- **Changed** (Players): Jade's tooltip, the notes at the top right, the effects and the pinned quests keep the
-  minimap's margin from the window's edge. [1.12.6]
-- **Changed** (Players): The pause menu has a deck of three drawn sections: the place with a picture of the sky, a music
-  player and the session. [1.12.6]
-- **Added** (Players): The pause menu's music player has a button for the music's mix. [1.12.6]
-- **Added** (Players): A tip that changes stands at the top of the pause menu. [1.12.6]
-- **Changed** (Players): The menus and the loading screens show the pack's name without the block beside it. [1.12.6]
-- **Changed** (Players): The main menu's lines are shorter. [1.12.6]
-- **Added** (Servers): The game rule `chatWebLinks` switches the web links in the chat. [1.12.6]
-- **Added** (Servers): The players' pause menu shows the time until the server's planned restart and its next backup.
-  [1.12.6]
-- **Added** (Contributors): A check finds a mod whose search bar reaches the recipe viewer's. [1.12.6]
-- **Changed** (Contributors): The check of the HUD names a part nearer to the window's edge than the margin. [1.12.6]
-- **Changed** (Contributors): Test games run out of sight, on a Windows desktop of their own. [1.12.6]
+- **Changed** (Players): The main menu's lines at the window's edge are words only, without a square in a color or a
+  note. [1.12.7]
+- **Changed** (Players): The pause menu's right section is a row of words, a framed strip with the visit's four numbers,
+  and a row of words. [1.12.7]
+- **Removed** (Players): The pause menu no longer shows the delay to the server, the visit's length and a server's pack
+  that is the game's. [1.12.7]
+- **Fixed** (Contributors): A hidden test game can no longer take the pointer; the test script watches the pointer and
+  has a self-test. [1.12.7]
 
 ### App 0.7.18 (2026-12-28)
 
@@ -111,7 +102,7 @@ With the CosmioCraft mod 0.2.28 and the server tools 0.3.10.
   0.7.18]
 - **Added** (App): Controls prints the keys on one sheet or saves it as a PDF. [app 0.7.18]
 
-[1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
+[1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [app 0.7.18]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.18
 
 <!-- changes:end -->

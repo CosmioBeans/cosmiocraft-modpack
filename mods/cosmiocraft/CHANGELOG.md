@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.29
+
+- The main menu's lines at the window's edge are words only (`client/menu/MenuWords`): a line of words in two tones with
+  room between its facts, and no part that is a picture, a sign or a square in a color. The last game's line reads Last
+  Played, the name, the server's state and its players (`Continue`), and the song's line the title and the artist
+  (`MenuLook`). `MenuLine`, the deck's line, lost its squares, pictures and items and gained `warning`, words in amber;
+  `MenuPictures` keeps the music player's three buttons.
+- The pause menu's visit (`SessionPanel`) is built as the place at the deck's other end: a row of words, a framed strip
+  as tall as the sky's picture and as wide as the section, and a row of words. The first row names the world or the
+  server with its players and ends with the server's load on a bare `Meter`. The strip holds the visit's four numbers in
+  cells as wide as each other with a line between them (`cellStart`), each under its item. The last row has the local
+  time and ends with the one thing the server tells last (`PauseFacts.told`): its pack in amber where it is not the
+  game's, and otherwise its planned restart or its next backup, whichever comes first (`PauseFacts.planned`), a restart
+  within five minutes in amber. The delay to the server, the visit's length and a server's pack that is the game's are
+  no longer shown.
+- The texts `cosmiocraft.pause.restartIn` and `cosmiocraft.pause.backupIn` are new, in English and Spanish;
+  `cosmiocraft.pause.ping`, `cosmiocraft.pause.underMinute` and the four `cosmiocraft.pause.label` texts for the
+  session, the pack, the restart and the backup are gone.
+- A hidden development client never takes the pointer (`DevSteps.guardPointer`): the game takes it only while it holds
+  its window to be active, so a hidden game is told at every tick that its window is not, and the step `focused` has an
+  effect only after `shown`. `WindowMeter` leaves the pointer where it is in a hidden game.
+
 ## 0.2.28
 
 - A web address in a player's chat message is a link for every player (`links/WebLinks`, `links/WebText`): a word that

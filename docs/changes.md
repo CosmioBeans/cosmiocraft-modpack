@@ -11,6 +11,19 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.12.7 (2026-12-29)
+
+With the CosmioCraft mod 0.2.29.
+
+- **Changed** (Players): The main menu's lines at the window's edge are words only, without a square in a color or a
+  note. [1.12.7]
+- **Changed** (Players): The pause menu's right section is a row of words, a framed strip with the visit's four numbers,
+  and a row of words. [1.12.7]
+- **Removed** (Players): The pause menu no longer shows the delay to the server, the visit's length and a server's pack
+  that is the game's. [1.12.7]
+- **Fixed** (Contributors): A hidden test game can no longer take the pointer; the test script watches the pointer and
+  has a self-test. [1.12.7]
+
 ### Pack 1.12.6 (2026-12-29)
 
 With the CosmioCraft mod 0.2.28 and the server tools 0.3.10.
@@ -436,6 +449,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6
 [1.12.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.5
 [1.12.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.4
