@@ -148,6 +148,14 @@ the server, since a refused player's game has none of its files.
   `data/etched/structures`, a folder the game has not read since 1.21. A hidden data pack that holds no file of its
   own answers for `etched:structure/...` with those files from Etched's jar, so nothing of Etched, which is under
   the GPL, is copied;
+- the view cell slots of Applied Energistics 2's terminals beside the terminal (`integration/Ae2ViewCells`). The mod's
+  layout file for every terminal places the strip of five slots 800 units from the terminal's right edge, 605 units to
+  its left: off the screen in most windows, and alone far from the terminal in a very wide one. A hidden resource pack
+  that holds no file of its own answers for `ae2:screens/terminals/base_terminal.json` with the file from the mod's jar,
+  the strip's place changed to where the mod puts its upgrade slots, at the right edge from the top. Nothing of the mod
+  is copied, and nothing is served once the mod's own file has the strip within 320 units of the terminal.
+  [`pack/window-parts.toml`](../pack/window-parts.toml) lists the part, and `tools/check-mods.py` reads every mod's
+  layout files for another;
 - data for the pack's mods. Each file loads only when the mods it names are present (`neoforge:conditions`;
   Bountiful's own `requires`), and tag entries are optional (`"required": false`):
   - advancements, among them a hidden one for Emotecraft emotes, through the trigger `cosmiocraft:emote_played`, and

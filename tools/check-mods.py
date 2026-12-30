@@ -73,7 +73,13 @@ when:
     interface, or JEI's, which TooManyRecipeViewers answers for) and pack/search-bars.toml doesn't list it, or
     lists a setting for it that pack/settings.json doesn't set in players' games; or that file lists a mod that no
     longer does. Such a mod copies a search typed in its own window into EMI's bar as well (an ME terminal's, with
-    Applied Energistics 2's setting as it comes).
+    Applied Energistics 2's setting as it comes);
+  - a layout file of a mod of the players' set (assets/<namespace>/screens/, the kind Applied Energistics 2 and its
+    add-ons draw their windows from) places a part more than 320 units from an edge of its window, and
+    pack/window-parts.toml doesn't list it; or that file lists a part that is no longer far, or names a class of
+    the CosmioCraft mod that doesn't set the part back. The game's interface can be as narrow as 320 units, so such
+    a part is off the screen in most windows and alone far from its window in a very wide one (the view cell slots
+    of an ME terminal, 605 units to its left).
 """
 import contextlib, gzip, hashlib, importlib.util, io, json, os, re, struct, sys, time, tomllib, urllib.request
 import zipfile
@@ -1554,6 +1560,136 @@ def check_search_bars(entries, settings):
     return not problems
 
 
+# A layout file of the kind Applied Energistics 2 and its add-ons draw their windows from.
+LAYOUT_FILE = re.compile(r"assets/[^/]+/screens/.+\.json")
+EDGES = ("left", "right", "top", "bottom")
+# The game's interface is never narrower than this many units, so a part that stands farther from an edge of its
+# window is off the smallest screen whatever the window's size. The CosmioCraft mod's classes that set such a part
+# back go by the same number (FAR in integration/Ae2ViewCells.java).
+FAR = 320
+OWN_JAVA = os.path.join(ROOT, "mods", "cosmiocraft", "src", "main", "java", "io", "github", "cosmiobeans",
+                        "cosmiocraft")
+
+
+def far_places(document, path=()):
+    """{a part's dotted name: (edge, distance)} for the parts of a layout file that stand more than FAR units from
+    an edge of their window."""
+    out = {}
+    if isinstance(document, dict):
+        for edge in EDGES:
+            value = document.get(edge)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and abs(value) > FAR:
+                out.setdefault(".".join(path), (edge, value))
+        for key, value in document.items():
+            out.update(far_places(value, path + (str(key),)))
+    elif isinstance(document, list):
+        for i, value in enumerate(document):
+            out.update(far_places(value, path + (str(i),)))
+    return out
+
+
+def far_parts(zf, found):
+    """Adds {(file, part): (edge, distance)} to "found" for the layout files of a jar, nested jars included, and
+    returns how many layout files it read."""
+    files = 0
+    for info in zf.infolist():
+        name = info.filename
+        if name.endswith(".jar"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(zf.read(info))) as inner:
+                    files += far_parts(inner, found)
+            except zipfile.BadZipFile:
+                pass
+        elif LAYOUT_FILE.fullmatch(name):
+            try:
+                document = json.loads(zf.read(info).decode("utf-8-sig"))
+            except (ValueError, UnicodeDecodeError):
+                continue
+            files += 1
+            for part, place in far_places(document).items():
+                found[(name, part)] = place
+    return files
+
+
+def accepted_window_parts(path=os.path.join(ROOT, "pack", "window-parts.toml")):
+    """The entries of pack/window-parts.toml: {(mod's slug, file, part): the class of the CosmioCraft mod that sets
+    the part back, as a path below its package, or None for a part that is left where it is}, and what is wrong
+    with the entries."""
+    try:
+        with open(path, "rb") as f:
+            entries = tomllib.load(f).get("part", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/window-parts.toml: {e}"]
+    accepted, problems = {}, []
+    for entry in entries:
+        key = tuple(entry.get(name) for name in ("mod", "file", "part"))
+        fixed_by = entry.get("fixed_by")
+        if not all(isinstance(value, str) and value.strip() for value in key + (entry.get("about"),)):
+            problems.append(f"pack/window-parts.toml: a [[part]] entry needs 'mod', 'file', 'part' and 'about' "
+                            f"({str(key[0])[:40]})")
+        elif fixed_by is not None and not (isinstance(fixed_by, str) and fixed_by.endswith(".java")):
+            problems.append(f"pack/window-parts.toml: {key[0]}'s {key[2]} needs a Java file of the CosmioCraft mod "
+                            f"as 'fixed_by', or none")
+        elif key in accepted:
+            problems.append(f"pack/window-parts.toml: {key[0]}'s {key[2]} is listed twice under [[part]]")
+        else:
+            accepted[key] = fixed_by
+    return accepted, problems
+
+
+def window_part_problems(found, accepted, own_java=OWN_JAVA):
+    problems = []
+    for (slug, file, part), (edge, distance) in sorted(found.items()):
+        if (slug, file, part) not in accepted:
+            problems.append(f"{slug}: {file} places {part} {distance:g} units from the window's {edge} edge, and the "
+                            f"game's interface can be as narrow as {FAR}: the part is off the screen in most windows "
+                            f"and alone far from its window in a very wide one. Set it back by the window in the "
+                            f"CosmioCraft mod, as integration/Ae2ViewCells.java does for an ME terminal's view cell "
+                            f"slots, and list it under [[part]] in pack/window-parts.toml")
+    for (slug, file, part), fixed_by in sorted(accepted.items()):
+        if (slug, file, part) not in found:
+            problems.append(f"pack/window-parts.toml: {slug} no longer places {part} of {file} far from its window: "
+                            f"the entry is out of date" + (f", and so is {fixed_by}" if fixed_by else ""))
+            continue
+        if not fixed_by:
+            continue
+        try:
+            with open(os.path.join(own_java, *fixed_by.split("/")), encoding="utf-8") as f:
+                source = f.read()
+        except OSError:
+            problems.append(f"pack/window-parts.toml: {slug}'s {part} is set back by {fixed_by}, which the "
+                            f"CosmioCraft mod doesn't have")
+            continue
+        below, name = file.split("/", 2)[-1], part.rsplit(".", 1)[-1]
+        if f'"{below}"' not in source or f'"{name}"' not in source:
+            problems.append(f"pack/window-parts.toml: {fixed_by} names no \"{below}\" with a \"{name}\", so it "
+                            f"doesn't set {slug}'s {part} back")
+        far = re.search(r"\bint FAR = (\d+);", source)
+        if far and int(far.group(1)) != FAR:
+            problems.append(f"{fixed_by}: FAR is {far.group(1)} and tools/check-mods.py goes by {FAR}; a part "
+                            f"between the two would be found and not set back, or the other way round")
+    return problems
+
+
+def check_window_parts(entries):
+    """No mod of the players' set places a part of a window where most screens don't show it, unseen."""
+    found, files = {}, 0
+    for m in entries:
+        if file_type(m) != "mod":
+            continue
+        parts = {}
+        with zipfile.ZipFile(jar(m)) as zf:
+            files += far_parts(zf, parts)
+        found.update({(m["slug"], file, part): place for (file, part), place in parts.items()})
+    accepted, problems = accepted_window_parts()
+    problems += window_part_problems(found, accepted)
+    for p in problems:
+        print(f"  PROBLEM: {p}")
+    print(f"window parts far from their window: {files} layout files read, {len(found)} parts, "
+          f"{len(problems)} problems")
+    return not problems
+
+
 def dependency_overrides(settings, group):
     """{mod id: {the ids of the mods it no longer asks for}}: the demands that one side's settings take away with
     NeoForge's dependencyOverrides in config/fml.toml, where "-jei" under polymorph removes Polymorph's demand for
@@ -1697,8 +1833,9 @@ def main():
         count = len(settings.get("server", [])) + len(settings.get("server_other", []))
         print(f"server settings in players' games too: {count} checked, {len(alone)} problems")
         ok &= not problems and not named and not alone
-        ok &= check_search_bars([m for m in mods if m["side"] in ("client", "both")
-                                 and m["status"] in ("included", "optional")], settings)
+        players = [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")]
+        ok &= check_search_bars(players, settings)
+        ok &= check_window_parts(players)
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

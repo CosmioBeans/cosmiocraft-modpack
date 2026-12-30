@@ -22,6 +22,10 @@ lacks. Every text the page's scripts name must be in en.js, and with Node on PAT
 The errors are compared as well: every code the Java code gives a Problem needs its text under "problems" in en.js
 (without one the page shows the dashboard's English sentence in every language) or a line in NO_PAGE_TEXT below, and
 every text there needs a code that the Java code still uses.
+
+The page's styles are checked too (check_styles): a rule for a bare class that takes its part out of the flow, with
+position absolute or fixed, fails when two of the page's scripts give that class to their elements, since the rule
+then draws both. It names its part's place in the selector (.track .session), or the class is listed in ANY_PART below.
 """
 import base64, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
@@ -47,6 +51,13 @@ NO_PAGE_TEXT = {
     "icon.missing": "answers the server icon's picture, which shows no text",
     "control.nothing": "answers the server tools mod, which has its own texts",
     "request.unknown": "answers the server tools mod, which has its own texts",
+}
+# The page's own style sheet and the app's it shares, by the name the page loads each under.
+SHEETS = {"style.css": os.path.join(HERE, "web", "style.css"),
+          **{f"shared/{name}": path for name, path in SHARED.items()}}
+# Classes that are meant for any part of any page, each with the reason: a rule for the bare class is their purpose.
+ANY_PART = {
+    "visually-hidden": "hides a label from sight and leaves it to screen readers, on every page",
 }
 
 
@@ -380,6 +391,133 @@ def check_routes(web=None, folder=None):
     return problems
 
 
+OUT_OF_FLOW = re.compile(r"\bposition\s*:\s*(absolute|fixed)\b")
+GIVES_CLASS = re.compile(r"(?<![\w.$'\"-])class\s*:|\.className\s*\+?=(?!=)|\.classList\.(?:add|remove|toggle)\(")
+
+
+def style_rules(css):
+    """[(selector, declarations)] of a style sheet's rules, those inside @media and the like included."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, at = [], 0
+    while True:
+        start = css.find("{", at)
+        if start < 0:
+            return out
+        depth, end = 1, start + 1
+        while depth and end < len(css):
+            depth += {"{": 1, "}": -1}.get(css[end], 0)
+            end += 1
+        selector, body = css[at:start].strip(), css[start + 1:end - 1]
+        if selector.startswith("@"):
+            out += style_rules(body) if "{" in body else []
+        else:
+            out.append((selector, body))
+        at = end
+
+
+def _text_end(source, at):
+    """Where the text that opens at source[at] closes: the index of its closing quote."""
+    quote, i, depth = source[at], at + 1, 0
+    while i < len(source):
+        if source[i] == "\\":
+            i += 1
+        elif quote == "`" and source.startswith("${", i):
+            depth, i = depth + 1, i + 1
+        elif depth and source[i] == "}":
+            depth -= 1
+        elif not depth and source[i] == quote:
+            return i
+        i += 1
+    return len(source)
+
+
+def _class_words(text, quote):
+    """The class names in a text. A name with a ${value} in it is not one the script spells out; the texts inside a
+    value are read for names of their own."""
+    words = set()
+    if quote == "`":
+        outside, i = [], 0
+        while i < len(text):
+            if text.startswith("${", i):
+                depth, j = 1, i + 2
+                while j < len(text) and depth:
+                    if text[j] in "'\"`":
+                        end = _text_end(text, j)
+                        words |= _class_words(text[j + 1:end], text[j])
+                        j = end
+                    else:
+                        depth += {"{": 1, "}": -1}.get(text[j], 0)
+                    j += 1
+                outside.append("\0")
+                i = j
+            else:
+                outside.append(text[i])
+                i += 1
+        text = "".join(outside)
+    return words | {w for w in text.split() if re.fullmatch(r"[A-Za-z_][\w-]*", w)}
+
+
+def given_classes(source):
+    """The class names a script gives its elements: the words of the texts in the value after "class:" or
+    "className =", up to that value's end, and in a classList call."""
+    out = set()
+    for match in GIVES_CLASS.finditer(source):
+        call = match.group().endswith("(")
+        i, depth = match.end(), 1 if call else 0
+        while i < len(source):
+            c = source[i]
+            if c in "'\"`":
+                end = _text_end(source, i)
+                out |= _class_words(source[i + 1:end], c)
+                i = end
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+                if depth < 0 or (call and not depth):
+                    break
+            elif c in ",;" and not depth:
+                break
+            i += 1
+    return out
+
+
+def check_styles(sheets=None, pages=None):
+    """Rules of the page's style sheets that reach more parts than the one they were written for. A rule for a bare
+    class that takes its part out of the flow (position absolute or fixed) applies to every part of that name on
+    every page: where two scripts give the name to their elements, the rule written for one draws the other out of
+    its place too (the week's bars of the Activity page and the time played in the Logbook's list of who is online
+    were both called session). Such a rule names its part's place in its selector, or its class is in ANY_PART."""
+    if sheets is None:
+        sheets = {}
+        for name, path in SHEETS.items():
+            with open(path, encoding="utf-8") as f:
+                sheets[name] = f.read()
+    given = {}
+    for name, source in sorted((scripts() if pages is None else pages).items()):
+        for cls in given_classes(source):
+            given.setdefault(cls, []).append(name)
+    problems, bare = [], set()
+    for sheet, css in sorted(sheets.items()):
+        for selector, body in style_rules(css):
+            kind = OUT_OF_FLOW.search(body)
+            for one in (part.strip() for part in selector.split(",")) if kind else ():
+                if not re.fullmatch(r"\.[\w-]+", one):
+                    continue
+                cls = one[1:]
+                bare.add(cls)
+                if cls not in ANY_PART and len(given.get(cls, [])) > 1:
+                    problems.append(
+                        f"{sheet}: the rule for .{cls} takes a part out of the flow (position: {kind.group(1)}) and "
+                        f"names no place, so it reaches every part called {cls}: {' and '.join(given[cls])} give "
+                        f"that name. Name the part's place in the selector, or list the class in ANY_PART "
+                        f"(tools/build-dashboard.py)")
+    problems += [f"tools/build-dashboard.py: ANY_PART names {cls}, which no style sheet takes out of the flow by its "
+                 f"bare class any more, or which one script alone gives"
+                 for cls in sorted(ANY_PART) if cls not in bare or len(given.get(cls, [])) < 2]
+    return problems
+
+
 def check_syntax():
     """Syntax errors in the page's scripts and texts, by Node; nothing without Node."""
     node = shutil.which("node")
@@ -439,7 +577,7 @@ def texts_or_exit(verbose=False):
     problems += check_syntax()
     problems += check_names()
     # Which texts the pages use can only be read from files that load.
-    problems = problems or check_used() + check_unused() + check_problem_codes() + check_routes()
+    problems = problems or check_used() + check_unused() + check_problem_codes() + check_routes() + check_styles()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}

@@ -2468,7 +2468,8 @@ details[open] summary {
 
 /*
  * Who was online when: a row for each player, a bar for each session on a track of the week. The track takes the
- * width the name and the time leave; a line stands at each midnight and the days' names over the tracks.
+ * width the name and the time leave; a line stands at each midnight and the days' names over the tracks. A bar is
+ * named with its track: the Logbook's list of who is online has a part called session too, the time played.
  */
 .sessions .track-cell {
   width: 100%;
@@ -2493,7 +2494,7 @@ details[open] summary {
   background: var(--line);
 }
 
-.session {
+.track .session {
   position: absolute;
   top: 3px;
   bottom: 3px;

@@ -365,6 +365,84 @@ class FileChecks(unittest.TestCase):
             self.assertIn("needs 'mod' and 'about'", problems[2])
             self.assertIn("search-bars.toml", check_mods.accepted_search_ties(os.path.join(tmp, "none.toml"))[1][0])
 
+    def test_a_part_of_a_window_placed_far_from_it_is_found(self):
+        def jar_of(files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as z:
+                for name, body in files.items():
+                    z.writestr(name, body)
+            return data.getvalue()
+        base = json.dumps({"widgets": {"scrollbar": {"left": 175, "top": 18}, "strip": {"right": 800, "top": 0}},
+                           "text": {"count": {"position": {"right": 26, "top": -321}}},
+                           "slots": {"GRID": [{"left": 26, "bottom": 158}]}})
+        nested = jar_of({"assets/addon/screens/cell.json": json.dumps({"widgets": {"bar": {"left": 320}, "tab": {
+            "bottom": 321.5}}})})
+        files = {"assets/terminals/screens/terminals/base.json": base,
+                 "assets/terminals/screens/broken.json": "{ not json",
+                 "assets/terminals/models/item/far.json": json.dumps({"left": 900}),
+                 "data/terminals/screens/far.json": json.dumps({"left": 900}),
+                 "META-INF/jarjar/addon.jar": nested}
+        found = {}
+        with zipfile.ZipFile(io.BytesIO(jar_of(files))) as zf:
+            self.assertEqual(check_mods.far_parts(zf, found), 2)
+        self.assertEqual(found, {("assets/terminals/screens/terminals/base.json", "widgets.strip"): ("right", 800),
+                                 ("assets/terminals/screens/terminals/base.json", "text.count.position"): ("top", -321),
+                                 ("assets/addon/screens/cell.json", "widgets.tab"): ("bottom", 321.5)})
+        self.assertEqual(check_mods.far_places({"a": True, "b": {"left": "900"}, "c": [{"right": 319}]}), {})
+
+    def test_the_list_of_window_parts(self):
+        accepted, problems = check_mods.accepted_window_parts()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        # Each listed part is set back by a class the CosmioCraft mod has; the jars themselves are not read here.
+        self.assertEqual(check_mods.window_part_problems({key: ("right", 800) for key in accepted}, accepted), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "window-parts.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[part]]\nmod = "terminals"\nfile = "assets/terminals/screens/base.json"\n'
+                        'part = "widgets.strip"\nfixed_by = "integration/Strip.java"\nabout = "Set back"\n'
+                        '[[part]]\nmod = "terminals"\nfile = "assets/terminals/screens/base.json"\n'
+                        'part = "widgets.tab"\nabout = "Left where it is"\n'
+                        '[[part]]\nmod = "terminals"\nfile = "assets/terminals/screens/base.json"\n'
+                        'part = "widgets.tab"\nabout = "Again"\n'
+                        '[[part]]\nmod = "terminals"\nfile = "assets/terminals/screens/base.json"\n'
+                        'part = "widgets.bar"\nfixed_by = "a class"\nabout = "No Java file"\n'
+                        '[[part]]\nmod = "silent"\nfile = "assets/silent/screens/a.json"\npart = "widgets.x"\n')
+            accepted, problems = check_mods.accepted_window_parts(path)
+            strip = ("terminals", "assets/terminals/screens/base.json", "widgets.strip")
+            tab = ("terminals", "assets/terminals/screens/base.json", "widgets.tab")
+            self.assertEqual(accepted, {strip: "integration/Strip.java", tab: None})
+            self.assertEqual(len(problems), 3, problems)
+            self.assertIn("widgets.tab is listed twice", problems[0])
+            self.assertIn("needs a Java file of the CosmioCraft mod", problems[1])
+            self.assertIn("needs 'mod', 'file', 'part' and 'about'", problems[2])
+            self.assertIn("window-parts.toml", check_mods.accepted_window_parts(os.path.join(tmp, "none.toml"))[1][0])
+
+            far = {strip: ("right", 800), tab: ("left", -400)}
+            os.makedirs(os.path.join(tmp, "integration"))
+            source = os.path.join(tmp, "integration", "Strip.java")
+            missing = check_mods.window_part_problems(far, accepted, tmp)
+            self.assertEqual(len(missing), 1, missing)
+            self.assertIn("integration/Strip.java, which the CosmioCraft mod doesn't have", missing[0])
+            with open(source, "w", encoding="utf-8") as f:
+                f.write('static final String FILE = "screens/base.json";\nstatic final String PART = "strip";\n'
+                        f'static final int FAR = {check_mods.FAR};\n')
+            self.assertEqual(check_mods.window_part_problems(far, accepted, tmp), [])
+            with open(source, "w", encoding="utf-8") as f:
+                f.write('static final String FILE = "screens/other.json";\nstatic final String PART = "strip";\n'
+                        'static final int FAR = 400;\n')
+            other = check_mods.window_part_problems(far, accepted, tmp)
+            self.assertEqual(len(other), 2, other)
+            self.assertIn('names no "screens/base.json" with a "strip"', other[0])
+            self.assertIn("FAR is 400 and tools/check-mods.py goes by 320", other[1])
+            unlisted = check_mods.window_part_problems(far, {tab: None}, tmp)
+            self.assertEqual(len(unlisted), 1, unlisted)
+            self.assertIn("places widgets.strip 800 units from the window's right edge", unlisted[0])
+            stale = check_mods.window_part_problems({tab: ("left", -400)}, accepted, tmp)
+            self.assertEqual(len(stale), 1, stale)
+            self.assertIn("no longer places widgets.strip", stale[0])
+            self.assertIn("and so is integration/Strip.java", stale[0])
+
     def test_server_settings_reach_players_games(self):
         raids = {"file": "config/illagerinvasion-server.toml", "section": "invoker", "key": "participate_in_raids",
                  "value": "true", "why": ""}
@@ -1112,6 +1190,50 @@ class DashboardProblemCodes(unittest.TestCase):
 
     def test_the_dashboard_answers_every_route_its_pages_ask_for(self):
         self.assertEqual(build_dashboard.check_routes(), [])
+
+    def test_a_style_sheets_rules_are_read_with_those_inside_a_media_rule(self):
+        css = """
+            /* .gone { position: absolute; } */
+            .a, .b .c { color: red; }
+            @media (max-width: 40rem) { .d { position: fixed; } .e > .f { top: 0; } }
+            @font-face { font-family: X; }
+        """
+        self.assertEqual([selector for selector, body in build_dashboard.style_rules(css)],
+                         [".a, .b .c", ".d", ".e > .f"])
+
+    def test_the_classes_a_script_gives_its_elements(self):
+        page = """
+            h('span', { class: 'mono faint session' }, text);
+            h('li', { class: on ? 'row on' : 'row', title: 'not a class' }, x);
+            h('b', { class: `sq sq-${kind} ${big ? 'big' : ''}`, id: 'no' });
+            h('tr', { class: [opened ? 'open' : '', late ? 'late' : ''].join(' ') }, cells);
+            el.className = 'a b'; other = 'c';
+            el.classList.toggle('shown', isShown); call('stray');
+            if (x.class === 'no') y();
+        """
+        self.assertEqual(build_dashboard.given_classes(page),
+                         {"mono", "faint", "session", "row", "on", "sq", "big", "open", "late", "a", "b", "shown"})
+
+    def test_a_bare_rule_that_draws_two_scripts_parts_out_of_their_place_is_found(self):
+        pages = {"pages/activity.js": "h('span', { class: 'session', style: bar });\n"
+                                      "h('span', { class: 'visually-hidden' }, a);\n",
+                 "pages/logbook.js": "h('span', { class: 'mono faint session' }, played);\n"
+                                     "h('span', { class: 'visually-hidden' }, b); h('i', { class: 'tip' });\n"}
+        hidden = ".visually-hidden { position: absolute; width: 1px; }\n"
+        problems = build_dashboard.check_styles(
+            {"style.css": hidden + ".session { position: absolute; top: 3px; }\n.online .session { font-size: 13px; }\n"
+                                   ".tip { position: fixed; }\n"}, pages)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("style.css: the rule for .session takes a part out of the flow (position: absolute)", problems[0])
+        self.assertIn("pages/activity.js and pages/logbook.js give that name", problems[0])
+        self.assertEqual(build_dashboard.check_styles(
+            {"style.css": hidden + ".track .session { position: absolute; }\n.session { color: red; }\n"}, pages), [])
+        stale = build_dashboard.check_styles({"style.css": ".visually-hidden { width: 1px; }\n"}, pages)
+        self.assertEqual(len(stale), 1, stale)
+        self.assertIn("ANY_PART names visually-hidden", stale[0])
+
+    def test_no_rule_of_the_dashboards_styles_reaches_two_parts(self):
+        self.assertEqual(build_dashboard.check_styles(), [])
 
     def test_a_text_no_page_shows_is_found(self):
         page = """

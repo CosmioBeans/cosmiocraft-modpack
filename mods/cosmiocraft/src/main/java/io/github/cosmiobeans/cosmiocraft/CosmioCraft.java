@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
 import io.github.cosmiobeans.cosmiocraft.integration.Claims;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
+import io.github.cosmiobeans.cosmiocraft.integration.Ae2ViewCells;
 import io.github.cosmiobeans.cosmiocraft.integration.EtchedStructures;
 import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
 import io.github.cosmiobeans.cosmiocraft.integration.QuestRepeats;
@@ -57,6 +58,7 @@ public final class CosmioCraft {
         Claims.register();
         LunarEvents.register(modBus);
         EtchedStructures.register(modBus);
+        Ae2ViewCells.register(modBus);
         MusicDiscs.register(modBus);
         if (ModList.get().isLoaded(QuestRepeats.MOD_ID)) {
             QuestRepeats.register();

@@ -1,0 +1,22 @@
+# Parts of mods' windows that the mod's own layout file places far from the window: more than 320 units from one of
+# its edges. The game's interface can be as narrow as 320 units, so such a part is off the screen in most windows,
+# and in a very wide one it stands alone far from its window. tools/check-mods.py reads the layout files of every
+# mod of the players' set (assets/<namespace>/screens/, the kind Applied Energistics 2 and its add-ons draw their
+# windows from), fails for a part that is far and isn't listed here, and for an entry here whose part is no longer
+# far, so a new or updated mod's windows are looked at before a release.
+#
+# An entry names the "mod" by its slug in mods.json, the layout "file" in its jar and the "part" by its dotted name
+# in that file. "fixed_by" is the class of the CosmioCraft mod that sets the part back by its window, as a path
+# below the mod's package: the check fails when that class is gone or names another file or part. A part that is
+# left where it is has no "fixed_by", and its word "about" it says why.
+
+[[part]]
+mod = "ae2"
+file = "assets/ae2/screens/terminals/base_terminal.json"
+part = "widgets.viewCells"
+fixed_by = "integration/Ae2ViewCells.java"
+about = """\
+    The five view cell slots of an ME terminal, a crafting terminal and a pattern encoding terminal stand 800 units \
+    from the terminal's right edge, which is 605 units left of the terminal. Until the mod's new textures (its \
+    change 7870) they stood at the terminal's right edge. The pack's mod serves the file with the strip where the \
+    mod puts its upgrade slots, at the right edge from the top."""

@@ -72,6 +72,7 @@ What has gone wrong, and what catches it now:
 | Two parts of the HUD in one place: a line of chat on the armor, one mod's display on another's | `tools/check-hud.py`, with the log of a test game; accepted in `pack/hud.json` |
 | A part of the HUD against the window's edge, nearer to it than the minimap stands | `tools/check-hud.py`, with the log of a test game; accepted under `edge` in `pack/hud.json` |
 | A window of a mod that stays light in the pack's dark look | `tools/check-windows.py`, with the log of a test game; accepted in `pack/windows.json` |
+| A part of a mod's window that the mod places far from the window: an ME terminal's view cell slots, 605 units to its left | `tools/check-mods.py`, from each jar's layout files; set back in the CosmioCraft mod, the part in `pack/window-parts.toml` |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
 | A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |
@@ -85,6 +86,7 @@ What has gone wrong, and what catches it now:
 | A world with a sky of the mod's that `planet_shaders.json` lacks or calls something else, a world that file gives the star map without a sky, or a sky without its switch's texts | the mod's unit test `SkiesTest` |
 | A release whose changes the short changelog lacks, a line there of another form, or a README that shows an older release as the newest | `tools/check-docs.py`, `tools/make-docs.py --check` and `tools/build-release.py`, by `tools/changes.py` |
 | A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
+| A dashboard style written for one part that draws another part of the same name out of its place: a green bar down the Logbook, from the Activity page's week | `tools/build-dashboard.py`, before its tests, from the style sheets and the classes the pages' scripts give |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
 
@@ -240,6 +242,15 @@ Rules:
     JEI's, and isn't in [`pack/search-bars.toml`](pack/search-bars.toml). The mod's setting that stops the copying goes
     in `pack/settings.json`, and the entry names that setting; the check also fails when the two differ, and for an
     entry whose mod no longer reaches a search bar.
+21. **A window's parts stay by the window:** Applied Energistics 2 and its add-ons draw their windows from layout files
+    (`assets/<namespace>/screens/`) that place each part by its distance from an edge of the window, and one wrong
+    number there sets a part where most screens don't show it: an ME terminal's five view cell slots stand 605 units to
+    the terminal's left. `tools/check-mods.py` reads the layout files of every mod of the players' set and fails for a
+    part more than 320 units from an edge, the narrowest the game's interface can be, that isn't in
+    [`pack/window-parts.toml`](pack/window-parts.toml). Look at the window in a game, set the part back by the window in
+    the CosmioCraft mod as `integration/Ae2ViewCells` does, by serving the mod's own file with that one place changed,
+    and list the part with that class; the check also fails for an entry whose part is no longer far, and for a class
+    that is gone or names another file or part.
 
 Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned. For rule
 17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.
