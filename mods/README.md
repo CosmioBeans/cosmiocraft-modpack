@@ -142,6 +142,9 @@ the server, since a refused player's game has none of its files.
   compost (`data/mynethersdelight/tags/fluid`), and the Bumblezone's honey and sugar water in Create's tags of
   bottomless fluids and of fluids that wash (`data/create/tags/fluid`). The pack's `pack/unread-data.toml` lists
   the files of that kind that are left as they are;
+- no "Too Expensive!" at an anvil (`AnvilMenuMixin`). Each use of an item at an anvil doubles the price of the next,
+  and the game refuses work of 40 levels and more; a price above 39 levels is 39 levels, and lower prices are the
+  game's own. It holds for the anvil upgrade of Sophisticated Backpacks too;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
