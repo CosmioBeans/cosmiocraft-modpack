@@ -1,13 +1,15 @@
 // What the pages that change the game need first: the game folder the pack is installed in, its version's data,
 // and a way to make sure Minecraft isn't running from it.
 import type { PackDataAccess } from './pack-data.ts';
-import type { UserDirs } from '../game/folders.ts';
-import { checkGame, ensureClosed, type SystemProbe } from '../game/running.ts';
+import { minecraftDir, type UserDirs } from '../game/folders.ts';
+import { LauncherProfiles } from '../game/profiles.ts';
+import { checkGame, checkLaunchers, ensureClosed, type SystemProbe } from '../game/running.ts';
 import { putServerInGame } from '../game/server-list.ts';
 import type { Log } from '../log.ts';
 import type { PackData } from '../pack/data.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
+import { PACK_NAME } from '../../shared/app.ts';
 
 export interface InstalledGame {
   gameDir: string;
@@ -49,6 +51,11 @@ export interface GameAccess {
   putServer(replacing?: string | null): Promise<void>;
   /** Makes the server list change that waits for the game to close, if one does. */
   putWaitingServer(): Promise<void>;
+  /**
+   * Puts the installed version into the name of the launcher's installation where it carries an earlier one, once
+   * the launcher is closed. `busy` says whether a job runs: an install names the installation itself.
+   */
+  putInstallationName(busy: () => boolean): Promise<void>;
 }
 
 /** How long the player's word that the game is closed counts: long enough to press the button again. */
@@ -111,6 +118,27 @@ export function createGameAccess(
 
     async putWaitingServer() {
       if (waiting !== null) await putServer();
+    },
+
+    async putInstallationName(busy) {
+      const { gameDir, launcher, minecraftDir: chosen } = settings.current;
+      if (gameDir === null || (launcher !== 'official' && launcher !== 'sklauncher')) return;
+      try {
+        const installed = await readInstalledPack(gameDir);
+        if (installed === null) return;
+        const pack = { name: PACK_NAME, version: installed.version, gameDir };
+        const profiles = new LauncherProfiles(dirs.platform, minecraftDir(dirs, chosen));
+        if (busy() || !(await profiles.packNameIsOld(pack))) return;
+        const launchers = await checkLaunchers(dirs, probe);
+        if (busy() || !launchers.complete || launchers.open.length > 0) return;
+        if (await profiles.updatePackName(pack)) {
+          log.info(
+            `The launcher's installation carried an earlier version in its name: ${pack.version}`,
+          );
+        }
+      } catch (error) {
+        log.warn("The name of the launcher's installation couldn't be updated", error);
+      }
     },
   };
 }

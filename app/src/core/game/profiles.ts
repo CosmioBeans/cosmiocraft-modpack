@@ -6,6 +6,7 @@ import { constants } from 'node:fs';
 import { copyFile, mkdir, readFile, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { isObject, writeFileAtomic, type JsonObject } from '../files.ts';
+import { samePath } from './folders.ts';
 import { readXmxGb, withXmxGb } from './memory.ts';
 import type { Platform } from '../../shared/types.ts';
 
@@ -39,15 +40,19 @@ export class LauncherFileError extends Error {
   }
 }
 
-/** What the pack's installation points at. */
-export interface PackProfile {
+/** What the pack's installation is called, and the game folder it is known by. */
+export interface PackName {
   /** The pack's name. The installation is named "<name> <version>"; a name the player gave it is kept. */
   name: string;
   /** The pack's version, such as "1.3.0". */
   version: string;
+  gameDir: string;
+}
+
+/** What the pack's installation points at. */
+export interface PackProfile extends PackName {
   /** NeoForge's version id, for example "neoforge-21.1.267". */
   versionId: string;
-  gameDir: string;
   memoryGb: number;
   now: Date;
 }
@@ -220,6 +225,48 @@ export class LauncherProfiles {
       profile.javaArgs = withXmxGb(stringOf(profile.javaArgs), pack.memoryGb);
       await write(file, contents);
     }
+  }
+
+  /**
+   * Whether an installation of the pack carries another version in its name than this one. A launcher that was open
+   * during an update writes its own list back when it closes, with the name from before.
+   */
+  async packNameIsOld(pack: PackName): Promise<boolean> {
+    for (const file of await this.existingFiles()) {
+      if (this.#oldNames((await read(file)).root, pack).length > 0) return true;
+    }
+    return false;
+  }
+
+  /** Gives every installation of the pack its name with this version, where packNameIsOld. True if one changed. */
+  async updatePackName(pack: PackName): Promise<boolean> {
+    let changed = false;
+    for (const file of await this.existingFiles()) {
+      const contents = await read(file);
+      const old = this.#oldNames(contents.root, pack);
+      if (old.length === 0) continue;
+      for (const profile of old)
+        profile.name = packProfileName(profile.name, pack.name, pack.version);
+      await write(file, contents);
+      changed = true;
+    }
+    return changed;
+  }
+
+  /**
+   * The installations of the pack with another version in their name: its own, and one a launcher listed again under
+   * a key of its own, which has the same game folder. A name of the player's own is never old.
+   */
+  #oldNames(root: JsonObject, pack: PackName): JsonObject[] {
+    return Object.entries(profilesOf(root) ?? {}).flatMap(([key, profile]) => {
+      if (!isJsonObject(profile)) return [];
+      const name = stringOf(profile.name);
+      const gameDir = stringOf(profile.gameDir);
+      const own = key.toLowerCase() === PACK_PROFILE_KEY;
+      const same = gameDir !== null && samePath(this.platform, gameDir, pack.gameDir);
+      if (name === null || !(own || same)) return [];
+      return packProfileName(name, pack.name, pack.version) === name ? [] : [profile];
+    });
   }
 
   /** Changes only the memory of the pack's installation, in every file that has it. True if one was there. */

@@ -139,6 +139,33 @@ describe('launcher profiles', () => {
     expect(profiles.cosmiocraft?.icon).toBe('Furnace');
   });
 
+  it('bring an earlier version in the name up to date, also under a key of a launcher', async () => {
+    const folder = PACK.gameDir.replaceAll('\\', '\\\\');
+    const mc = await minecraft({
+      [PROFILES_FILE]: `{"profiles":{
+        "cosmiocraft":{"name":"CosmioCraft 1.2.0","icon":"Furnace"},
+        "0a1b":{"name":"CosmioCraft 1.1.0","gameDir":"${folder}"},
+        "2c3d":{"name":"Mine","gameDir":"${folder}"},
+        "4e5f":{"name":"CosmioCraft 1.1.0","gameDir":"C:\\\\Games\\\\copy"}}}`,
+    });
+    const profiles = new LauncherProfiles('windows', mc);
+    expect(await profiles.packNameIsOld(PACK)).toBe(true);
+    expect(await profiles.updatePackName(PACK)).toBe(true);
+    const after = (await readJson(join(mc, PROFILES_FILE))).profiles as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(Object.values(after).map((profile) => profile.name)).toEqual([
+      'CosmioCraft 1.3.0',
+      'CosmioCraft 1.3.0',
+      'Mine',
+      'CosmioCraft 1.1.0',
+    ]);
+    expect(after.cosmiocraft?.icon).toBe('Furnace');
+    expect(await profiles.packNameIsOld(PACK)).toBe(false);
+    expect(await profiles.updatePackName(PACK)).toBe(false);
+  });
+
   it('update the Microsoft Store launcher file too, on Windows only', async () => {
     expect(profileFileNames('windows')).toEqual([PROFILES_FILE, STORE_PROFILES_FILE]);
     expect(profileFileNames('mac')).toEqual([PROFILES_FILE]);

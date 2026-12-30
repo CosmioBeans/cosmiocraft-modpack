@@ -94,7 +94,8 @@ the Microsoft Store, or the older one under Program Files), on macOS (`Minecraft
 ### SKlauncher
 
 - Close SKlauncher completely first, including from the system tray (right-click its icon, **Exit**): it reads its
-  installations only when it starts, and can drop a new one when it saves.
+  installations only when it starts, and can drop a new one, or put an earlier version back in its name, when it
+  saves. The app corrects the name the next time Home shows and SKlauncher is closed.
 - **SKlauncher 3:** choose **SKlauncher**. After the install, pick **CosmioCraft** in SKlauncher's sidebar.
 - **SKlauncher 4** imports instances as copies, which updates wouldn't reach. Create a NeoForge instance in
   SKlauncher and continue as for [another launcher](#another-launcher).

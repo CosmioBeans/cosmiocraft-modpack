@@ -239,6 +239,8 @@ export function createService(parts: ServiceParts): Handlers {
     'pack:status': async () => {
       // A server list change that waited for the game to close goes in now, if it can.
       await game.putWaitingServer();
+      // So does the version in the name of the launcher's installation.
+      await game.putInstallationName(() => tasks.current !== null);
       return await getPackStatus(
         settings.current,
         async () => {

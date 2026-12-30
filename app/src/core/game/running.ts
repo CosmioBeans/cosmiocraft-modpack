@@ -6,7 +6,8 @@
 //
 // How each system is asked:
 // - Windows: the game's files are opened with no sharing, which fails while anything has them open. The launchers
-//   are found by name in tasklist's list, and SKlauncher in the system tray by its program jar being open.
+//   are found by name in tasklist's list, and SKlauncher, which runs in Java, by its program jar or its log being
+//   open.
 // - macOS: lsof says which processes have the game's files open; ps names the launchers, and lsof finds a Java
 //   process that has an SKlauncher jar open.
 // - Linux: /proc says which processes have the game's files open and names the launchers; SKlauncher runs in Java,
@@ -17,7 +18,7 @@ import { open, readdir, readFile, readlink, realpath, stat } from 'node:fs/promi
 import { join, posix, win32 } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isObject } from '../files.ts';
-import type { UserDirs } from './folders.ts';
+import { defaultMinecraftDir, type UserDirs } from './folders.ts';
 import type { Platform } from '../../shared/types.ts';
 
 export type RunState = 'running' | 'closed' | 'unknown';
@@ -266,8 +267,13 @@ async function checkGameLinux(files: string[], probe: SystemProbe): Promise<Game
 const WINDOWS_LAUNCHERS: ReadonlyMap<string, OpenLauncher> = new Map([
   ['minecraftlauncher.exe', 'official'],
   ['minecraft.exe', 'official'],
-  ['sklauncher.exe', 'sklauncher'],
 ]);
+
+/** SKlauncher.exe, and a downloaded copy under a name such as "SKlauncher-3.2.18.exe". */
+const WINDOWS_SKLAUNCHER = /^sklauncher.*\.exe$/;
+
+/** SKlauncher 3's log, in the Minecraft folder. */
+const SKLAUNCHER_LOG = ['sklauncher', 'sklauncher_logs.txt'];
 
 async function checkLaunchersWindows(dirs: UserDirs, probe: SystemProbe): Promise<LauncherCheck> {
   const open = new Set<OpenLauncher>();
@@ -278,14 +284,19 @@ async function checkLaunchersWindows(dirs: UserDirs, probe: SystemProbe): Promis
   if (complete) {
     for (const line of result.stdout.split(/\r?\n/)) {
       const name = /^"([^"]*)","\d+"/.exec(line.trim())?.[1]?.toLowerCase();
-      const launcher = name === undefined ? undefined : WINDOWS_LAUNCHERS.get(name);
+      if (name === undefined) continue;
+      const launcher = WINDOWS_LAUNCHERS.get(name);
       if (launcher !== undefined) open.add(launcher);
+      if (WINDOWS_SKLAUNCHER.test(name)) open.add('sklauncher');
     }
   }
   // SKlauncher's setup runs it in its own Java, which keeps the program jar open while it sits in the system tray.
+  // A jar the player downloaded can be in any folder; its log is always in the same one.
   if (!open.has('sklauncher')) {
-    for (const jar of await sklauncherJars(join(dirs.appData, 'sklauncher'))) {
-      if (await isHeld(jar, probe)) {
+    const jars = await sklauncherJars(join(dirs.appData, 'sklauncher'));
+    const log = join(defaultMinecraftDir(dirs), ...SKLAUNCHER_LOG);
+    for (const file of (await isFile(log)) ? [...jars, log] : jars) {
+      if (await isHeld(file, probe)) {
         open.add('sklauncher');
         break;
       }

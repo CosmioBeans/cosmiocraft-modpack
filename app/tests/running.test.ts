@@ -243,6 +243,19 @@ describe('launchers', () => {
     });
     const probe = fakeProbe({ run, heldElsewhere: (file) => Promise.resolve(file === jar) });
     expect(await checkLaunchers(dirs, probe)).toEqual({ open: ['sklauncher'], complete: true });
+    // A jar in any other folder is seen by SKlauncher's log, and a downloaded program by how its name begins.
+    await mkdir(join(appData, '.minecraft', 'sklauncher'), { recursive: true });
+    const log = join(appData, '.minecraft', 'sklauncher', 'sklauncher_logs.txt');
+    await writeFile(log, 'x');
+    const jarElsewhere = fakeProbe({ run, heldElsewhere: (file) => Promise.resolve(file === log) });
+    expect((await checkLaunchers(dirs, jarElsewhere)).open).toEqual(['sklauncher']);
+    const renamed = fakeRun({
+      [TASKLIST]: { code: 0, stdout: '"SKlauncher-3.2.18.exe","700","Console","1","1 K"' },
+    });
+    expect((await checkLaunchers(dirs, fakeProbe({ run: renamed.run }))).open).toEqual([
+      'sklauncher',
+    ]);
+    expect((await checkLaunchers(dirs, fakeProbe({ run }))).open).toEqual([]);
     // Without tasklist's list the answer is incomplete.
     const broken = fakeRun({ [TASKLIST]: 'fails' });
     expect(await checkLaunchers(dirs, fakeProbe({ run: broken.run }))).toEqual({
