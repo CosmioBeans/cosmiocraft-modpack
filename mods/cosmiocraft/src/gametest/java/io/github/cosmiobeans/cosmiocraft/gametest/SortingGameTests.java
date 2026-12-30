@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,7 +26,10 @@ import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -174,6 +178,38 @@ public final class SortingGameTests {
             helper.assertTrue(inventory.getItem(20).getCount() == 7 && inventory.offhand.get(0).getCount() == 9
                     && chest.getItem(5).getCount() == 11, "the rows, the other hand or the chest was touched");
         }
+        done(helper, player);
+    }
+
+    /** A filter's window, or an album's, writes into the item in the hand: that item stays, the others are sorted. */
+    @GameTest(template = "empty")
+    public static void theItemWhoseWindowIsOpenStaysInTheHotbar(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "held");
+        Inventory inventory = player.getInventory();
+        for (boolean fromTheHand : new boolean[] {true, false}) {
+            inventory.clearContent();
+            inventory.selected = 4;
+            ItemStack held = new ItemStack(Items.PAPER, 2);
+            inventory.setItem(4, held);
+            inventory.setItem(6, new ItemStack(Items.BREAD, 40));
+            inventory.setItem(8, new ItemStack(Items.BREAD, 30));
+            Window window = new Window(inventory, List.of());
+            if (fromTheHand) {
+                NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND));
+            }
+            player.containerMenu = window;
+            NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Open(player, window));
+            helper.assertTrue(Sorting.sort(player, new SortPayload(WINDOW, SortPayload.HOTBAR)), "nothing sorted");
+            helper.assertTrue((inventory.getItem(4) == held) == fromTheHand, "opened from the hand: " + fromTheHand
+                    + ", and the item in the hand is " + inventory.getItem(4));
+            int bread = 0;
+            for (int place = 0; place < 3; place++) {
+                bread += inventory.getItem(place).is(Items.BREAD) ? inventory.getItem(place).getCount() : 0;
+            }
+            helper.assertTrue(bread == 70 && inventory.getItem(6).isEmpty() && inventory.getItem(8).isEmpty(),
+                    "the bread is not at the front");
+        }
+        inventory.selected = 0;
         done(helper, player);
     }
 

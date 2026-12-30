@@ -33,7 +33,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  *
  * <p><b>No item is lost or made.</b> The new contents are worked out first. Nothing moves unless every item is
  * accounted for and every slot takes what it is to hold; a slot whose item can't be taken out, such as the one that
- * holds the backpack that is open, is left out with its item. An item that doesn't stack moves itself and not a copy
+ * holds the backpack that is open, is left out with its item, and so is the item in the hand while its own window is
+ * open ({@link HeldWindows}). An item that doesn't stack moves itself and not a copy
  * of it, since an open window may write into the very item it was opened from. Should a slot refuse its item all the
  * same, or the window no longer hold afterwards, every slot gets back what it had.
  *
@@ -88,6 +89,10 @@ public final class Sorting {
             slots = storage(menu, menu.slots.get(payload.slot()), player);
         } else {
             return false;
+        }
+        if (payload.slot() == SortPayload.HOTBAR) {
+            int held = HeldWindows.place(player, menu);
+            slots.removeIf(slot -> slot.getContainerSlot() == held);
         }
         for (int place : QuarkSorting.locked(menu, own)) {
             slots.removeIf(slot -> slot.getContainerSlot() == place);

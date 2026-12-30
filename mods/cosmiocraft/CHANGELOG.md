@@ -4,7 +4,8 @@
 
 - The key **Sort Inventory** sorts the hotbar when the mouse is over it, in every window with slots; it sorted the three
   rows there. The rows and the hotbar are sorted each by itself. The channel `cosmiocraft:sort` names the hotbar with
-  `SortPayload.HOTBAR`; a server with an older version of the mod sorts nothing for it.
+  `SortPayload.HOTBAR`; a server with an older version of the mod sorts nothing for it. The item in the hand stays in
+  its place while its own window is open, such as a filter's (`sorting/HeldWindows`).
 - Over the list of an Applied Energistics 2 terminal, which the terminal keeps in order, the key leaves the player's
   inventory alone.
 - Music plays again with Raise Sound Limit Simplified, and the pause menu's music player is back. That mod starts sounds

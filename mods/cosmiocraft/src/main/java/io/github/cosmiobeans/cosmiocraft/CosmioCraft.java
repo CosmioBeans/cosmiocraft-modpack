@@ -15,6 +15,7 @@ import io.github.cosmiobeans.cosmiocraft.music.MusicDiscs;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
+import io.github.cosmiobeans.cosmiocraft.sorting.HeldWindows;
 import io.github.cosmiobeans.cosmiocraft.spawn.OwnDimensions;
 import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
 import net.neoforged.bus.api.IEventBus;
@@ -48,6 +49,7 @@ public final class CosmioCraft {
         identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
         VeinminerDownloads.remove(FMLPaths.CONFIGDIR.get());
         Networking.register(modBus);
+        HeldWindows.register();
         ItemLinks.register();
         WebLinks.register(modBus);
         Triggers.register(modBus);

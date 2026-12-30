@@ -801,9 +801,10 @@ every window with slots.
 | The window between its slots | What the nearest slot belongs to |
 
 The rows and the hotbar are sorted each by itself, so no item goes from one to the other. The armor and the other hand
-are never touched. The key does nothing while text is being typed, in the
-creative inventory, and in two places where the button has another use: in creative mode it copies the item under the
-mouse, and in an ME terminal it opens the crafting of an item the network can make.
+are never touched, and an item whose own window is open, such as a backpack or a filter in the hand, stays in its place
+(`sorting/HeldWindows`). The key does nothing while text is being typed, in the creative inventory, and in two places
+where the button has another use: in creative mode it copies the item under the mouse, and in an ME terminal it opens
+the crafting of an item the network can make.
 
 `client/keys/SortKey` finds what the mouse is over and sends the optional channel `cosmiocraft:sort` (`SortPayload`):
 the open window and one of its slots, or the rows or the hotbar. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
