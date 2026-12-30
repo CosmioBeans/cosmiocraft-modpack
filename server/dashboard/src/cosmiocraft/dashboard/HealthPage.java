@@ -293,7 +293,6 @@ final class HealthPage extends DashboardPart {
         return out;
     }
 
-    /** A sample for the history: the players online, the tick times, and the game's memory and processor share. */
     /** Notes the disk's free room for {@link DiskHistory}: asked every hour, kept once a day. */
     void noteDisk() {
         Map<String, Object> now = machine.snapshot();
@@ -306,6 +305,7 @@ final class HealthPage extends DashboardPart {
         }
     }
 
+    /** A sample for the history: the players online, the tick times, and the game's memory and processor share. */
     void sample() {
         Players.Online o = state.online();
         if (o == null) return;

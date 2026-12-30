@@ -340,11 +340,6 @@ public final class Dashboard {
         timers.schedule(safely(healthPage::sample), 2, TimeUnit.SECONDS);
     }
 
-    /**
-     * A timed task that never ends its own schedule: the timer drops a task for good once a run of it throws, and an
-     * Error (a class missing after a half-replaced jar, memory used up for a moment) would do that as a
-     * RuntimeException would.
-     */
     /** Keeps the next scheduled backup's time in control.json, where the mod reads it for the players' pause menu. */
     private void noteNextBackup() {
         try {
@@ -354,6 +349,11 @@ public final class Dashboard {
         }
     }
 
+    /**
+     * A timed task that never ends its own schedule: the timer drops a task for good once a run of it throws, and an
+     * Error (a class missing after a half-replaced jar, memory used up for a moment) would do that as a
+     * RuntimeException would.
+     */
     private static Runnable safely(Runnable r) {
         return () -> {
             try {

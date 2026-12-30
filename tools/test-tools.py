@@ -1235,6 +1235,16 @@ class DashboardProblemCodes(unittest.TestCase):
     def test_no_rule_of_the_dashboards_styles_reaches_two_parts(self):
         self.assertEqual(build_dashboard.check_styles(), [])
 
+    def test_a_comment_that_lost_its_method_is_found(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "Page.java"), "w", encoding="utf-8") as f:
+                f.write("class Page {\n    /** Of b. */\n    /** Of a. */\n    void a() { }\n\n    /* Plain. */\n"
+                        "    /** Of b. */\n    void b() { }\n}\n")
+            problems = build_dashboard.check_comments([folder])
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("Page.java, line 2", problems[0])
+        self.assertEqual(build_dashboard.check_comments(), [])
+
     def test_a_text_no_page_shows_is_found(self):
         page = """
             const W = t.world;

@@ -26,6 +26,9 @@ every text there needs a code that the Java code still uses.
 The page's styles are checked too (check_styles): a rule for a bare class that takes its part out of the flow, with
 position absolute or fixed, fails when two of the page's scripts give that class to their elements, since the rule
 then draws both. It names its part's place in the selector (.track .session), or the class is listed in ANY_PART below.
+
+A documentation comment in the Java code that another one follows fails as well (check_comments): it has lost the
+method it describes, and a JDK 23 or newer stops at it, where JDK 21 says nothing.
 """
 import base64, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
@@ -518,6 +521,20 @@ def check_styles(sheets=None, pages=None):
     return problems
 
 
+def check_comments(folders=None):
+    """The problems with the Java code's documentation comments: one that another follows describes nothing."""
+    problems = []
+    for folder in folders or [os.path.join(HERE, "src"), os.path.join(HERE, "test")]:
+        for path in sources(folder):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            for m in re.finditer(r"/\*\*(?:(?!\*/).)*\*/(?=\s*/\*\*)", text, re.S):
+                line = text.count("\n", 0, m.start()) + 1
+                problems.append(f"{os.path.basename(path)}, line {line}: a documentation comment stands before another "
+                                "one, so it describes nothing; it belongs right above its method.")
+    return problems
+
+
 def check_syntax():
     """Syntax errors in the page's scripts and texts, by Node; nothing without Node."""
     node = shutil.which("node")
@@ -578,6 +595,7 @@ def texts_or_exit(verbose=False):
     problems += check_names()
     # Which texts the pages use can only be read from files that load.
     problems = problems or check_used() + check_unused() + check_problem_codes() + check_routes() + check_styles()
+    problems += check_comments()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}

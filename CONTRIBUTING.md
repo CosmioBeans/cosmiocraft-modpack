@@ -87,6 +87,7 @@ What has gone wrong, and what catches it now:
 | A release whose changes the short changelog lacks, a line there of another form, or a README that shows an older release as the newest | `tools/check-docs.py`, `tools/make-docs.py --check` and `tools/build-release.py`, by `tools/changes.py` |
 | A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
 | A dashboard style written for one part that draws another part of the same name out of its place: a green bar down the Logbook, from the Activity page's week | `tools/build-dashboard.py`, before its tests, from the style sheets and the classes the pages' scripts give |
+| A comment in the dashboard's Java code that has lost the method it describes, which a newer JDK refuses to compile | `tools/build-dashboard.py`, before its tests |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
 
