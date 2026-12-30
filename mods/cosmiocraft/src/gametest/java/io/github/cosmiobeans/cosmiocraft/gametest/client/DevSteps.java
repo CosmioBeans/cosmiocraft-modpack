@@ -723,10 +723,21 @@ public final class DevSteps {
                 yield true;
             }
             case "click" -> {
-                // "click right" is the other button; the first number says which button is held, as Windows does.
-                boolean right = step.length > 1 && step[1].equals("right");
-                post(minecraft, right ? User32.WM_RBUTTONDOWN : User32.WM_LBUTTONDOWN, right ? 2 : 1, mouseAt);
-                post(minecraft, right ? User32.WM_RBUTTONUP : User32.WM_LBUTTONUP, 0, mouseAt);
+                // "click right" is the other button and "click middle" the wheel's; the first number says which button
+                // is held, as Windows does.
+                String button = step.length > 1 ? step[1] : "left";
+                int down = switch (button) {
+                    case "right" -> User32.WM_RBUTTONDOWN;
+                    case "middle" -> User32.WM_MBUTTONDOWN;
+                    default -> User32.WM_LBUTTONDOWN;
+                };
+                int up = switch (button) {
+                    case "right" -> User32.WM_RBUTTONUP;
+                    case "middle" -> User32.WM_MBUTTONUP;
+                    default -> User32.WM_LBUTTONUP;
+                };
+                post(minecraft, down, button.equals("right") ? 2 : button.equals("middle") ? 16 : 1, mouseAt);
+                post(minecraft, up, 0, mouseAt);
                 yield true;
             }
             case "keystate" -> {

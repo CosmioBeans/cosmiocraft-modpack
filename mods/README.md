@@ -996,7 +996,7 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `more` keeps the game open for further steps: it plays `cosmiocraft-dev-more.txt` from the game folder, deletes it and
   waits for the next one.
 - `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only): `click right`
-  is the other mouse button, and `key kp3 down` a key of the number pad. `keystate` logs whether text is being typed
+  is the other mouse button, `click middle` the wheel's, and `key kp3 down` a key of the number pad. `keystate` logs whether text is being typed
   and what the zoom and voice chat keys do, for checking keys with a screen open.
 - `held` logs the key bindings that count as held down, which shows which of two bindings on one key a press reaches,
   and `binding key.use down` holds a binding whatever key or button it is on (`up` lets go).
