@@ -37,6 +37,8 @@ the server, since a refused player's game has none of its files.
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
   lists items to link by name, and a link shows the item's picture and description to everyone
   ([Item Links in Chat](#item-links-in-chat));
+- one key that sorts what the mouse is over, in every window: the middle mouse button on a chest, a backpack or the
+  player's own inventory ([Sorting](#sorting));
 - web links in chat: a web address in a chat message is a link for every player, which asks before it opens and always
   shows its own address ([Web Links in Chat](#web-links-in-chat));
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
@@ -176,6 +178,9 @@ the server, since a refused player's game has none of its files.
   - gunpowder for the four of Creeper Overhaul's creepers that drop none (bamboo, ocean, savannah, snowy), in biomes
     where that mod takes the game's creeper out: the `creeper_gunpowder` loot modifier adds the game's drop to each
     (`loot_table/entities/creeperoverhaul/gunpowder`);
+  - budding amethyst for a pickaxe with Silk Touch, so amethyst can be grown at home: the game gives nothing for the
+    block with any tool. The `budding_amethyst` loot modifier adds the block to the game's empty table
+    (`loot_table/blocks/budding_amethyst`). A piston or an explosion still destroys it;
   - the game's own recipes for mushroom stew, beetroot soup, rabbit stew and the fermented spider eye, in `recipe/`:
     Cultural Delights ships other recipes under the names of the game's five, which leave the crafting grid without
     them, so the mod ships them again under its own name, only with that mod;
@@ -732,6 +737,35 @@ line); a game without the mod shows the room as three spaces.
 
 `itemLinks = false` under `chat` (**Item Links**) switches the key, the brackets and the list off in that player's game
 (`ClientLinks.on`). Links that other players send still show there, with their pictures, and still open.
+
+## Sorting
+
+The key **Sort Inventory** (`key.cosmiocraft.sort_inventory`, the middle mouse button) sorts what the mouse is over, in
+every window with slots.
+
+| The Mouse Is Over | What Is Sorted |
+|---|---|
+| A container's storage: a chest, a barrel, a hopper, a horse's chest, a mod's storage block | That storage |
+| A backpack, barrel or chest of Sophisticated Backpacks and Storage | That storage, by its own order and with the slots its settings keep |
+| The player's own slots, in any window | The player's three rows |
+| Slots with a purpose: a furnace's, a crafting grid's, an ME terminal's list, which is always sorted | The player's three rows |
+| The window between its slots | What the nearest slot belongs to |
+
+The hotbar, the armor and the other hand are never touched. The key does nothing while text is being typed, in the
+creative inventory, and in two places where the button has another use: in creative mode it copies the item under the
+mouse, and in an ME terminal it opens the crafting of an item the network can make.
+
+`client/keys/SortKey` finds what the mouse is over and sends the optional channel `cosmiocraft:sort` (`SortPayload`): the
+open window and one of its slots. The server does the rest (`sorting/Sorting`). It decides itself which slots belong
+together, works out the new contents before anything moves, and leaves everything in place when an item would be lost,
+a slot doesn't take its item, or the window would close, as a bag's does once the bag has moved. A slot whose item can't
+be taken out stays as it is. On a server without the mod the key works in Sophisticated's windows alone.
+
+What counts as storage is told by the window's slots, not by a list of windows: slots of one inventory and one kind,
+when the window has no others beside the player's own, or when there are at least ten of them. Slots that show items
+they wouldn't take back, such as a bounty board's, don't count. `Sorting.NOT_STORAGE` names the windows whose many slots
+each have a meaning (Create's filters and toolbox, Applied Energistics 2's drives and patterns, albums of photographs
+and records). The order is that of Quark's sort buttons (`integration/QuarkSorting`).
 
 ## Web Links in Chat
 

@@ -99,11 +99,12 @@ back. Alt+X means hold Alt and press X.
 | I | Aether Accessories | Opens the Aether's accessory slots: gloves, rings, pendants and capes. |  |
 | ` (left of 1) | Hotbar Swapper (Hold ` Then 1-3 or Scroll) | Held, with 1 to 3 or the mouse wheel, swaps the hotbar with a row of the inventory. |  |
 | Alt+Q | Quiver: Choose Arrow (Hold) | Held, chooses which arrow the quiver shoots. |  |
-| *not bound* | Quark: Sort Inventory | Sorts the player's inventory. | Use the sort buttons, or middle-click in backpacks |
-| *not bound* | Quark: Sort Container | Sorts the open container. | Use the sort buttons |
+| *not bound* | Quark: Sort Inventory | Sorts the player's inventory. | Sort Inventory does it |
+| *not bound* | Quark: Sort Container | Sorts the open container. | Sort Inventory does it |
 | *not bound* | Quark: Insert Items | Moves items into the open container when it already holds the same kind. | Use the buttons |
 | *not bound* | Quark: Extract Items | Takes items out of the open container when the inventory already holds the same kind. | Use the buttons |
 | *not bound* | Carry On: Pick Up | Picks up a block or creature to carry; in this pack, sneak and right-click with empty hands. | Sneak + right-click with empty hands, as designed |
+| Middle click (wheel) | Sort Inventory | Sorts what the cursor is over, in any window: the container, or the player's inventory. | Windows with slots only; over a furnace or a crafting grid, sorts the player's inventory |
 | Shift+T | Link Item in Chat | With the cursor over an item, in an inventory, a container or the recipe viewer, puts a link to it in chat. | Windows with items only; the keys of Quark's item sharing, which the pack turns off |
 | Ctrl+T | Trash Slot: Show/Hide | In inventory screens, shows or hides the trash slot. | Inventory screens only; with Ctrl, so the slot isn't hidden by accident |
 | Delete | Trash Slot: Delete the Item Under the Cursor | In inventory screens, deletes the item under the cursor; the trash slot keeps the last one. | Inventory screens only |

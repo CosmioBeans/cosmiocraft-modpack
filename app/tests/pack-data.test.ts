@@ -629,7 +629,10 @@ describe('the pack data', () => {
         keys: [{ name: 'key.jump', key: 'key.keyboard.space' }],
       }),
     );
-    expect(older.notClashes).toBe(today.notClashes);
+    // The key Sort Inventory came later.
+    expect(older.notClashes).toBe(
+      today.notClashes?.replace(String.raw`cosmiocraft\.sort_inventory|`, ''),
+    );
     // C was the weapon abilities' shared key then; today it is G, and C is Ok Zoomer's.
     expect(older.sharedKeys).toEqual(
       [

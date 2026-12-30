@@ -173,6 +173,7 @@
   "cosmiocraft.tip.app": "The CosmioCraft app installs and updates the pack, and keeps the settings and keys each player has changed.",
   "cosmiocraft.common_works": "Common Works",
   "key.cosmiocraft.link_item": "Link Item in Chat",
+  "key.cosmiocraft.sort_inventory": "Sort Inventory",
   "cosmiocraft.links.no_server": "This server has no item links.",
   "gamerule.chatWebLinks": "Web Links in Chat",
   "gamerule.chatWebLinks.description": "A web address in a chat message is a link that every player can click. The game asks before it opens a page.",

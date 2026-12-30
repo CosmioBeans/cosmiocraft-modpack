@@ -79,9 +79,13 @@ when:
     pack/window-parts.toml doesn't list it; or that file lists a part that is no longer far, or names a class of
     the CosmioCraft mod that doesn't set the part back. The game's interface can be as narrow as 320 units, so such
     a part is off the screen in most windows and alone far from its window in a very wide one (the view cell slots
-    of an ME terminal, 605 units to its left).
+    of an ME terminal, 605 units to its left);
+  - the Java code of the CosmioCraft mods names a class of another mod in its text (a mixin's target, a class it looks
+    up or knows a window by) that no jar of the pack has. Such code does nothing once the other mod renames the
+    class, without an error: a mixin into a class that is gone is left out, and a window known by its name is not
+    recognized.
 """
-import contextlib, gzip, hashlib, importlib.util, io, json, os, re, struct, sys, time, tomllib, urllib.request
+import contextlib, glob, gzip, hashlib, importlib.util, io, json, os, re, struct, sys, time, tomllib, urllib.request
 import zipfile
 from urllib.parse import urlparse
 
@@ -1569,6 +1573,10 @@ EDGES = ("left", "right", "top", "bottom")
 FAR = 320
 OWN_JAVA = os.path.join(ROOT, "mods", "cosmiocraft", "src", "main", "java", "io", "github", "cosmiobeans",
                         "cosmiocraft")
+OWN_CODE = tuple(os.path.join(ROOT, "mods", name, "src", "main", "java") for name in ("cosmiocraft", "cosmiocraft_server"))
+# A class by its full name between quotes, as code writes it to find a class it doesn't compile against.
+CLASS_IN_TEXT = re.compile(r'"([a-z]\w*(?:\.[a-z]\w*)+\.[A-Z][\w$]*)"')
+GAME_PACKAGES = ("net.minecraft.", "net.neoforged.", "com.mojang.", "org.lwjgl.", "io.github.cosmiobeans.")
 
 
 def far_places(document, path=()):
@@ -1688,6 +1696,49 @@ def check_window_parts(entries):
     print(f"window parts far from their window: {files} layout files read, {len(found)} parts, "
           f"{len(problems)} problems")
     return not problems
+
+
+def class_names_in_text(folders=OWN_CODE):
+    """{class name: the files that name it}: the classes of other mods that the CosmioCraft mods' Java code names in
+    its text ("appeng.menu.AEBaseMenu"). The game's own classes and its libraries' are the compiler's to check."""
+    names = {}
+    for folder in folders:
+        for path in glob.glob(os.path.join(folder, "**", "*.java"), recursive=True):
+            with open(path, encoding="utf-8") as f:
+                for name in CLASS_IN_TEXT.findall(f.read()):
+                    if not name.startswith(GAME_PACKAGES):
+                        names.setdefault(name, set()).add(os.path.basename(path))
+    return names
+
+
+def without_class(names, jars):
+    """The names that no jar has a class for, in the jars themselves or in the jars inside them."""
+    left = {name.replace(".", "/") + ".class": name for name in names}
+    nested = []
+    for path in jars:
+        with zipfile.ZipFile(path) as zf:
+            for entry in zf.namelist():
+                left.pop(entry, None)
+                if entry.endswith(".jar"):
+                    nested.append((path, entry))
+    for path, entry in nested:
+        if not left:
+            break
+        with zipfile.ZipFile(path) as zf, zipfile.ZipFile(io.BytesIO(zf.read(entry))) as inner:
+            for name in inner.namelist():
+                left.pop(name, None)
+    return sorted(left.values())
+
+
+def check_class_names(entries):
+    """Every class of another mod that the CosmioCraft mods know by its name is still there."""
+    names = class_names_in_text()
+    gone = without_class(names, [jar(m) for m in entries if file_type(m) == "mod"])
+    for name in gone:
+        print(f"  PROBLEM: {', '.join(sorted(names[name]))} names the class {name}, which no mod of the pack has: "
+              f"that part of the CosmioCraft mod does nothing. Find what the class is called now, or take the part out")
+    print(f"classes of other mods that the CosmioCraft mods name: {len(names)} checked, {len(gone)} problems")
+    return not gone
 
 
 def dependency_overrides(settings, group):
@@ -1836,6 +1887,8 @@ def main():
         players = [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")]
         ok &= check_search_bars(players, settings)
         ok &= check_window_parts(players)
+    if which == "all":
+        ok &= check_class_names([m for m in mods if m["status"] in ("included", "optional")])
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

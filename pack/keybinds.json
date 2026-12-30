@@ -1,7 +1,7 @@
 {
   "about": "The pack's key layout. The CosmioCraft app writes these into each player's options.txt (a key the player changed is kept). Keys not listed keep the player's own binding. not_clashes matches keys that only work in their own screens, so sharing a key with an in-game action is fine; shared_keys are keys the layout shares on purpose. Both are used when looking for keys that do more than one thing. groups_<language> names each group in another language, by its English name; label_<language>, about_<language> and note_<language> are a key's label, line and note in that language, by the app's language codes (es, de, pt-BR, zh-Hans...). Spanish is required; the app's Controls page shows the app's language, or the English where a text is missing.",
   "options_version": 3955,
-  "not_clashes": "^(key\\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui|trashslot)|xaero_quick_confirm|quark\\.keybind\\.back",
+  "not_clashes": "^(key\\.)?(jei|cosmiocraft\\.sort_inventory|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui|trashslot)|xaero_quick_confirm|quark\\.keybind\\.back",
   "shared_keys": ["key.keyboard.g", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.r", "key.keyboard.space", "key.mouse.left", "key.mouse.right"],
   "groups_es": {
     "Vanilla": "Vanilla",
@@ -2541,8 +2541,8 @@
       "about_zh-Hans": "整理玩家的物品栏。",
       "about_ja": "プレイヤーのインベントリを整理します。",
       "about_ko": "플레이어의 보관함을 정렬합니다.",
-      "note": "Use the sort buttons, or middle-click in backpacks",
-      "note_es": "Se usan los botones de ordenar, o clic de la rueda en las mochilas",
+      "note": "Sort Inventory does it",
+      "note_es": "Lo hace Ordenar inventario",
       "note_de": "Dafür gibt es die Sortier-Schaltflächen, in Rucksäcken auch den Mittelklick",
       "note_fr": "Utiliser les boutons de tri, ou le clic molette dans les sacs à dos",
       "note_it": "Usare i pulsanti di ordinamento, o il clic centrale negli zaini",
@@ -2583,8 +2583,8 @@
       "about_zh-Hans": "整理打开的容器。",
       "about_ja": "開いているコンテナを整理します。",
       "about_ko": "열려 있는 보관 블록을 정렬합니다.",
-      "note": "Use the sort buttons",
-      "note_es": "Se usan los botones de ordenar",
+      "note": "Sort Inventory does it",
+      "note_es": "Lo hace Ordenar inventario",
       "note_de": "Dafür gibt es die Sortier-Schaltflächen",
       "note_fr": "Utiliser les boutons de tri",
       "note_it": "Usare i pulsanti di ordinamento",
@@ -2721,6 +2721,18 @@
       "note_zh-Hans": "空手潜行加右键点击，按设计如此",
       "note_ja": "仕様どおり、素手でスニークしながら右クリック",
       "note_ko": "빈손으로 웅크리기와 오른쪽 버튼, 모드 설계대로"
+    },
+    {
+      "name": "key.cosmiocraft.sort_inventory",
+      "key": "key.mouse.middle",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Sort Inventory",
+      "label_es": "Ordenar inventario",
+      "about": "Sorts what the cursor is over, in any window: the container, or the player's inventory.",
+      "about_es": "Ordena lo que está bajo el cursor, en cualquier ventana: el contenedor o el inventario del jugador.",
+      "note": "Windows with slots only; over a furnace or a crafting grid, sorts the player's inventory",
+      "note_es": "Solo en ventanas con espacios; sobre un horno o una cuadrícula de fabricación, ordena el inventario del jugador"
     },
     {
       "name": "key.cosmiocraft.link_item",

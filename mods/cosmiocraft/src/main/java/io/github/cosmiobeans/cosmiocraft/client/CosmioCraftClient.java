@@ -3,6 +3,7 @@ package io.github.cosmiobeans.cosmiocraft.client;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.hud.HudPlaces;
+import io.github.cosmiobeans.cosmiocraft.client.keys.SortKey;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
 import io.github.cosmiobeans.cosmiocraft.client.links.ClientLinks;
@@ -75,6 +76,7 @@ public final class CosmioCraftClient {
         Look.register();
         Skies.register();
         ClientLinks.register(modBus);
+        SortKey.register(modBus);
         // The mod's settings for the player, with NeoForge's screen for them behind Config in the mod list.
         container.registerConfig(ModConfig.Type.CLIENT, ClientSettings.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);

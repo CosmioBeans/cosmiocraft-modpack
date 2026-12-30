@@ -109,6 +109,24 @@ public final class GameContentGameTests {
     }
 
     /** Each advancement loads exactly when the mods in its conditions are present, and always with its parent. */
+    /** The game gives nothing for budding amethyst; the pack's own table gives the block for Silk Touch. */
+    @GameTest(template = "empty")
+    public static void silkTouchTakesBuddingAmethyst(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockState budding = Blocks.BUDDING_AMETHYST.defaultBlockState();
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        ItemStack plain = new ItemStack(Items.IRON_PICKAXE);
+        helper.assertTrue(Block.getDrops(budding, level, pos, null, null, plain).isEmpty(), "a plain pickaxe takes budding amethyst");
+        ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        List<ItemStack> drops = Block.getDrops(budding, level, pos, null, null, silk);
+        helper.assertTrue(drops.size() == 1 && ItemStack.matches(drops.get(0), new ItemStack(Items.BUDDING_AMETHYST)),
+                "a pickaxe with Silk Touch gives " + drops);
+        helper.assertTrue(silk.isCorrectToolForDrops(budding)
+                && !new ItemStack(Items.IRON_SHOVEL).isCorrectToolForDrops(budding), "another tool than a pickaxe takes it");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void advancementsLoadOnlyWithTheirMods(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();

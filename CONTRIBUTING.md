@@ -73,6 +73,7 @@ What has gone wrong, and what catches it now:
 | A part of the HUD against the window's edge, nearer to it than the minimap stands | `tools/check-hud.py`, with the log of a test game; accepted under `edge` in `pack/hud.json` |
 | A window of a mod that stays light in the pack's dark look | `tools/check-windows.py`, with the log of a test game; accepted in `pack/windows.json` |
 | A part of a mod's window that the mod places far from the window: an ME terminal's view cell slots, 605 units to its left | `tools/check-mods.py`, from each jar's layout files; set back in the CosmioCraft mod, the part in `pack/window-parts.toml` |
+| A class of another mod that the CosmioCraft mods know by its name, such as a mixin's target or a window the key Sort Inventory leaves alone, and that the other mod has renamed | `tools/check-mods.py`, from the names in the mods' Java code and the classes in every jar |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
 | A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |

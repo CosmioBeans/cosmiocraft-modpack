@@ -390,6 +390,27 @@ class FileChecks(unittest.TestCase):
                                  ("assets/addon/screens/cell.json", "widgets.tab"): ("bottom", 321.5)})
         self.assertEqual(check_mods.far_places({"a": True, "b": {"left": "900"}, "c": [{"right": 319}]}), {})
 
+    def test_a_class_the_mods_name_that_no_jar_has_is_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "code", "deep"))
+            with open(os.path.join(tmp, "code", "deep", "Hooks.java"), "w", encoding="utf-8") as f:
+                f.write('@Mixin(targets = "com.storage.gui.ChestMenu")\nString a = "com.storage.api.Locked$Slots";\n'
+                        'String b = "com.inner.Sorter", c = "com.gone.OldMenu", d = "net.minecraft.world.Thing";\n'
+                        'String e = "config.file.name", f = "key.cosmiocraft.sort";\n')
+            names = check_mods.class_names_in_text([os.path.join(tmp, "code")])
+            self.assertEqual(sorted(names), ["com.gone.OldMenu", "com.inner.Sorter", "com.storage.api.Locked$Slots",
+                                             "com.storage.gui.ChestMenu"])
+            self.assertEqual(names["com.gone.OldMenu"], {"Hooks.java"})
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, "w") as zf:
+                zf.writestr("com/inner/Sorter.class", b"")
+            jar = os.path.join(tmp, "storage.jar")
+            with zipfile.ZipFile(jar, "w") as zf:
+                zf.writestr("com/storage/gui/ChestMenu.class", b"")
+                zf.writestr("com/storage/api/Locked$Slots.class", b"")
+                zf.writestr("META-INF/jarjar/inner.jar", inner.getvalue())
+            self.assertEqual(check_mods.without_class(names, [jar]), ["com.gone.OldMenu"])
+
     def test_the_list_of_window_parts(self):
         accepted, problems = check_mods.accepted_window_parts()
         self.assertEqual(problems, [])
