@@ -7,6 +7,22 @@ covers every content mod, and proximity voice chat.
 [![Latest release](https://img.shields.io/github/v/release/CosmioBeans/cosmiocraft-modpack)](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest)
 [![Checks](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml/badge.svg)](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml)
 
+## In Pictures
+
+| The Night Sky Over Cold Land | The Main Menu |
+|---|---|
+| ![An aurora over a snowy forest](docs/pictures/aurora.webp) | ![The main menu, with a rocket on Mars at sunset](docs/pictures/main-menu.webp) |
+
+| The Pause Menu | The Quest Book |
+|---|---|
+| ![The pause menu with the sky, the music and the visit in numbers](docs/pictures/pause-menu.webp) | ![The Voyage, the chapter that leads through the whole pack](docs/pictures/quest-book.webp) |
+
+| The CosmioCraft App | The Server Dashboard |
+|---|---|
+| ![The app's Home page](docs/pictures/app.webp) | ![The dashboard's Logbook](docs/pictures/dashboard.webp) |
+
+The app and the dashboard are shown with made-up players and a made-up server.
+
 ## Playing
 
 Requirements: Minecraft: Java Edition, and Windows 10 or 11, macOS or Linux with at least 8 GB of memory (16 GB is
