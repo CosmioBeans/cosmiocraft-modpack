@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.11
+
+- Three quests of the week, with FTB Quests (`world/WeekPicks`, `world/WeekQuests`): every Monday a boss rematch, a hunt
+  and a delivery out of the quest book's repeatable quests that some party can already do. The first time a party
+  finishes one, its players online get extra levels and a line in the chat. The first join of a day names those that are
+  left, and `/cosmiocraft week`, open to every player, does at any time. `week.json` in the world's `cosmiocraft` folder
+  has the picks and what is done ([docs/server-files.md](docs/server-files.md), "week.json"); `enabled` and
+  `extraLevels` under `[week]` in `config/cosmiocraft_server-common.toml` change them.
+- The answer of `/cosmiocraft choices` leaves out a word that the console may not use (`CommandChoices`).
+
 ## 0.3.10
 
 - The mod reads the next scheduled backup, `backupAt`, beside the planned restart from `control.json`

@@ -5,6 +5,87 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.9] - 2026-12-30
+
+The Voyage, a new chapter, leads through the whole quest book, and a server has three quests of the week. One key sorts
+every inventory, an anvil never refuses an item as too expensive, and enchantments go up to level X there. Nights over
+cold land have an aurora, some nights a meteor shower, and a line in the chat names the place of a death. With the
+CosmioCraft mod 0.2.31, the server tools 0.3.11 and app 0.7.19.
+
+### For Players
+
+- **A main line through the quest book: The Voyage.** The second chapter leads from the first tree to the last world in
+  the atlas in 24 steps, with ten more beside the line for the other worlds. Each step points to a quest and names the
+  chapter that teaches it, and ticks itself off with that quest, also with one that was done long ago.
+- **A new install says where to begin.** Its first join has a line in the chat with the quest book's key and its first
+  chapter, Welcome. That chapter fits the window now, with its quests around the first one, and leads on to The Voyage.
+- **A quest that is ticked off by hand shows what it is about.** 24 quests that begin with such a tick had a check mark
+  for a picture, which looked as if they were done already.
+- The tip about recipes names its keys, R and U. It showed their names inside the game, such as "key.keyboard.r".
+- **Three quests of the week on a server.** Every Monday the server picks a boss rematch, a hunt and a delivery that
+  some party can already do. The first time a party finishes one, its players online get five extra levels. The first
+  join of a day names those that are left, and `/cosmiocraft week` does at any time.
+- **An ME terminal's view cell slots stand beside the terminal.** Applied Energistics 2 places the strip of five slots
+  far to the terminal's left: off the screen in most windows, and alone in the middle of a very wide one. It is at the
+  terminal's right edge now, from the top, in the terminal, the crafting terminal and the pattern encoding terminal.
+- **One key sorts every inventory.** The middle mouse button sorts what the mouse is over, in any window: a chest, a
+  backpack, a hopper, or the player's own three rows. Over a furnace, a crafting grid or an ME terminal's list it sorts
+  the player's rows. It worked only in backpacks and Sophisticated Storage before. The key is **Sort Inventory** on the
+  app's Controls page and in the game's key settings, and can be any other key; the hotbar never moves.
+- **An anvil never says "Too Expensive!".** Combining, repairing or enchanting at an anvil costs 39 levels at the most,
+  however often the item has been at one before. Lower prices are as they were.
+- **Enchantments go up to level X at an anvil.** Two items or books with the same enchantment at one level make the next
+  level, past the old limit: two of Efficiency V make Efficiency VI, and Fortune, Looting, Unbreaking, Protection and
+  the enchantments of the pack's mods go to X too. A few end sooner, where a higher level does nothing or breaks them:
+  Depth Strider at III, Lure, Quick Charge and Swift Sneak at V, Breach and Thorns at VII. Silk Touch, Mending and the
+  others with a single level stay as they are, and so do enchanting tables, loot and villagers. An ancient tome adds
+  one level up to the same limits.
+- **A line in the chat names the place of a death.** It comes as the player is back, and only that player sees it. A
+  click on its numbers opens the world map there, in the dimension of the death too. **Place of Death** on the mod's
+  settings screen leaves it out.
+- **The Overworld's nights have more in them.** Over cold land an aurora stands in the north in two of three clear
+  nights. One night of every eight has a meteor shower, which a line in the chat names, and everyone on a server sees
+  the same meteors at the same time. This aurora stays off with the Complementary, Solas and Photon shader packs,
+  which have one of their own in their settings.
+- **Mars and Venus have something in their air**: dust that the wind carries over Mars, and ash that sinks on Venus.
+  The game's Particles setting thins it out, and Minimal leaves it out.
+- **The End's dust and far galaxy show with the BSL shaders too.** They showed only without a shader pack before.
+- **The pause menu and the main menu keep their size in every language.** In Spanish, German, French, Portuguese and
+  Russian the row of buttons did not fit at the menu's size, so the whole menu was drawn one size smaller. The buttons
+  stand closer together there now.
+- **Silk Touch takes budding amethyst.** A pickaxe with Silk Touch drops the block, which grows amethyst wherever it is
+  placed. The game gives nothing for it with any tool.
+
+### For Servers
+
+- The choices under the dashboard's command line leave out a word that the console may not use.
+- This week's quests can be switched off, and their extra levels changed, under `[week]` in
+  `config/cosmiocraft_server-common.toml`.
+- **The dashboard's Logbook has no green bar down the page.** With a player online, a style of the Activity page's week
+  drew the time played in the list of who is online as a bar from the page's top to its foot. The time stands at the
+  right of the player's row again.
+
+### For Contributors
+
+- `tools/build-quests.py --check` fails when a quest that a release had is gone from the book, which starts players'
+  progress on it over. `pack/quests/released-keys.toml` has the keys, and `--keep-keys` adds the new ones at a release.
+- `tools/build-quests.py` refuses a quest that begins with a `check` and has no `icon`.
+- A quest can point to a quest of another chapter (`points`, [docs/quests.md](docs/quests.md)).
+- `mods/scripts/testserver.ps1 -Dashboard` tries the server dashboard on the running test server: its pages, the
+  console and its choices, a game rule, a backup and the `/cosmiocraft` commands. The test server and the test game get
+  the quest book of `pack/quests` each time.
+- `tools/test-tools.py` fails when the game's menus and the app no longer have the same colors.
+- The front page shows the pack in pictures (`docs/pictures/`).
+- `tools/check-mods.py` fails for a class of another mod that the CosmioCraft mods' code names in its text and that no
+  jar of the pack has, such as a mixin's target that a mod's update renamed.
+- `tools/check-mods.py` reads the layout files that Applied Energistics 2 and its add-ons draw their windows from, and
+  fails for a part more than 320 units from an edge of its window that `pack/window-parts.toml` doesn't list.
+  `tools/build-dashboard.py` fails for a style rule on a bare class that takes its part out of the flow where two of the
+  page's scripts give that class (CONTRIBUTING.md, "Keeping Faults Out").
+- The dashboard compiles with JDK 23 and newer again: two comments in its code had lost their methods, which these
+  versions report as a warning and the build treats as an error. `tools/build-dashboard.py` finds such a comment with
+  any JDK.
+
 ## [1.12.8] - 2026-12-29
 
 The pause menu's rows of words in its left and right sections reach the section's top and bottom, level with the music
@@ -1910,6 +1991,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
 [1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8
 [1.12.7]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.7
 [1.12.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.6

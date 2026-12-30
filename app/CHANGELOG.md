@@ -3,6 +3,11 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.19] - 2026-12-30
+
+- **Set Up** says that the pack also plays without a server, whose address can be entered later on Home, and, after an
+  install, that the first start of the game takes longer than later ones.
+
 ## [0.7.18] - 2026-12-28
 
 - **Worlds in the Pack Guide**: a third view beside Mods and Quest Chapters lists the pack's worlds: the Overworld, the

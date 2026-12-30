@@ -225,6 +225,12 @@ supply_runs = [
 common_works = [
   "works", "casings", "titanium", "meals", "holystone", "echo_logs",
 ]
+voyage = [
+  "start", "first_tree", "iron", "meal", "pack", "diamonds", "waystone", "copper_halls", "nether", "blaze",
+  "rotation", "brass", "dragon", "wings", "wither", "beacon", "telescope", "suit", "liftoff", "moon", "mars",
+  "venus", "mercury", "last_world", "hive", "dusk", "last_castle", "deep", "sunless", "sky", "sun", "rails",
+  "network", "champions",
+]
 
 # Quests taken out of the book on purpose, each with the reason: "chapter:key" = "why".
 [removed]

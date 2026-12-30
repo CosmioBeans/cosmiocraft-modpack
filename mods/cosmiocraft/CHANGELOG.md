@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.31
+
+- The key **Sort Inventory** (`client/keys/SortKey`, the middle mouse button) sorts what the mouse is over in every
+  window with slots: a container's storage, or the player's three rows. The optional channel `cosmiocraft:sort`
+  (`SortPayload`) names the open window and one of its slots, and the server works out the new contents before anything
+  moves (`sorting/Sorting`), in the order of Quark's sort buttons (`integration/QuarkSorting`). Sophisticated Backpacks
+  and Storage sort themselves. Slots with a purpose keep their items, and nothing moves when an item would be lost.
+- An anvil's price is 39 levels at the most (`AnvilMenuMixin`), so it never refuses an item as too expensive; lower
+  prices are the game's own.
+- Enchantments go up to level X at an anvil (`enchanting/EnchantmentCaps`). Those with a single level keep it, and nine
+  whose next level would do nothing or harm end sooner. Quark's ancient tomes go by the same caps
+  (`AncientTomesModuleMixin`, `AncientTomeItemMixin`), and Quark leaves the work on items above an enchantment's own
+  level to the anvil.
+- The view cell slots of Applied Energistics 2's terminals are at the terminal's right edge
+  (`integration/Ae2ViewCells`): the mod's own layout file is served with the strip's place changed, and nothing of the
+  mod is copied.
+- The loot modifier `budding_amethyst` drops budding amethyst for a pickaxe with Silk Touch.
+- The Overworld's nights have an aurora over cold land in two of three nights and a meteor shower in one of eight
+  (`Nights`, `Meteors`), worked out from the world's time, so every player of a server sees the same. A shader pack
+  marked `aurora` in `planet_shaders.json` shows the mod's aurora; the others have their own.
+- Mars has dust in its air and Venus ash (`BlownDust`), fewer with the game's Particles setting at Decreased and none at
+  Minimal. The End's dust and far galaxy show with a shader pack marked `end`, BSL.
+- A chat line names the place of a death (`client/map/DeathPlace`), and a click on it opens Xaero's World Map there
+  (`WorldMapAt`). `deathPlace` under `chat` in the client settings leaves the line out.
+- A new install's first join has a line with the quest book's key in place of the update note (`UpdateNote`), and the
+  tip about recipes names its two keys (`Tips.isKey`, `LoadingTips.key`).
+- The main menu and the pause menu keep their size in every language: the room beside the buttons' labels gives way
+  before the menu's unit gets smaller (`MenuRow`).
+
 ## 0.2.30
 
 - In the pause menu's deck the rows of words reach their section's edges: in the place (`SkyPanel`) and in the visit
