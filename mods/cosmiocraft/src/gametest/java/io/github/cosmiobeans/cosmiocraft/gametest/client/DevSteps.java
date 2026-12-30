@@ -153,7 +153,7 @@ import org.slf4j.Logger;
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
  * key c down                           presses that key (a letter, a digit, one of ; , . [ \, "delete", "alt", "ctrl",
- *                                      "shift", "f6", "tab", "enter", "up", "down" or "escape") with Windows' own
+ *                                      "shift", "f5", "f6", "tab", "enter", "up", "down" or "escape") with Windows' own
  *                                      message to the game's window,
  *                                      so everything that reads the keyboard sees it, with or without the focus;
  *                                      "up" lets go.
@@ -853,7 +853,8 @@ public final class DevSteps {
             LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
             next = steps.size();
             minecraft.stop();
-        } else if (name.equals("more") && !shown && now - stepStarted > HIDDEN_MORE_NANOS) {
+        } else if (name.equals("more") && !shown && stepStarted != 0 && now - stepStarted > HIDDEN_MORE_NANOS) {
+            // It is 0 when more steps have just come: the next tick starts the count for the first of them.
             LOGGER.info("DevSteps: no more steps came; the hidden game closes");
             next = steps.size();
             minecraft.stop();
@@ -883,6 +884,10 @@ public final class DevSteps {
             case "shift" -> {
                 glfwKey = GLFW.GLFW_KEY_LEFT_SHIFT;
                 windowsKey = User32.VK_SHIFT;
+            }
+            case "f5" -> {
+                glfwKey = GLFW.GLFW_KEY_F5;
+                windowsKey = User32.VK_F5;
             }
             case "f6" -> {
                 glfwKey = GLFW.GLFW_KEY_F6;
