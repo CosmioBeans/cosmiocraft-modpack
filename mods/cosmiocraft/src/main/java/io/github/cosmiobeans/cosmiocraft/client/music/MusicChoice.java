@@ -204,6 +204,42 @@ public final class MusicChoice {
     }
 
     /**
+     * The song the game's music player holds, while its file is not chosen yet: the game chooses it as it starts the
+     * song. The mod Raise Sound Limit Simplified starts every sound on a thread of its own and counts it as playing
+     * from the moment it is asked for. A song asked for before the sound engine runs, or as the game clears every
+     * sound on the way into a world, is never started there and counts as playing for good, and no other song follows
+     * it. Such a song is lost once the sound engine has had {@link #TICKS} to start it.
+     */
+    public static final class Unstarted<T> {
+        /** Two seconds. That mod gives a sound up by itself after one. */
+        public static final int TICKS = 40;
+
+        private T waiting;
+        private int ticks;
+
+        /**
+         * A tick has passed.
+         *
+         * @param song    the song the music player holds, or null
+         * @param started whether its file is chosen
+         * @param engine  whether the sound engine runs: the time counts only then
+         * @return whether the song is lost
+         */
+        public boolean tick(T song, boolean started, boolean engine) {
+            if (song == null || started || song != waiting) {
+                waiting = started ? null : song;
+                ticks = 0;
+                return false;
+            }
+            if (engine && ++ticks >= TICKS) {
+                waiting = null;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    /**
      * The songs that were told to stop and that the game has not let go yet. A song's file is opened beside the
      * game: one that is told to stop before its file is open starts late and would play on with nothing holding it.
      * So each is told again on every tick until the game has let it go, and is counted as not playing in that time.

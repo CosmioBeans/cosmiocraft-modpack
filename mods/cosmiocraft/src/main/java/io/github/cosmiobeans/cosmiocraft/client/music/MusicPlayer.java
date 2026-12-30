@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.music;
 
 import com.mojang.blaze3d.audio.Channel;
+import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.MusicManagerAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundEngineAccessor;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
 
 /**
  * The player's hands on the music: which song plays, and what the pause menu's three music buttons do. Skip ends
@@ -48,15 +50,20 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class MusicPlayer {
     /** How often a song's file is picked again to get another than the last one. */
     private static final int PICKS = 8;
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final MusicChoice.Stopped<SoundInstance> STOPPED = new MusicChoice.Stopped<>();
+    private static final MusicChoice.Unstarted<SoundInstance> UNSTARTED = new MusicChoice.Unstarted<>();
     private static final RandomSource RANDOM = RandomSource.create();
 
     /** A song by its title and its artist; the artist is empty for a song nothing names one for. */
     public record Song(String title, String artist) {
     }
 
-    /** What the music does now, and the song while one plays that has a name. */
+    /**
+     * What the music does now, and the song while one plays that has a name. A song that was just asked for has none
+     * until the game has started it.
+     */
     public record Playing(Now now, Optional<Song> song) {
     }
 
@@ -67,7 +74,19 @@ public final class MusicPlayer {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft minecraft = Minecraft.getInstance();
             STOPPED.tick(song -> gone(minecraft, song), song -> minecraft.getSoundManager().stop(song));
+            letLostSongGo(minecraft);
         });
+    }
+
+    /** Lets go of a song that the game never started, so that its music player starts another at once. */
+    private static void letLostSongGo(Minecraft minecraft) {
+        MusicManagerAccessor player = player(minecraft);
+        SoundInstance song = player.cosmiocraft$currentMusic();
+        if (UNSTARTED.tick(song, song != null && song.getSound() != null, engine(minecraft).cosmiocraft$loaded())) {
+            LOGGER.debug("CosmioCraft music: {} never started and is let go", song.getLocation());
+            player.cosmiocraft$setCurrentMusic(null);
+            player.cosmiocraft$setNextSongDelay(0);
+        }
     }
 
     /** Whether the pause menu has its music buttons. */
@@ -144,26 +163,32 @@ public final class MusicPlayer {
         if (!buttons() || !(minecraft.screen instanceof PauseScreen pause) || !pause.showsPauseMenu()) {
             return;
         }
-        channels(minecraft).forEach((sound, channel) -> {
-            if (sound.getSource() == SoundSource.MUSIC) {
-                channel.execute(Channel::unpause);
-            }
-        });
+        Map<SoundInstance, ChannelAccess.ChannelHandle> channels = channels(minecraft);
+        synchronized (channels) {
+            channels.forEach((sound, channel) -> {
+                if (sound.getSource() == SoundSource.MUSIC) {
+                    channel.execute(Channel::unpause);
+                }
+            });
+        }
     }
 
     private static MusicManagerAccessor player(Minecraft minecraft) {
         return (MusicManagerAccessor) minecraft.getMusicManager();
     }
 
-    private static Map<SoundInstance, ChannelAccess.ChannelHandle> channels(Minecraft minecraft) {
-        SoundManagerAccessor manager = (SoundManagerAccessor) minecraft.getSoundManager();
-        return ((SoundEngineAccessor) manager.cosmiocraft$soundEngine()).cosmiocraft$channels();
+    private static SoundEngineAccessor engine(Minecraft minecraft) {
+        return (SoundEngineAccessor) ((SoundManagerAccessor) minecraft.getSoundManager()).cosmiocraft$soundEngine();
     }
 
-    /** Whether the game has let a song go: its channel is given back, or the game holds none for it. */
+    private static Map<SoundInstance, ChannelAccess.ChannelHandle> channels(Minecraft minecraft) {
+        return engine(minecraft).cosmiocraft$channels();
+    }
+
+    /** Whether the game has let a song go: its channel is given back, or it has none and is not about to start. */
     private static boolean gone(Minecraft minecraft, SoundInstance song) {
         ChannelAccess.ChannelHandle channel = channels(minecraft).get(song);
-        return channel == null || channel.isStopped();
+        return channel == null ? !minecraft.getSoundManager().isActive(song) : channel.isStopped();
     }
 
     /** The song of the game's music player, while it plays. */
@@ -177,11 +202,14 @@ public final class MusicPlayer {
     @Nullable
     private static SoundInstance other(Minecraft minecraft) {
         SoundInstance held = player(minecraft).cosmiocraft$currentMusic();
-        for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : channels(minecraft).entrySet()) {
-            SoundInstance sound = entry.getKey();
-            if (sound != held && sound.getSource() == SoundSource.MUSIC && !entry.getValue().isStopped()
-                    && !STOPPED.holds(sound)) {
-                return sound;
+        Map<SoundInstance, ChannelAccess.ChannelHandle> channels = channels(minecraft);
+        synchronized (channels) {
+            for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : channels.entrySet()) {
+                SoundInstance sound = entry.getKey();
+                if (sound != held && sound.getSource() == SoundSource.MUSIC && !entry.getValue().isStopped()
+                        && !STOPPED.holds(sound)) {
+                    return sound;
+                }
             }
         }
         return null;

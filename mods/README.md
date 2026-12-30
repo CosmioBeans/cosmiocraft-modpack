@@ -249,7 +249,12 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
   act on the game's own music player (`MusicManagerAccessor`), which plays the game's songs, the pack's and those that
   mods give their biomes; music that a mod plays by itself, a boss's theme for one, is named and left alone. A song's
   file is opened beside the game, and one that is stopped before its file is open starts late, so each stopped song is
-  told to stop again on every tick until the game has let it go (`MusicChoice.Stopped`). In a world of one's own the
+  told to stop again on every tick until the game has let it go (`MusicChoice.Stopped`). Raise Sound Limit Simplified
+  starts every sound on a thread of its own and counts it as playing from the moment it is asked for: a song asked for
+  before the sound engine runs, or as the game clears every sound on the way into a world, never starts there and would
+  hold the game's music player for good. A song that has not started after two seconds of a running sound engine is let
+  go, and another starts (`MusicChoice.Unstarted`). The engine's list of sounds is read with the list as the lock, since
+  that thread changes it. In a world of one's own the
   game pauses every sound with the pause menu; with the buttons on, `PauseMusicMixin` lets the music go on right after,
   as it does on a server. With the Music slider or the Master Volume at nothing the player is not shown.
 - In the Overworld, where the pack's tracks and the game's songs share the time, a button on the player's right names
@@ -1000,7 +1005,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
 - `music` logs the song the game's music player holds, what the pause menu's music player shows, and every sound channel
   the game holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's
-  next one.
+  next one. A change to the pack's sound mods is tried without `music next` first: only then does the log show whether
+  the game starts a song by itself, on the title screen and in a world.
 - `keys` logs every key binding with its key, modifier and context, its mod's own default and its category. In a
   game with the pack's mods (below), `python tools/check-keys.py <the game's log>` in the pack compares them with
   `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.

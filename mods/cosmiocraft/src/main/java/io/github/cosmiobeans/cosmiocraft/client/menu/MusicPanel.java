@@ -89,8 +89,11 @@ final class MusicPanel implements Instrument {
         for (MenuButton button : all) {
             button.visible = false;
         }
-        song = playing.song();
-        any = song.isPresent() || playing.now() == Now.NONE && buttons;
+        // A song that was just asked for has no name until the game has started it: until then the last one stays.
+        if (playing.now() != Now.SONG || playing.song().isPresent()) {
+            song = playing.song();
+        }
+        any = song.isPresent() || buttons && (playing.now() == Now.NONE || playing.now() == Now.SONG);
         shown = !buttons || !any ? List.of() : switch (playing.now()) {
             case SONG -> List.of(skip, stop);
             case NONE -> List.of(play);

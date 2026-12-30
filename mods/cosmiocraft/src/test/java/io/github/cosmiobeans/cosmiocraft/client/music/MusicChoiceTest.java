@@ -129,6 +129,37 @@ class MusicChoiceTest {
     }
 
     @Test
+    void aSongThatNeverStartsIsLostAfterTwoSecondsOfTheSoundEngine() {
+        MusicChoice.Unstarted<Object> unstarted = new MusicChoice.Unstarted<>();
+        Object song = new Object();
+        // The game loads for as long as it takes: the engine has not had its chance yet.
+        for (int tick = 0; tick < 10 * MusicChoice.Unstarted.TICKS; tick++) {
+            assertFalse(unstarted.tick(song, false, false));
+        }
+        for (int tick = 1; tick < MusicChoice.Unstarted.TICKS; tick++) {
+            assertFalse(unstarted.tick(song, false, true), "tick " + tick);
+        }
+        assertTrue(unstarted.tick(song, false, true));
+        assertFalse(unstarted.tick(null, false, true), "let go");
+    }
+
+    @Test
+    void aSongThatStartsOrMakesWayIsNotLost() {
+        MusicChoice.Unstarted<Object> unstarted = new MusicChoice.Unstarted<>();
+        Object first = new Object();
+        for (int tick = 0; tick < MusicChoice.Unstarted.TICKS; tick++) {
+            assertFalse(unstarted.tick(first, false, true));
+        }
+        for (int tick = 0; tick < 3 * MusicChoice.Unstarted.TICKS; tick++) {
+            assertFalse(unstarted.tick(first, true, true), "it plays");
+        }
+        Object second = new Object();
+        for (int tick = 0; tick < MusicChoice.Unstarted.TICKS; tick++) {
+            assertFalse(unstarted.tick(second, false, true), "a new song has its own two seconds");
+        }
+    }
+
+    @Test
     void twoSongsThatAreEqualAreStillTwoSongs() {
         MusicChoice.Stopped<String> stopped = new MusicChoice.Stopped<>();
         String one = new String("song");

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.32
+
+- Music plays again with Raise Sound Limit Simplified, and the pause menu's music player is back. That mod starts sounds
+  on a thread of its own and counts a song as playing from the moment it is asked for. The first song is asked for
+  while the game still loads, never started, and held the game's music player for the whole session. A song that has not
+  started after two seconds of a running sound engine is let go now, and another starts (`MusicChoice.Unstarted`).
+- The pause menu keeps its music player while a song is about to start (`MusicPanel`).
+- The pause menu reads the sound engine's list of sounds with the list as the lock (`MusicPlayer`): the sound thread
+  could change it in between, which would end the game.
+
 ## 0.2.31
 
 - The key **Sort Inventory** (`client/keys/SortKey`, the middle mouse button) sorts what the mouse is over in every
