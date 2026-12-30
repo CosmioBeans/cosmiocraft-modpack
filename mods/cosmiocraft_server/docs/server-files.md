@@ -269,9 +269,10 @@ planned and no maintenance.
 
 The mod hands the two times ahead, `restartAt` (a restart under way, else the planned one) and `backupAt`, to the mod
 `cosmiocraft` on the same server, which sends each player how many seconds are left with its message of the server's
-tick times, every 5 seconds; the pause menu of the player's game shows them ([mods/README.md](../../README.md)). The two
-mods share no code for it: at the server's start this mod sends the other one the InterModComms message `schedule`, a
-`Supplier` of a `Map` with `restart_at` and `backup_at`, and a server without either mod goes without the lines.
+tick times, every 5 seconds; the pause menu of the player's game shows the one that comes first
+([mods/README.md](../../README.md)). The two mods share no code for it: at the server's start this mod sends the other
+one the InterModComms message `schedule`, a `Supplier` of a `Map` with `restart_at` and `backup_at`, and a server
+without either mod goes without the lines.
 
 The mod counts down to the warning, else to the planned restart: a title and a chat line to every player, in each
 player's language, 10 and 5 minutes, 1 minute, 30 and 10 seconds before. A stop or restart first seen less than ten

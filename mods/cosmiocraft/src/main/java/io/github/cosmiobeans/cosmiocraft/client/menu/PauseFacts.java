@@ -18,7 +18,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
@@ -41,11 +40,11 @@ import org.joml.Vector2i;
  * <p>On the left the place ({@link SkyPanel}): the dimension and its biome, in the Overworld the sky as a picture
  * with the sun or the moon on its way, the weather and the night's event ({@link SkyScene}), and the world's time of
  * day with its day and how long until the night or the day. In the middle the music player ({@link MusicPanel}). On
- * the right the visit ({@link SessionPanel}): the world's name or the server's with its players and the delay to it,
- * what was done in the visit ({@link SessionNumbers}), each number under an item, how long it has lasted and the
- * local time, and on a server what it tells of itself ({@link ServerFacts}), each after a sign: its load on a meter,
- * its pack, and the time until its restart and its next backup; where the server's pack is not this game's, a line
- * names the two.
+ * the right the visit ({@link SessionPanel}), in three rows as the place has: the world's name or the server's with
+ * its players, and at the row's end the server's load on a bare meter ({@link ServerFacts}); what was done in the
+ * visit ({@link SessionNumbers}), each number under an item; and the local time, with what the server tells last at
+ * the row's end, in words: its pack in amber where it is not this game's, and otherwise its restart or its next
+ * backup, whichever comes first ({@link #planned}). A restart within {@link #SOON_SECONDS} seconds is amber too.
  *
  * <p>A section there is nothing of leaves its place to the others: without music the place and the visit share the
  * deck, and with the facts switched off the music player has it alone. In a window too narrow for all of them the
@@ -67,12 +66,9 @@ final class PauseFacts {
     /** A name under the mouse keeps this far from the window's sides, and stands this far over the mouse. */
     private static final int NAME_SIDE = 6;
     private static final int NAME_OVER = 6;
-    /** The size of the game's bars for a delay. */
-    private static final int PING_WIDTH = 10;
-    private static final int PING_HEIGHT = 8;
+    /** A restart this near is written in amber. */
+    static final long SOON_SECONDS = 5 * 60;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
-
-    private static volatile long joinedNanos = System.nanoTime();
 
     /** A moment of a world: its day, the first being 1, and the time of that day. */
     record Clock(long day, int hour, int minute) {
@@ -81,18 +77,9 @@ final class PauseFacts {
     private PauseFacts() {
     }
 
-    /** The player has entered a world: the session's length counts from now. */
-    static void joined() {
-        joinedNanos = System.nanoTime();
-    }
-
     static Clock clock(long dayTime) {
         long ticks = Math.floorMod(dayTime, DAY);
         return new Clock(Math.floorDiv(dayTime, DAY) + 1, (int) ((ticks / HOUR + 6) % 24), (int) (ticks % HOUR * 60 / HOUR));
-    }
-
-    static long minutes(long nanos) {
-        return Math.max(0, nanos) / 60_000_000_000L;
     }
 
     /** A name from an id's path: {@code the_deep_end} is "The Deep End". */
@@ -259,19 +246,12 @@ final class PauseFacts {
         if (minecraft.level == null || minecraft.player == null) {
             return Optional.empty();
         }
-        List<MenuLine> told = new ArrayList<>();
-        if (minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null) {
-            told.addAll(server());
-            schedule().ifPresent(told::add);
-        }
-        long minutes = minutes(System.nanoTime() - joinedNanos);
-        MenuLine lasted = new MenuLine().fact(Component.translatable("cosmiocraft.pause.label.session"))
-                .picture(MenuPictures.SANDGLASS)
-                .strong(minutes == 0 ? Component.translatable("cosmiocraft.pause.underMinute") : span(minutes));
+        boolean onServer = minecraft.getConnection() != null && minecraft.getSingleplayerServer() == null;
         MenuLine local = new MenuLine().fact(Component.translatable("cosmiocraft.pause.label.localTime"))
-                .picture(MenuPictures.CLOCK).strong(Component.literal(written(LocalTime.now())));
-        return Optional.of(new SessionPanel(where(minecraft),
-                SessionNumbers.session().map(PauseFacts::deeds).orElse(List.of()), told, lasted, local));
+                .strong(Component.literal(written(LocalTime.now())));
+        return Optional.of(new SessionPanel(where(minecraft), onServer ? load() : new MenuLine(),
+                SessionNumbers.session().map(PauseFacts::deeds).orElse(List.of()), local,
+                onServer ? told() : new MenuLine()));
     }
 
     /** A length of time in the menu's words: minutes under an hour, hours and minutes from there. */
@@ -317,68 +297,69 @@ final class PauseFacts {
         return meters / 100 / 10.0;
     }
 
-    /**
-     * The server's load on a meter with its pack, and in a line of its own the two packs where the server's is not
-     * this game's.
-     */
-    private static List<MenuLine> server() {
-        List<MenuLine> lines = new ArrayList<>();
+    /** The server's load as a bare meter, which the mouse names with its share. Empty where it tells none. */
+    private static MenuLine load() {
         MenuLine line = new MenuLine();
-        ServerFacts.load().ifPresent(load -> line.fact(Component.translatable("cosmiocraft.pause.label.load"))
-                .picture(MenuPictures.SERVER).part(new Meter(load))
-                .strong(Component.translatable("cosmiocraft.pause.percent", load)));
+        ServerFacts.load().ifPresent(load -> line.fact(Component.translatable("cosmiocraft.pause.label.load")
+                .append(" ").append(Component.translatable("cosmiocraft.pause.percent", load))).part(new Meter(load)));
+        return line;
+    }
+
+    /** What a server has planned next. */
+    enum Planned {
+        RESTART, BACKUP, NOTHING
+    }
+
+    /** The restart or the backup, whichever comes first; the restart where both come at once. */
+    static Planned planned(OptionalLong restartInSeconds, OptionalLong backupInSeconds) {
+        if (restartInSeconds.isPresent()
+                && (backupInSeconds.isEmpty() || restartInSeconds.getAsLong() <= backupInSeconds.getAsLong())) {
+            return Planned.RESTART;
+        }
+        return backupInSeconds.isPresent() ? Planned.BACKUP : Planned.NOTHING;
+    }
+
+    /** Whole minutes until something planned, never less than one: "in 0 min" tells nothing. */
+    static long minutesUntil(long seconds) {
+        return Math.max(1, seconds / 60);
+    }
+
+    /**
+     * The one thing a server tells last, in words: its pack in amber where it is not this game's, with this game's
+     * under the mouse, and otherwise what it has planned next. Empty where it tells neither.
+     */
+    private static MenuLine told() {
         Optional<String> mine = CosmioCraft.identity().version();
         Optional<String> pack = ServerFacts.pack();
-        boolean differ = pack.isPresent() && mine.isPresent() && !mine.get().equals(pack.get());
-        if (pack.isPresent() && !differ) {
-            line.fact(Component.translatable("cosmiocraft.pause.label.pack")).picture(MenuPictures.PACK)
-                    .strong(Component.literal(pack.get()));
+        if (pack.isPresent() && mine.isPresent() && !mine.get().equals(pack.get())) {
+            return new MenuLine()
+                    .fact(Component.translatable("cosmiocraft.pause.label.yourPack").append(" " + mine.get()))
+                    .warning(Component.translatable("cosmiocraft.pause.label.serverPack").append(" " + pack.get()));
         }
-        if (!line.isEmpty()) {
-            lines.add(line);
-        }
-        if (differ) {
-            lines.add(new MenuLine().dot(MenuLook.AMBER)
-                    .soft(Component.translatable("cosmiocraft.pause.label.serverPack")).strong(Component.literal(pack.get()))
-                    .fact().soft(Component.translatable("cosmiocraft.pause.label.yourPack"))
-                    .strong(Component.literal(mine.get())));
-        }
-        return lines;
+        OptionalLong restart = ServerFacts.restartInSeconds();
+        OptionalLong backup = ServerFacts.backupInSeconds();
+        return switch (planned(restart, backup)) {
+            case RESTART -> {
+                Component words = Component.translatable("cosmiocraft.pause.restartIn",
+                        span(minutesUntil(restart.getAsLong())));
+                yield restart.getAsLong() <= SOON_SECONDS ? new MenuLine().warning(words) : new MenuLine().soft(words);
+            }
+            case BACKUP -> new MenuLine().soft(Component.translatable("cosmiocraft.pause.backupIn",
+                    span(minutesUntil(backup.getAsLong()))));
+            case NOTHING -> new MenuLine();
+        };
     }
 
-    /** How long until the server's planned restart and its next scheduled backup, each where it told of one. */
-    private static Optional<MenuLine> schedule() {
-        MenuLine line = new MenuLine();
-        until(line, "cosmiocraft.pause.label.restart", MenuPictures.RESTART, ServerFacts.restartInSeconds());
-        until(line, "cosmiocraft.pause.label.backup", MenuPictures.BACKUP, ServerFacts.backupInSeconds());
-        return line.isEmpty() ? Optional.empty() : Optional.of(line);
-    }
-
-    private static void until(MenuLine line, String name, PixelPicture sign, OptionalLong seconds) {
-        if (seconds.isPresent()) {
-            long minutes = seconds.getAsLong() / 60;
-            line.fact(Component.translatable(name)).picture(sign)
-                    .strong(minutes == 0 ? Component.translatable("cosmiocraft.pause.underMinute") : span(minutes));
-        }
-    }
-
-    /** The game's bars for a delay to a server, as its list of players has them. */
-    static String pingBars(int milliseconds) {
-        return "icon/ping_" + (milliseconds < 0 ? "unknown" : milliseconds < 150 ? "5" : milliseconds < 300 ? "4"
-                : milliseconds < 600 ? "3" : milliseconds < 1000 ? "2" : "1");
-    }
-
-    /** The world's name, or the server's as the player's list has it, with the players there and the delay to it. */
-    private static Optional<MenuLine> where(Minecraft minecraft) {
+    /** The world's name, or the server's as the player's list has it, with the players there. */
+    private static MenuLine where(Minecraft minecraft) {
         ClientPacketListener connection = minecraft.getConnection();
-        LocalPlayer player = minecraft.player;
-        if (connection == null || player == null) {
-            return Optional.empty();
+        MenuLine line = new MenuLine();
+        if (connection == null) {
+            return line;
         }
         IntegratedServer own = minecraft.getSingleplayerServer();
         ServerData server = minecraft.getCurrentServer();
         String name = own != null ? own.getWorldData().getLevelName() : server != null ? server.name : "";
-        MenuLine line = new MenuLine();
         if (!name.isBlank()) {
             line.strong(Component.literal(name));
         }
@@ -387,11 +368,6 @@ final class PauseFacts {
             line.fact().soft(players == 1 ? Component.translatable("cosmiocraft.pause.players.one")
                     : Component.translatable("cosmiocraft.pause.players", players));
         }
-        PlayerInfo self = connection.getPlayerInfo(player.getUUID());
-        if (own == null && self != null && self.getLatency() > 0) {
-            line.fact().sprite(ResourceLocation.withDefaultNamespace(pingBars(self.getLatency())), PING_WIDTH, PING_HEIGHT)
-                    .soft(Component.translatable("cosmiocraft.pause.ping", self.getLatency()));
-        }
-        return line.isEmpty() ? Optional.empty() : Optional.of(line);
+        return line;
     }
 }

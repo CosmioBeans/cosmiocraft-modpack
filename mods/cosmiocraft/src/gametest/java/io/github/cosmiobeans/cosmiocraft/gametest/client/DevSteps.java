@@ -107,12 +107,13 @@ import org.slf4j.Logger;
  * press menu.singleplayer             presses the button whose text has that translation key
  * shown                                only as the first step: the game's window shows, as any game's does, and
  *                                      takes the keyboard and the pointer when it has the focus. Without this
- *                                      step the window is hidden for as long as the game runs: the steps play in
- *                                      the background of whoever works at the computer, and the game closes when
- *                                      they are done
+ *                                      step the window is hidden for as long as the game runs and the game never
+ *                                      takes the pointer: the steps play in the background of whoever works at
+ *                                      the computer, and the game closes when they are done
  * focus                                asks for the window to have the focus (only after "shown")
- * focused                              from here on, the game takes its window to have the focus, so frames are
- *                                      counted and the fixed test runs behind other windows
+ * focused                              only after "shown": from here on, the game takes its window to have the
+ *                                      focus, so frames are counted and the fixed test runs behind other windows.
+ *                                      A hidden game's window never counts as active, so it counts no frames
  * screenshot title                     saves screenshots/title.png
  * loadshots load 4                     only as the first step: while the game's first loading screen shows, saves
  *                                      screenshots/load-1.png, load-2.png and so on, one every 4 s
@@ -220,6 +221,10 @@ public final class DevSteps {
     private boolean focused;
     /** Whether the game's window shows (the first step "shown"); as it comes, the steps play in a hidden one. */
     private boolean shown;
+    /** Whether this game is a hidden one, for the meters that would move the pointer. */
+    private static volatile boolean hiddenGame;
+    /** Set once a hidden game no longer hears from its window about the focus. */
+    private boolean pointerGuarded;
     private boolean quieted;
     /** Where the last mouse step put the mouse, as Windows writes it: y in the high half, x in the low one. */
     private long mouseAt;
@@ -243,6 +248,7 @@ public final class DevSteps {
             steps.remove(0);
             shown = true;
         } else {
+            hiddenGame = true;
             keepHidden();
         }
         if (!steps.isEmpty() && steps.get(0)[0].equals("loadshots")) {
@@ -253,11 +259,35 @@ public final class DevSteps {
         NeoForge.EVENT_BUS.addListener(this::onTick);
     }
 
+    /** True in a game whose window is hidden: it may not move the pointer or take it. */
+    static boolean hidden() {
+        return hiddenGame;
+    }
+
     /**
-     * Keeps the game's window hidden while it runs. A game that plays steps takes its window to have the focus (the
-     * step "focused") and never lets the pointer go, so it would hold the pointer whenever Windows gave the window the
-     * real focus: as it opens, at a click on it, when another window closes. A hidden window gets no focus and no
-     * click, and the game draws all the same: pictures and measurements read what the game drew, not the screen. The
+     * A hidden game never has the pointer. The game takes the pointer ({@code MouseHandler.grabMouse}) only while it
+     * holds its window to be active, and GLFW then confines the pointer to the window's place. Windows confines it
+     * for every desktop of the session at once, so a game on a desktop nobody sees held the pointer of whoever
+     * worked at the computer in a rectangle. So the game is told for good that its window is not active: what GLFW
+     * says of the focus no longer reaches it, every tick says so again, and a pointer taken before the first tick
+     * is given back. scripts/testclient.ps1 watches from outside that this holds.
+     */
+    private void guardPointer(Minecraft minecraft) {
+        if (!pointerGuarded) {
+            pointerGuarded = true;
+            GLFW.glfwSetWindowFocusCallback(minecraft.getWindow().getWindow(), (window, has) -> {
+            });
+            LOGGER.info("DevSteps: a hidden game never takes the pointer: its window counts as not active");
+        }
+        minecraft.setWindowActive(false);
+        if (minecraft.mouseHandler.isMouseGrabbed()) {
+            minecraft.mouseHandler.releaseMouse();
+        }
+    }
+
+    /**
+     * Keeps the game's window hidden while it runs. A hidden window is not on the screen and gets no click, and
+     * the game draws all the same: pictures and measurements read what the game drew, not the screen. The
      * mods load on other threads while the game's own thread is busy, so the window is asked to hide without a wait
      * for that thread, and again whenever something shows it. The window is on the screen from the game's start
      * until this runs; scripts/testclient.ps1 hides it from outside for that time.
@@ -385,6 +415,9 @@ public final class DevSteps {
      */
     private void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (!shown) {
+            guardPointer(minecraft);
+        }
         if (next >= steps.size()) {
             if (!shown && minecraft.isRunning()) {
                 // Nobody sees a hidden game to close it.
@@ -404,7 +437,7 @@ public final class DevSteps {
         }
         // Only for this run: the options file keeps its own value.
         minecraft.options.pauseOnLostFocus = false;
-        if (focused) {
+        if (focused && shown) {
             minecraft.setWindowActive(true);
         }
         long now = System.nanoTime();
@@ -425,7 +458,11 @@ public final class DevSteps {
             case "wait" -> waitFor(true, seconds(step), now);
             case "press" -> press(minecraft.screen, step[1]);
             case "focused" -> {
-                focused = true;
+                if (shown) {
+                    focused = true;
+                } else {
+                    LOGGER.info("DevSteps: a hidden game's window never counts as active; the first step \"shown\" shows it");
+                }
                 yield true;
             }
             case "focus" -> {

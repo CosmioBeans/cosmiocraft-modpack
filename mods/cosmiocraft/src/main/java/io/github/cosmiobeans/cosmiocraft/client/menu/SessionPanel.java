@@ -8,10 +8,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The pause menu's section of the visit: the world's name or the server's as its first line, with the players there
- * and the delay under the game's own bars; what was done in the visit, each number under the item that stands for it
- * and named under the mouse; on a server what it tells of itself, a line each; and as its last line how long the
- * visit has lasted, after a sandglass, and on the right the local time, after a clock's face.
+ * The pause menu's section of the visit, in three rows like the place beside it and no more. The first names the
+ * world or the server with the players there, and ends with the server's load as a bare meter, which the mouse
+ * names. In the middle is what was done in the visit, each number under the item that stands for it and named under
+ * the mouse. The last has the local time, and at its end the one thing the server tells last ({@link PauseFacts}):
+ * its pack where it is not this game's, or what it has planned next.
  */
 final class SessionPanel implements Instrument {
     /** One of the visit's numbers: the item that stands for it, what it is named, and the number as written. */
@@ -22,36 +23,35 @@ final class SessionPanel implements Instrument {
     private static final int GAP = 2;
     private static final int ITEM = 16;
 
-    private final Optional<MenuLine> where;
+    private final MenuLine where;
+    private final MenuLine load;
     private final List<Deed> deeds;
-    private final List<MenuLine> told;
-    private final MenuLine lasted;
     private final MenuLine local;
+    private final MenuLine told;
 
-    SessionPanel(Optional<MenuLine> where, List<Deed> deeds, List<MenuLine> told, MenuLine lasted, MenuLine local) {
+    /** A line the section has nothing for is empty. */
+    SessionPanel(MenuLine where, MenuLine load, List<Deed> deeds, MenuLine local, MenuLine told) {
         this.where = where;
+        this.load = load;
         this.deeds = deeds;
-        this.told = told;
-        this.lasted = lasted;
         this.local = local;
+        this.told = told;
     }
 
     @Override
     public int width(Font font) {
-        int width = Math.max(WIDTH, lasted.width(font) + MenuLine.FACT_GAP + local.width(font));
-        if (where.isPresent()) {
-            width = Math.max(width, where.get().width(font));
-        }
-        for (MenuLine line : told) {
-            width = Math.max(width, line.width(font));
-        }
-        return width;
+        return Math.max(WIDTH, Math.max(both(font, where, load), both(font, local, told)));
+    }
+
+    /** The width of a row with a line at each end. */
+    private static int both(Font font, MenuLine left, MenuLine right) {
+        return left.width(font) + (left.isEmpty() || right.isEmpty() ? 0 : MenuLine.FACT_GAP) + right.width(font);
     }
 
     @Override
     public int height(Font font) {
         int line = font.lineHeight + 2;
-        return (where.isPresent() ? line + GAP : 0) + (deeds.isEmpty() ? 0 : cell(font) + GAP) + told.size() * line + line;
+        return line + GAP + (deeds.isEmpty() ? 0 : cell(font) + GAP) + line;
     }
 
     /** The height of a number's cell: the item, and under it the number. */
@@ -62,16 +62,15 @@ final class SessionPanel implements Instrument {
     @Override
     public List<Component> draw(GuiGraphics graphics, Font font, int x, int y, int width, int height, int mouseX,
             int mouseY) {
-        Optional<Component> name = Optional.empty();
         int line = font.lineHeight + 2;
-        int top = y;
-        if (where.isPresent()) {
-            where.get().draw(graphics, font, x, top);
-            name = where.get().nameAt(font, x, top, mouseX, mouseY);
-            top += line + GAP;
-        }
+        int last = y + height - line;
+        // Both rows are drawn, whichever of them the mouse is over.
+        Optional<Component> first = row(graphics, font, where, load, x, y, width, mouseX, mouseY);
+        Optional<Component> second = row(graphics, font, local, told, x, last, width, mouseX, mouseY);
+        Optional<Component> name = first.or(() -> second);
         if (!deeds.isEmpty()) {
-            // The first item stands at the section's left edge and the last number ends at its right one.
+            // The numbers stand in the middle of the room between the two rows, in cells as wide as each other.
+            int top = y + line + (last - y - line - cell(font) + 1) / 2;
             int wide = width / deeds.size();
             for (int index = 0; index < deeds.size(); index++) {
                 Deed deed = deeds.get(index);
@@ -83,23 +82,23 @@ final class SessionPanel implements Instrument {
                     name = Optional.of(deed.name());
                 }
             }
-            top += cell(font) + GAP;
         }
-        for (MenuLine tells : told) {
-            tells.draw(graphics, font, x, top);
-            Optional<Component> under = tells.nameAt(font, x, top, mouseX, mouseY);
-            if (under.isPresent()) {
-                name = under;
-            }
-            top += line;
+        return name.map(List::of).orElse(List.of());
+    }
+
+    /**
+     * A row: one line from the section's left edge, and one that ends at its right edge where the row has room for
+     * both. Returns the name of the fact under the mouse.
+     */
+    private static Optional<Component> row(GuiGraphics graphics, Font font, MenuLine left, MenuLine right, int x, int top,
+            int width, int mouseX, int mouseY) {
+        left.draw(graphics, font, x, top);
+        Optional<Component> name = left.nameAt(font, x, top, mouseX, mouseY);
+        if (right.isEmpty() || both(font, left, right) > width) {
+            return name;
         }
-        int last = y + height - line;
-        int localX = x + width - local.width(font);
-        lasted.draw(graphics, font, x, last);
-        local.draw(graphics, font, localX, last);
-        Optional<Component> under = lasted.nameAt(font, x, last, mouseX, mouseY)
-                .or(() -> local.nameAt(font, localX, last, mouseX, mouseY));
-        Optional<Component> above = name;
-        return under.or(() -> above).map(List::of).orElse(List.of());
+        int rightX = x + width - right.width(font);
+        right.draw(graphics, font, rightX, top);
+        return name.or(() -> right.nameAt(font, rightX, top, mouseX, mouseY));
     }
 }

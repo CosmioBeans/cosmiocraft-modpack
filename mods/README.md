@@ -202,7 +202,7 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
   the song the game chose. The game's own music player does the rest, so the Music slider and the pauses between
   songs work as ever. A sound the game does not know is never chosen: without the music file nothing changes.
 - The main menu and the pause menu name the song that plays for as long as it plays, by its title and its artist: for
-  the pack's tracks, the credit their license asks for. The main menu has them in a line after a note, the pause menu in
+  the pack's tracks, the credit their license asks for. The main menu has them in a line of words, the pause menu in
   its music player. In a world a track starts unannounced; with the setting `trackLine` on, the line "Now Playing: In
   Time by Stellardrone" shows above the hotbar as one of the pack's tracks starts. Titles and artists come from the
   music file's `tracks.json` and, for the game's own songs, from the mod's `assets/cosmiocraft/game_tracks.json` (the
@@ -449,8 +449,10 @@ on the right. Once a game was played, the band starts with a green **Continue** 
 joins the server or opens the world the player was in last, which the mod records in `last-game.json`, in the game
 folder beside the session files, as the player enters a world (a server's address as the list of servers has it, or a
 world's folder, with its name; LAN games and Realms are not recorded). Over the copyright line the menu names that game
-after the words Last Played, and asks a server for its state the way the game's list of servers does: a square in green,
-amber or red before Online, Checking, Offline or Other Version, and the number of players there. The answer goes to a
+after the words Last Played, and asks a server for its state the way the game's list of servers does: it says Online,
+Checking, Offline or Other Version, and the number of players there. A line beside the window's edge, this one, the
+song's and the versions', is words in the menus' two tones and nothing else (`MenuWords`): no picture, no sign and no
+square in a color stands in a corner. The answer goes to a
 copy of the server's entry, so the list stays as it is, and is asked for again after a minute. A world whose folder is
 gone gives no button. `continueButton = false` under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button**
 on the mod's settings screen) leaves the button, the line and the question out. The pause menu shows the world blurred
@@ -466,16 +468,17 @@ the hour and the weather, the square sun and the square moon in its phase on the
 other, stars at night, clouds that drift, and rain, snow or lightning as they fall where the player stands; a night of
 Enhanced Celestials has the moon in the event's light and the event's name in the sky. The weather and the moon's phase
 are named under the mouse (`SkyFacts`). In the middle the music player ([Music](#music)). On the right the visit
-(`SessionPanel`): the world's name or the server's with the players there and the delay to it under the game's own bars,
-what was done in the visit, each number under an item that stands for it (boots for the way, a pickaxe for the blocks
-mined, a sword for the mobs defeated, a skull for the deaths) and named under the mouse, and as the last line how long
-the visit has lasted, after a sandglass, and the local time, after a clock's face. On a server two more lines say what
-it tells of itself (`client/session/ServerFacts`): its load on a meter, the mean time of a tick as a share of the 50
-milliseconds a tick has, its pack's version, and the time until its planned restart and its next scheduled backup, each
-after a sign and named under the mouse; where the server's pack is not this game's, a line names the two after an amber
-square. A dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's
-dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the
-computer writes them. A section there is nothing of leaves its place to the others: without music the place and the
+(`SessionPanel`), in three rows as the place has. The first names the world or the server with the players there, and on
+a server ends with its load on a bare meter (`client/session/ServerFacts`: the mean time of a tick as a share of the 50
+milliseconds a tick has), which the mouse names with its share. In the middle is what was done in the visit, each number
+under an item that stands for it (boots for the way, a pickaxe for the blocks mined, a sword for the mobs defeated, a
+skull for the deaths) and named under the mouse. The last row has the local time, and at its end the one thing the
+server tells last, in words: its pack in amber where it is not this game's, and otherwise its planned restart or its
+next scheduled backup, whichever comes first ("Backup in 2 h 55 min"); a restart within five minutes is amber. The deck
+has no signs before its facts and no square in a color: a fact is told in words, and the section holds no more than
+these three rows. A dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for
+the pack's dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as
+the computer writes them. A section there is nothing of leaves its place to the others: without music the place and the
 visit share the deck. In a window too narrow for all three the visit is left out, and then the place.
 
 The session's numbers are the game's own statistics (`client/session/SessionNumbers`): the mod asks the server for them
@@ -889,9 +892,11 @@ With a `cosmiocraft\run\client\cosmiocraft-dev-steps.txt`, the client plays the 
 keyboard. DevSteps in the gametest source set defines the steps, among them:
 
 - `shown`, only as the file's first step, shows the game's window. Without it the window is hidden for as long as the
-  game runs, its volume is turned down, and the game closes when its steps are done: a game that plays steps takes its
-  window to have the focus (the step `focused`), so a window on the screen would hold the pointer every time it got the
-  focus. The game draws all the same, and pictures and measurements read what it drew ([Out of Sight](#out-of-sight)).
+  game runs, its volume is turned down, and the game closes when its steps are done. A hidden game never takes the
+  pointer: the game takes it only while it holds its window to be active, so DevSteps tells a hidden game for good that
+  its window is not (`guardPointer`), and the step `focused`, which makes a shown game take its window to have the
+  focus, does nothing in a hidden one. A hidden game therefore counts no frames. The game draws all the same, and
+  pictures read what it drew ([Out of Sight](#out-of-sight)).
 
 - `census 128` logs the mobs within 128 blocks by category, for checking spawn rates.
 - `frames 30 name` (or `frames begin name` and later `frames end`) logs the frame rate, 1% low, slowest frames,
@@ -952,6 +957,15 @@ that plays steps on a computer that is in use. Gradle runs without its daemon th
 game on the desktop it was started on), what Gradle and the game print goes to `testclient.log` in the tools folder or
 to the file `-Log` names, and the script waits and exits with Gradle's exit code. With `-Shown` it runs Gradle on the
 desktop in use, as `gradlew.ps1` does; the window then shows when the steps file begins with `shown`.
+
+A desktop of its own does not keep the pointer free. Windows confines the pointer for every desktop of the session when
+a program on any of them asks for it, which a game does as it takes the pointer in a world. DevSteps keeps a hidden game
+from asking, and the script watches that it holds: ten times a second it looks whether the pointer is confined to the
+place of a window on the hidden desktop. If it is, the script frees the pointer, stops Gradle and the game, says so and
+exits with code 3; a run that ends well says how often it looked. `.\scripts\testclient.ps1 -SelfTest` tries the watch
+itself, without a game: a window on the hidden desktop confines the pointer to all of the screen but its outermost 3
+pixels, and the script says whether it saw that from the desktop in use and freed it. A change to how a test game is
+hidden is not done before the self-test and a run that enters a world both pass.
 
 ### With the Pack's Mods
 

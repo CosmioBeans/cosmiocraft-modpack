@@ -24,7 +24,6 @@ class MenuPartsTest {
         assertEquals(SkyPictures.SIDE, SkyPictures.SUN.width());
         assertEquals(SkyPictures.SIDE, SkyPictures.SUN.height());
         assertEquals(SkyPictures.SIDE, SkyPictures.BODY + 2 * SkyPictures.BODY_IN);
-        assertEquals(SkyPictures.SIDE, MenuPictures.NOTE.height());
         assertEquals(MenuPictures.STOP.height(), MenuPictures.SKIP.height());
         assertEquals(MenuPictures.STOP.height(), MenuPictures.PLAY.height());
     }

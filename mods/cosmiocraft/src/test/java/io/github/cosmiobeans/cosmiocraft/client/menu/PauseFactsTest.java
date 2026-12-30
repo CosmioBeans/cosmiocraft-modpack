@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Clock;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Columns;
+import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Planned;
 import java.time.LocalTime;
+import java.util.OptionalLong;
 import org.junit.jupiter.api.Test;
 
 class PauseFactsTest {
@@ -27,11 +29,23 @@ class PauseFactsTest {
     }
 
     @Test
-    void aSessionIsCountedInWholeMinutes() {
-        assertEquals(0, PauseFacts.minutes(59_999_999_999L));
-        assertEquals(1, PauseFacts.minutes(60_000_000_000L));
-        assertEquals(72, PauseFacts.minutes(72 * 60_000_000_000L + 5));
-        assertEquals(0, PauseFacts.minutes(-5));
+    void aServerTellsWhatComesFirst() {
+        OptionalLong none = OptionalLong.empty();
+        assertEquals(Planned.NOTHING, PauseFacts.planned(none, none));
+        assertEquals(Planned.RESTART, PauseFacts.planned(OptionalLong.of(600), none));
+        assertEquals(Planned.BACKUP, PauseFacts.planned(none, OptionalLong.of(600)));
+        assertEquals(Planned.BACKUP, PauseFacts.planned(OptionalLong.of(7200), OptionalLong.of(600)));
+        assertEquals(Planned.RESTART, PauseFacts.planned(OptionalLong.of(600), OptionalLong.of(7200)));
+        // A restart that comes with a backup is the one to name.
+        assertEquals(Planned.RESTART, PauseFacts.planned(OptionalLong.of(600), OptionalLong.of(600)));
+    }
+
+    @Test
+    void whatIsPlannedIsNeverInNoMinutes() {
+        assertEquals(1, PauseFacts.minutesUntil(0));
+        assertEquals(1, PauseFacts.minutesUntil(59));
+        assertEquals(1, PauseFacts.minutesUntil(119));
+        assertEquals(175, PauseFacts.minutesUntil(175 * 60 + 30));
     }
 
     @Test
@@ -79,16 +93,5 @@ class PauseFactsTest {
         // Under 120 a section is too narrow, and the deck holds one less.
         assertTrue(PauseFacts.most(400, 3) < PauseFacts.LEAST_COLUMN);
         assertTrue(PauseFacts.most(400, 2) >= PauseFacts.LEAST_COLUMN);
-    }
-
-    @Test
-    void aDelayToAServerHasTheBarsOfTheGamesListOfPlayers() {
-        assertEquals("icon/ping_5", PauseFacts.pingBars(1));
-        assertEquals("icon/ping_5", PauseFacts.pingBars(149));
-        assertEquals("icon/ping_4", PauseFacts.pingBars(150));
-        assertEquals("icon/ping_3", PauseFacts.pingBars(300));
-        assertEquals("icon/ping_2", PauseFacts.pingBars(600));
-        assertEquals("icon/ping_1", PauseFacts.pingBars(1000));
-        assertEquals("icon/ping_unknown", PauseFacts.pingBars(-1));
     }
 }

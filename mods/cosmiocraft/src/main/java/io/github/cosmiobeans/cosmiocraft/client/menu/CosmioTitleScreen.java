@@ -37,7 +37,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
-    private MenuLine version = new MenuLine();
+    private MenuWords version = new MenuWords();
     private int brandX;
     /** The game to go back to. Looked for once, as the menu opens; null when there is none. */
     private Continue last;
@@ -52,7 +52,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         own.clear();
         String game = SharedConstants.getCurrentVersion().getName();
         // Two names with their versions, the same in every language.
-        version = new MenuLine()
+        version = new MenuWords()
                 .strong(Component.literal(CosmioCraft.identity().version().map(pack -> PACK + " " + pack).orElse(PACK)))
                 .fact().soft(Component.literal("Minecraft " + game));
         List<MenuButton> row = new ArrayList<>();
@@ -139,7 +139,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         int musicWidth = MenuLook.music(graphics, font, height, 1);
         if (last != null) {
             // Over the copyright line. In a window too narrow for it and the song's line, the song's stays.
-            MenuLine line = last.line();
+            MenuWords line = last.line();
             int lineWidth = line.width(font);
             if (2 * MenuLook.TEXT_SIDE + musicWidth + LINES_GAP + lineWidth <= space.width()) {
                 line.draw(graphics, font, space.width() - MenuLook.TEXT_SIDE - lineWidth,

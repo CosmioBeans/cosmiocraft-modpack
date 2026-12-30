@@ -23,10 +23,8 @@ public final class Menus {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ScreenEvent.Opening.class, Menus::onOpening);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ScreenEvent.Init.Post.class, Menus::onInit);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
-            PauseFacts.joined();
-            Continue.record(Minecraft.getInstance());
-        });
+        NeoForge.EVENT_BUS.addListener(
+                (ClientPlayerNetworkEvent.LoggingIn event) -> Continue.record(Minecraft.getInstance()));
     }
 
     private static void onOpening(ScreenEvent.Opening event) {

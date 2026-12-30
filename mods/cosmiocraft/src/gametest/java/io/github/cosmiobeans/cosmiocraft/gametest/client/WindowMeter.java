@@ -238,6 +238,10 @@ final class WindowMeter {
      * the slot below it and opens the tooltip of an item there, and both would count as light.
      */
     private void park() {
+        if (DevSteps.hidden()) {
+            // A hidden game leaves the pointer where the person at the computer has it.
+            return;
+        }
         GLFW.glfwSetCursorPos(minecraft.getWindow().getWindow(), 1, minecraft.getWindow().getScreenHeight() / 2.0);
     }
 

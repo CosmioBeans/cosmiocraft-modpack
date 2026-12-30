@@ -413,7 +413,8 @@ console.
 - **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, a stop or restart under way,
   and the next scheduled backup. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the
   flag and the pack version in the status ping. The time until the planned restart and until the next backup also
-  reaches the players' games, whose pause menu shows both. It never stops or restarts the server itself.
+  reaches the players' games, whose pause menu shows the one that comes first. It never stops or restarts the server
+  itself.
 - **`requests/`**: the `/cosmiocraft` commands that need the dashboard, and its answers.
 
 ## Players and Logins

@@ -84,14 +84,14 @@ final class MenuLook {
      * there. Draws nothing while no music plays. Returns the line's width.
      */
     static int music(GuiGraphics graphics, Font font, int height, int rows) {
-        Optional<MenuLine> line = MusicPlayer.song().map(MenuLook::song);
+        Optional<MenuWords> line = MusicPlayer.song().map(MenuLook::song);
         line.ifPresent(parts -> parts.draw(graphics, font, TEXT_SIDE, lineTop(font, height, rows) - 1));
         return line.map(parts -> parts.width(font)).orElse(0);
     }
 
-    /** A song as a line: a note, the title, and the artist where the song has one. */
-    static MenuLine song(MusicPlayer.Song song) {
-        MenuLine line = new MenuLine().picture(MenuPictures.NOTE).strong(Component.literal(song.title()));
+    /** A song as a line of words: the title, and the artist where the song has one. */
+    static MenuWords song(MusicPlayer.Song song) {
+        MenuWords line = new MenuWords().strong(Component.literal(song.title()));
         return song.artist().isEmpty() ? line : line.soft(Component.literal(song.artist()));
     }
 

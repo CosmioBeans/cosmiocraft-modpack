@@ -29,7 +29,7 @@ import org.slf4j.Logger;
 /**
  * What the main menu's Continue button goes back to: the server or the world of {@link LastGame}'s record, a world
  * only while its folder is still there. A server is asked for its state as the menu opens, the way the game's list
- * of servers asks, and the line over the band says what it answered: "Last Played: Friends, Online, 2 Players".
+ * of servers asks, and the line over the band says what it answered in words: Last Played, Friends, Online, 2 Players.
  * The answer is written to a copy of the server's entry, so the player's list stays as it is.
  */
 final class Continue {
@@ -144,11 +144,11 @@ final class Continue {
     }
 
     /**
-     * The line that names the game: "Last Played" and its name, and for a server its state after a square in the
-     * state's color, with its players while it is online.
+     * The line that names the game, in words alone: "Last Played" and its name, and for a server its state, with
+     * its players while it is online.
      */
-    MenuLine line() {
-        MenuLine line = new MenuLine().soft(Component.translatable("cosmiocraft.menu.last"))
+    MenuWords line() {
+        MenuWords line = new MenuWords().soft(Component.translatable("cosmiocraft.menu.last"))
                 .strong(Component.literal(game.name()));
         ServerData data = asked;
         if (server == null || data == null) {
@@ -161,7 +161,7 @@ final class Continue {
         switch (answer) {
             case CHECKING -> line.fact().soft(Component.translatable("cosmiocraft.menu.server.checking"));
             case ONLINE -> {
-                line.fact().dot(MenuLook.ACCENT).soft(Component.translatable("cosmiocraft.menu.server.online"));
+                line.fact().soft(Component.translatable("cosmiocraft.menu.server.online"));
                 ServerStatus.Players players = data.players;
                 if (players != null) {
                     line.fact().soft(switch (players.online()) {
@@ -171,9 +171,8 @@ final class Continue {
                     });
                 }
             }
-            case OTHER_VERSION -> line.fact().dot(MenuLook.AMBER)
-                    .soft(Component.translatable("cosmiocraft.menu.server.otherVersion"));
-            case OFFLINE -> line.fact().dot(MenuLook.RED).soft(Component.translatable("cosmiocraft.menu.server.offline"));
+            case OTHER_VERSION -> line.fact().soft(Component.translatable("cosmiocraft.menu.server.otherVersion"));
+            case OFFLINE -> line.fact().soft(Component.translatable("cosmiocraft.menu.server.offline"));
         }
         return line;
     }
