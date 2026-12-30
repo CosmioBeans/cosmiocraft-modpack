@@ -11,6 +11,15 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.13.1 (2026-12-30)
+
+With the CosmioCraft mod 0.2.32.
+
+- **Fixed** (Players): Music plays again, and the pause menu has its music player. [1.13.1]
+- **Fixed** (Players): The pause menu could end the game while it read the list of sounds. [1.13.1]
+- **Changed** (Players): The key Sort Inventory sorts the hotbar when the mouse is over it. [1.13.1]
+- **Changed** (Players): Over an ME terminal's list, Sort Inventory leaves the player's inventory alone. [1.13.1]
+
 ### Pack 1.13.0 (2026-12-30)
 
 With the server tools 0.3.12.
@@ -524,6 +533,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
 [1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
 [1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8

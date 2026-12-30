@@ -5,6 +5,25 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.13.1] - 2026-12-30
+
+Music plays again, the pause menu's music player is back, and the key that sorts inventories sorts the hotbar too. With
+the CosmioCraft mod 0.2.32. The server and the games on it update together.
+
+### For Players
+
+- **Music plays again.** With 1.13.0 a game could stay without music from its start to its end: Raise Sound Limit
+  Simplified took the first song, asked for while the game still loads, for one that plays, and no other followed it.
+  The pause menu left its music player out for the same reason. A song that does not start is let go after two seconds
+  now, and the next one begins.
+- **The pause menu reads the list of sounds safely.** With the same mod the list could change while the menu read it,
+  which could end the game.
+- **The middle mouse button sorts the hotbar.** With the mouse over the hotbar, in any window, **Sort Inventory** puts
+  the hotbar in order; it sorted the three rows above it before. The rows and the hotbar are sorted each by itself, so
+  no item goes from one to the other.
+- Over the list of an ME terminal, which the terminal keeps in order by itself, **Sort Inventory** leaves the player's
+  inventory alone.
+
 ## [1.13.0] - 2026-12-30
 
 Six mods for sound and movement: footsteps that differ by ground, rain that sounds like what it falls on, drops heard
@@ -2026,6 +2045,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
 [1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9
 [1.12.8]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.8

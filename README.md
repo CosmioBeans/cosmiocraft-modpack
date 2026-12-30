@@ -93,26 +93,14 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.13.0 (2026-12-30)
+### Pack 1.13.1 (2026-12-30)
 
-With the server tools 0.3.12.
+With the CosmioCraft mod 0.2.32.
 
-- **Added** (Players): Footsteps differ by block, pace and boots (The Sound of Walking); F10 opens the settings.
-  [1.13.0]
-- **Added** (Players): Rain has its own sound on metal, glass, leaves, wool, water and lava (Cool Rain Reforged).
-  [1.13.0]
-- **Added** (Players): Water and lava that drip are heard where they land (Drip Sounds). [1.13.0]
-- **Added** (Players): More sounds play at the same time (Raise Sound Limit Simplified). [1.13.0]
-- **Added** (Players): Players are seen eating, drinking, reading a map, climbing and rowing (Not Enough Animations).
-  [1.13.0]
-- **Added** (Players): Doors, gates, levers and buttons turn smoothly, and lanterns swing (Fancy World Animations).
-  [1.13.0]
-- **Added** (Players): An optional quest, Mob Catcher, for the backpack upgrade of that name. [1.13.0]
-- **Added** (Servers): Cool Rain Reforged runs on the server too. [1.13.0]
-- **Fixed** (Servers): The square of a chosen option on the dashboard is centered together with its label. [1.13.0]
-- **Fixed** (Servers): A join and its timing have the same time in the server tools' event files. [1.13.0]
-- **Added** (Contributors): A check fails for a mod for players' games only whose tags a server would have to send.
-  [1.13.0]
+- **Fixed** (Players): Music plays again, and the pause menu has its music player. [1.13.1]
+- **Fixed** (Players): The pause menu could end the game while it read the list of sounds. [1.13.1]
+- **Changed** (Players): The key Sort Inventory sorts the hotbar when the mouse is over it. [1.13.1]
+- **Changed** (Players): Over an ME terminal's list, Sort Inventory leaves the player's inventory alone. [1.13.1]
 
 ### App 0.7.20 (2026-12-30)
 
@@ -121,7 +109,7 @@ With the server tools 0.3.12.
 - **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
 - **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
+[1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->
