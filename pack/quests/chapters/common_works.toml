@@ -20,6 +20,7 @@ xp = 50
 [[quest]]
 key = "works"
 title = "The Common Works"
+icon = "minecraft:bell"
 needs = "welcome:welcome"
 shape = "gear"
 size = 1.5

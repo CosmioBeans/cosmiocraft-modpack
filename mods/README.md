@@ -960,7 +960,9 @@ Each run of `testserver.ps1`:
    154 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`. With FTB Quests the server
    gets the quest book of `pack/quests`;
 2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`. An entry such as
-   `wait 15` pauses that many seconds before the next command;
+   `wait 15` pauses that many seconds before the next command. `-Dashboard` then runs the server dashboard on the
+   server (`tools/build-dashboard.py --live`): its pages, the console and its choices, a game rule, a backup and the
+   `/cosmiocraft` commands, each asked for real;
 3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into
    `cosmiocraft-mods-tools\testserver-runs\<date-time>`.
 
@@ -1027,9 +1029,9 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `join 127.0.0.1:25590` joins a server, such as the local test server.
 - `more` keeps the game open for further steps: it plays `cosmiocraft-dev-more.txt` from the game folder, deletes it and
   waits for the next one.
-- `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only): `click right`
-  is the other mouse button, `click middle` the wheel's, and `key kp3 down` a key of the number pad. `keystate` logs whether text is being typed
-  and what the zoom and voice chat keys do, for checking keys with a screen open.
+- `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only): `click right` is
+  the other mouse button, `click middle` the wheel's, and `key kp3 down` a key of the number pad. `keystate` logs
+  whether text is being typed and what the zoom and voice chat keys do, for checking keys with a screen open.
 - `held` logs the key bindings that count as held down, which shows which of two bindings on one key a press reaches,
   and `binding key.use down` holds a binding whatever key or button it is on (`up` lets go).
 
@@ -1066,7 +1068,7 @@ python scripts\fill-pack-client.py --extras ok-zoomer --steps steps.txt
 
 `fill-pack-client.py` fills `cosmiocraft\run\pack-client` the way the CosmioCraft app installs the pack (the
 player set from `pack/mods.json` with the chosen extras, the key layout in `options.txt`, the client values of
-`pack/settings.json`), and `runClientPack` runs the game there with this repository's both-sides mod.
+`pack/settings.json`, the quest book), and `runClientPack` runs the game there with this repository's both-sides mod.
 
 - `--without slug,slug` leaves mods out, to find which one causes something.
 - `--steps` copies a DevSteps file in; without it, any earlier one is removed.

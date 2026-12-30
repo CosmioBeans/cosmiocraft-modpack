@@ -94,9 +94,16 @@ A quest needs at least one task, and completes when all are done.
 | `structure = "mod:id"` or `"#mod:tag"` | Stand inside a structure, or any structure in a tag |
 | `biome = "mod:id"` or `"#mod:tag"` | Stand in a biome |
 | `dimension = "mod:id"` | Be in a dimension |
-| `check = "text"` | A checkbox the player ticks: for things the game can't see (the honor system) |
+| `check = "text"` | A checkbox the player ticks: for things the game can't see (the honor system). A quest that begins with one names an `icon`: its picture would be a check mark, which reads as done |
 | `stat = "minecraft:fish_caught"` + `value = 10` | A statistic reaches a value (not for repeatable quests) |
 | `has_stage = "name"` (or a list) | The player has the stage; with `team_stage = true`, the party has it (FTB Teams' party stages) |
+| `points = "chapter:key"` | None of its own: a step of a main line, done with the quest it names |
+
+A quest with `points` is a signpost, and the chapter The Voyage is made of them. It needs the quest it names, beside
+its other `needs`, and finishes with it, also where that quest was done before the step was in the book. The game shows
+that quest's title as its task and that chapter's title under its own, in every language that has them. It has no other
+task, and no XP unless it names a reward. For FTB Quests the task is a statistic every player has from the first tick
+on (`minecraft:play_time`), so only the needs count.
 
 Item tags aren't accepted: name one item. A kill takes a mob tag only with `kill_title`.
 
@@ -207,6 +214,8 @@ check reports them. An English check text that breaks this can stay as it is, li
 FTB Quests keeps each party's progress in the world, by the id of each quest and task. `build-quests.py` makes those
 ids from the chapter key, the quest key and what each task asks, so building again gives the same ids and progress
 carries over. Changing a quest's key, moving it to another chapter or changing a task makes a new quest or task
-(its progress starts over). A `check` task's English text is part of what it asks, so new wording is a new task;
+(its progress starts over). `pack/quests/released-keys.toml` has every key that a release had, and
+`build-quests.py --check` fails for one that is gone; a quest taken out on purpose is named there under `[removed]`,
+with the reason. A `check` task's English text is part of what it asks, so new wording is a new task;
 its translations are not. Changing titles, text, `needs` or looks is always safe. A changed reward is a new reward:
 parties who already claimed the old one can claim it again.

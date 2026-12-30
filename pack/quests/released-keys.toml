@@ -1,0 +1,230 @@
+# The key of every quest that a release of the pack has had, by chapter. Players' progress is kept by ids made from
+# these keys, so a key that goes missing starts progress over: tools/build-quests.py --check fails for one that the
+# book no longer has. `python tools/build-quests.py --keep-keys` adds the book's new keys as part of a release
+# (CONTRIBUTING.md, "Releases"); nothing is taken out by hand.
+[released]
+welcome = [
+  "welcome", "party", "claim", "map", "look_it_up", "talk", "emotes", "carry", "timber", "veinmine",
+]
+stone_age = [
+  "wood", "stone_tools", "bed", "torches", "iron", "iron_tools", "armor", "shield", "bucket", "obsidian",
+  "diamonds", "enchant", "diamond_gear", "iron_furnace", "furnace_augments", "diamond_furnace", "netherite_furnace",
+]
+farming_food = [
+  "seeds", "bread", "breed", "fish", "honey", "wild_crops", "knife", "cutting_board", "straw", "cooking_pot",
+  "skillet", "rice", "tomato_rope", "compost", "colonies", "nourishing", "feast", "all_crops", "master_chef",
+  "balanced_diet", "rd_cotton", "rd_peppers", "rd_coffee_beans",
+]
+building = [
+  "stone_bricks", "glass", "bricks", "lanterns", "scaffolding", "copper", "terracotta", "exotic_wood",
+  "bop_flowers", "kitchen", "sherds", "chiselled_books", "home",
+]
+storage_travel = [
+  "chests", "backpack", "upgrade_base", "pickup", "magnet", "feeding", "crafting", "iron_backpack", "gold_backpack",
+  "diamond_backpack", "netherite_backpack", "stack_upgrade", "ender_chest", "waystone", "warp_stone",
+  "own_waystone", "sharestone", "return_scroll", "rails", "sleeping_bag", "hammock", "saddle", "boat_goat",
+  "storage_chest", "storage_tiers", "storage_stack", "storage_hopper", "storage_controller",
+]
+gear_combat = [
+  "swing", "pick_a_weapon", "diamond_weapon", "netherite_weapon", "runic", "unique", "bow", "crossbow", "artifact",
+  "bookshelves", "anvil", "trim", "totem", "trident", "monsters_hunted", "hulk_hammer", "mutant_armor",
+  "corrupted_blade", "corrupted_shield", "runic_weapon", "runic_forge", "sword_on_a_stick", "long_reach",
+  "both_hands", "quick_hands", "chakram", "burn_zombie", "endersoul_hand", "creeper_shard", "no_bones",
+]
+decoration = [
+  "start", "hc_seat", "hc_couch", "hc_bedroom", "hc_kitchen", "hc_crockery", "mcw_furniture", "mcw_kitchen",
+  "mcw_windows", "mcw_shutters", "mcw_gothic", "mcw_roof", "mcw_thatch", "mcw_gutters", "af_shelves", "af_sofa",
+  "af_shop", "chipped_bench", "chipped_all", "amendments", "furnished",
+]
+kitchen = [
+  "cd_crops", "cd_avocado", "cd_dishes", "cd_pickle", "cd_salt", "cd_beanstalk", "cd_vat", "cd_oven", "od_squid",
+  "od_guardian", "od_elder", "cfb_book", "cfb_table", "cfb_fridge", "cfb_oven", "cfb_sink", "cfb_cow",
+  "cfb_kitchen", "vin_seeds", "vin_stem", "vin_pot", "vin_juice", "vin_barrel", "vin_wine", "vin_press",
+  "vin_lattice", "vin_cherry", "vin_all_grapes", "bnc_keg", "bnc_beer", "bnc_temperature", "bnc_cheese",
+  "bnc_fondue", "bnc_chef", "bnc_drinks", "rd_coffee", "rd_fried", "rd_pancakes", "rd_medley", "mnd_hoglin",
+  "mnd_pepper", "mnd_stew", "mnd_strider", "mnd_soil", "mnd_feast", "ed_knife", "ed_succulent", "ed_stove",
+  "ed_shulker", "ed_dragon_leg", "ed_egg_feast",
+]
+arts_music = [
+  "paint_kit", "painting", "big_canvas", "camera", "photo", "print", "frame", "album", "flash", "selfie",
+  "family_portrait", "instrument", "band", "etching_table", "own_record", "boombox", "album_jukebox", "show",
+]
+dogs = [
+  "treat", "train", "bed", "bowl", "whistle", "super_treat", "master_treat", "charm", "fetch", "pack",
+]
+fishing = [
+  "rod", "tackle_box", "hook", "worm_farm", "bait", "fillet", "river", "sea", "mount", "bottle", "neptunium",
+]
+neighbors = [
+  "start", "waypoint", "voice_group", "present", "addresses", "chain_mail", "postbox", "mail_train", "shop",
+  "buying", "speaker", "warehouse",
+]
+biomes = [
+  "natures_compass", "cherry_grove", "mushroom_fields", "ice_spikes", "badlands", "lush_caves", "redwood_forest",
+  "lavender_field", "mystic_grove", "origin_valley", "rainforest", "volcano", "tundra", "wasteland", "jacaranda",
+  "snowblossom", "glimmering_weald", "adventuring_time", "globetrotter",
+]
+structures = [
+  "explorers_compass", "village", "town", "trade", "tavern", "tavern_quest", "outpost", "voluntary_exile", "hero",
+  "mineshaft", "desert_temple", "desert_temple_clear", "jungle_temple", "witch_hut", "monument", "elder_guardian",
+  "stronghold", "bridges", "structory", "graveyard", "wizard_tower", "lighthouse", "firewatch", "illager_manor",
+  "mansion", "all_illager", "illager_fort", "labyrinth", "illusioner_tower", "sorcerer_hut", "firecaller_hut",
+  "hallowed_gem", "imbuing_table", "platinum", "trail_ruins", "shipwreck", "buried_treasure", "igloo", "own_loot",
+  "loot_25", "loot_100",
+]
+finds = [
+  "voyager", "cartographer_tower", "cathedral", "floating_islands", "ocean_tower", "duck", "landmarks", "wrecks",
+  "travel_ship", "atlantis", "sea_temple", "sea_bones", "all_seas", "shards", "artifact", "archeology_table",
+  "iron_brush", "fossil", "all_fossils", "catacombs", "light_temple",
+]
+dungeons = [
+  "better_dungeon", "all_better_dungeons", "trial_chambers", "breeze", "vault", "ominous_vault", "illager_fort",
+  "bandit_towers", "mining_complex", "foundry", "monastery", "plague_asylum", "mushroom_village", "pirate_ship",
+  "heavenly_rider", "keep_kayra", "shiraz_palace", "creeping_crypt", "toxic_lair", "trident_trial", "lone_citadel",
+  "shrine", "spider_boss", "guardian_boss", "breeze_boss", "miner_outpost", "all_minibosses", "illusioner",
+  "kill_illusioner", "iceologer", "kill_iceologer",
+]
+wildlife = [
+  "tame", "net", "butterfly", "firefly", "snail", "deer", "bear_honey", "hippo", "giraffe", "tortoise", "duck",
+  "moobloom", "buttercup", "beehive", "copper_golem", "glare", "rascal", "crab_claw", "penguin", "barnacle",
+  "tadpole", "axolotl", "froglights", "sniffer", "allay", "breed_all", "pearl", "pearl_necklace", "silk",
+  "grappling_hook", "koi", "sea_bunny", "chemical_x", "creeper_minion", "ancient_pearl", "spider_pig",
+  "mutant_snow_golem", "tiny_cactus", "creeper_kinds", "icy_pearl", "bubble_pearl", "summoner_pearl",
+]
+nether = [
+  "enter", "fortress", "blaze_rod", "brew", "wither_skull", "bastion", "barter", "loot_bastion", "strider",
+  "debris", "netherite", "anchor", "keep", "port", "donjon", "skeleton_tower", "hamlet", "citadel", "wildfire",
+  "wildfire_crown", "bop_nether", "explore_nether", "summon_wither", "kill_wither", "beacon", "full_beacon",
+  "piglin_manor", "piglin_prisoner", "catacomb", "bunker", "bygone_citadel", "portlet", "wither_horse",
+  "bygone_all", "mns_arena", "dragon_hoard", "hanging_spire", "giant_bones", "fungus_landmarks", "nether_tour",
+  "forest_pearls", "soul_pearl",
+]
+the_end = [
+  "eyes", "stronghold", "enter", "dragon", "egg", "breath", "gateway", "end_city", "levitate", "shulker_box",
+  "elytra", "end_castle", "end_lighthouse", "end_ship", "phantom_boss", "end_tower", "end_wilds", "respawn",
+  "mega_ship", "ship_treasure", "crashed_ship", "phantom_citadel", "enderskog", "end_landmarks", "corrupted_pearl",
+]
+aether = [
+  "enter", "skyroot", "holystone", "ambrosium", "altar", "zanite", "freezer", "accessories", "lore", "phyg",
+  "moa_egg", "black_moa", "bronze_dungeon", "hammer", "silver_dungeon", "valkyrie_lance", "gravitite",
+  "gravitite_armor", "gold_dungeon", "phoenix", "regen_stone", "aerglow_forest", "yagroot_swamp", "poison",
+  "explorer", "skyjade", "skyjade_tools", "combiner", "brass_dungeon", "stratus", "stratus_armor", "champion",
+]
+twilight_forest = [
+  "portal", "enter", "wildlife", "map_focus", "magic_map", "small_hill", "medium_hill", "large_hill", "hedge_maze",
+  "quest_ram", "ironwood", "steeleaf", "charms", "uncrafting", "magic_trees", "traveller_gear",
+  "traveller_modifier", "naga", "naga_armor", "lich", "scepters", "labyrinth", "maze_map", "ore_map", "mazebreaker",
+  "hydra", "fiery", "hydra_chop", "pedestal", "knightmetal", "knights", "experiment", "ghast_trap", "ur_ghast",
+  "alpha_yeti", "arctic_armor", "snow_queen", "highlands", "troll", "beanstalk", "giants", "lamp", "plateau",
+  "trophies", "dinner", "arborist",
+]
+otherside = [
+  "deep_dark", "ancient_city", "sneaky", "echo_shards", "warden", "heart", "enter", "echoing_forest",
+  "overcast_columns", "blooming_caverns", "deeplands", "explore", "temple", "sculk_mobs", "resonarium",
+  "reinforced_shard", "transmitter", "staff", "warden_armor", "warden_portrait", "soul_elytra", "anglerfish",
+  "soundproof",
+]
+undergarden = [
+  "catalyst", "enter", "ores", "cloggrum_armor", "ore_blocks", "underbeans", "gloomgourd", "gwibling", "stoneborn",
+  "slingshot", "rotling", "shard_torch", "rotbane", "infection", "catacombs", "battleaxe", "guardian",
+  "forgotten_ingot", "forgotten_tools", "minion", "depths", "infuser", "denizen_camp", "mask", "explore",
+]
+bumblezone = [
+  "enter", "leave", "bed", "protection", "honey_permission", "honey_bucket", "honey_slime", "beehemoth",
+  "honey_compass", "cell_maze", "throne_compass", "queen", "royal_jelly", "stinger_spear", "bee_armor", "shield",
+  "essence", "sanctum", "explore",
+]
+space = [
+  "telescope", "reading", "rutile", "sodium_catalyst", "titanium", "atlas", "circuit", "hardened", "targeting",
+  "station", "controls", "thruster", "fuel", "suit", "oxygen", "sealer", "launch", "orbit", "moon", "sapphire",
+  "lunar_base", "auto_lander", "navigator", "mars", "martian_steel", "martian_base", "strawberry", "martian_suit",
+  "electrolysis", "advanced_circuit", "regulator", "venus", "mercury", "tungsten", "luna_chamber",
+  "martian_chamber", "luna_vault", "mercury_night", "grand_tour", "orbital_survey", "base_records", "meals",
+  "mars_tree",
+]
+create = [
+  "andesite_alloy", "water_wheel", "goggles", "shifting_gears", "andesite_casing", "millstone", "press", "fan",
+  "fan_processing", "belt", "funnel", "crushing_wheels", "windmill", "mixer", "blaze_burner", "brass",
+  "brass_casing", "precision", "deployer", "arm", "crafter", "steam_engine", "steam_maxed", "pump", "spout",
+  "contraption", "diving", "potato_cannon", "extendo_grip", "track", "train", "signals", "long_travel", "display",
+  "packager", "frogport", "stock_ticker", "rolling_mill", "copper_spool", "alternator", "connectors",
+  "electric_motor", "tesla_coil", "electrum", "accumulator", "liquid_fuel", "six_way_gearbox", "brass_gearbox",
+  "shear_pin", "kinetic_battery", "pulse_generator", "fan_catalyst", "central_kitchen", "slicer", "sprinkler",
+  "liquid_fertilizer", "fluid_hatch", "bulk_freezing", "chunk_loader", "brass_chunk_loader", "liquid_dye",
+  "bulk_coloring", "dragon_breath", "bulk_ending", "bulk_enchanting",
+]
+applied_energistics = [
+  "charger", "compass", "meteorite", "presses", "certus", "charged_quartz", "fluix", "growth_accelerator",
+  "inscriber", "processors", "power", "glass_cable", "storage_cell", "first_network", "crafting_terminal",
+  "channels", "controller", "storage_bus", "buses", "patterns", "assembler", "crafting_cpu", "wireless",
+  "portable_cell", "network_tool", "io_port", "quantum", "spatial",
+]
+quark = [
+  "variants", "trowel", "hollow_log", "pickarang", "flamerang", "seed_pouch", "bottled_cloud", "crate", "pipes",
+  "backpack", "matrix", "ancient_tome", "runes", "shiba", "foxhound", "crab", "toretoise", "stoneling", "wraith",
+  "forgotten", "corundum", "blossom", "tiny_potato", "beacon_redirect", "rainbow",
+]
+supplementaries = [
+  "flax", "rope", "jar", "cage", "sack", "safe", "way_sign", "notice_board", "globe", "flag", "slingshot",
+  "angry_birds", "bomb", "quiver", "cannon", "galleon", "wrench", "turn_table", "soap", "goblet", "hourglass",
+  "pedestal",
+]
+mowzies_mobs = [
+  "start", "foliaath", "grottol", "grottol_tricks", "wrought_chamber", "wroughtnaut", "wrought_axe", "grove",
+  "raptor", "suns_blessing", "umvuthi", "ice_crystal", "frostmaw", "naga", "naga_fang", "bluff", "elokosa",
+  "monastery", "sculptor", "blowgun",
+]
+cataclysm = [
+  "start", "black_steel", "ender_golem", "find_citadel", "ender_guardian", "find_blacksmith", "monstrosity",
+  "find_arena", "revenant", "ignis", "ignitium", "find_factory", "harbinger", "find_sunken_city", "clawdian",
+  "leviathan", "find_pyramid", "remnant", "find_prison", "maledictus", "find_acropolis", "scylla", "amethyst_crab",
+  "all_bosses",
+]
+born_in_chaos = [
+  "start", "dark_metal", "dark_ingot", "dark_weapon", "dark_armor", "warblade", "bonescaller", "bonescaller_staff",
+  "supreme_bonescaller", "hound_leader", "mother_spider", "spider_bite", "clown", "demoman", "missioner",
+  "exorcism", "lifestealer", "dark_atrium", "nightmare_stalker", "nightmare_armor", "dark_vortex", "glutton_fish",
+  "thornshell_crab", "spiny_armor", "transmuting_elixir", "sir_pumpkinhead", "lord_pumpkinhead", "krampus",
+]
+guns = [
+  "gun_smith_table", "first_gun", "ammo_box", "ammo_table", "first_kill", "ammo_storage", "attachment_table",
+  "first_attachment", "full_kit", "target", "long_shot", "display", "sniper", "enderman", "gunship",
+  "tactical_table", "grenade", "medkit", "melee", "flash_shield",
+]
+bounties = [
+  "board", "zombies", "skeletons", "spiders", "creepers", "drowned", "endermen", "mutants", "witches", "pillagers",
+  "phantoms", "slimes", "blazes", "wither_skeletons", "ghasts", "hoglins", "wraiths", "shulkers", "zephyrs",
+  "cockatrices", "stalkers", "sculk_snappers", "rotspawn", "draugr", "deeplings", "koboletons", "mauler",
+  "dread_hounds", "bonescallers", "lunargrades", "mars_cobras", "venus_scorpions", "mercury_raptors", "venomites",
+  "redcaps", "minotaurs", "trolls",
+]
+bounty_boards = [
+  "board", "first", "ten", "fifty", "decree", "printing_press", "all_decrees", "rush", "procrastinator", "fetch",
+]
+boss_rematches = [
+  "hall", "dragon", "wither", "warden", "forgotten_guardian", "tf_naga", "tf_lich", "tf_minoshroom", "tf_knights",
+  "tf_yeti", "tf_hydra", "tf_ur_ghast", "tf_snow_queen", "elder_guardian", "slider", "valkyrie_queen", "sun_spirit",
+  "frostmaw", "wroughtnaut", "umvuthi", "naga", "ignis", "monstrosity", "ender_guardian", "harbinger", "leviathan",
+  "remnant", "maledictus", "scylla", "eye_of_the_storm", "lifestealer", "nightmare_stalker",
+]
+lunar_events = [
+  "moon_watch", "blood_moon", "blood_moon_hunt", "super_blood_moon", "harvest_moon", "super_harvest_moon",
+  "blue_moon", "super_blue_moon", "super_moon",
+]
+collections = [
+  "start", "discs_classic", "discs_rare", "discs_aether", "discs_twilight", "discs_cataclysm", "discs_quark",
+  "discs_misc", "artifacts_movement", "artifacts_combat", "artifacts_utility", "artifacts_rare", "unique_fire",
+  "unique_storm", "unique_frost", "unique_soul", "trims_all", "trims_more", "trims_every", "cats", "wolves",
+  "potions", "fish_world", "wildlife_photos", "unique_hive", "unique_stars", "unique_sea", "unique_shadow",
+  "unique_odd", "enderman_hoods",
+]
+supply_runs = [
+  "depot", "bread", "kitchen", "lumber", "iron", "monster_parts", "gold", "nether_goods", "diamonds", "end_goods",
+  "ambrosium", "twilight", "sculk", "create_parts", "fish", "vineyard",
+]
+common_works = [
+  "works", "casings", "titanium", "meals", "holystone", "echo_logs",
+]
+
+# Quests taken out of the book on purpose, each with the reason: "chapter:key" = "why".
+[removed]

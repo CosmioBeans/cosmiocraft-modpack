@@ -32,6 +32,7 @@ text = [
   "",
   "Las misiones se marcan solas al hacer lo que piden. Luego, cada recompensa se reclama con un clic.",
   "El progreso se comparte con el grupo, y cada jugador reclama sus propias recompensas.",
+  "La travesía, el capítulo siguiente, es una sola línea a través de todo, para saber qué viene después.",
   "Los capítulos de \"Siempre hay algo que hacer\" vuelven una y otra vez.",
 ]
 check = "Leído"
@@ -82,7 +83,7 @@ text = [
 [quest.welcome.emotes]
 title = "Saludar con la mano"
 text = [
-  "El menú de emotes de Emotecraft hace emotes visibles para todos los que están cerca. Su tecla está en Opciones > Controles.",
+  "El menú de emotes de Emotecraft hace emotes visibles para todos los que están cerca. Se abre con Alt+P.",
   "La misión se completa cuando un emote de Emotecraft se hace con otro jugador a menos de 16 bloques.",
   "Los emotes de Quark, tras un botón en la pantalla del chat, son un extra y no cuentan acá.",
 ]
@@ -108,6 +109,155 @@ text = [
   "Poner el encantamiento Veinmine en un pico: sale de la mesa de encantamientos, de los bibliotecarios o del botín.",
   "Después, romper una mena rompe toda la veta.",
 ]
+
+[chapter.voyage]
+title = "La travesía"
+subtitle = "Las grandes metas del pack en una línea, cada una con el capítulo que la enseña"
+
+[quest.voyage.start]
+title = "La travesía"
+text = [
+  "Una sola línea a través de todo el pack, del primer árbol al último mundo del atlas.",
+  "Cada paso señala una misión de otro capítulo. La línea bajo el título del paso nombra ese capítulo, que enseña cómo se hace.",
+  "Un paso se marca solo cuando su misión está hecha, también si se hizo hace mucho.",
+  "Los pasos al costado de la línea son mundos y obras aparte, en cualquier orden.",
+]
+
+[quest.voyage.first_tree]
+title = "El primer árbol"
+text = "Troncos, tablones y una mesa de trabajo. Todo lo que sigue empieza en ella."
+
+[quest.voyage.iron]
+title = "Hierro en mano"
+text = "Un pico de hierro abre el camino al oro, la redstone, los diamantes y las primeras máquinas."
+
+[quest.voyage.meal]
+title = "Una comida caliente"
+text = "Una olla sobre el fuego da comidas que alcanzan para una larga caminata."
+
+[quest.voyage.pack]
+title = "Una mochila para el camino"
+text = "Una mochila es un segundo inventario. Sus mejoras recogen, alimentan y fabrican durante el viaje."
+
+[quest.voyage.diamonds]
+title = "Equipo de diamante"
+text = "Los diamantes están muy por debajo del nivel del mar. Una pieza de armadura basta para este paso, y un conjunto entero facilita los siguientes."
+
+[quest.voyage.waystone]
+title = "El camino a casa"
+text = "Hay waystones en muchas aldeas. Desde cualquiera de ellas, toda otra ya activada queda a un paso."
+
+[quest.voyage.copper_halls]
+title = "Salas de cobre"
+text = "Las cámaras de desafío son la primera gran mazmorra de la línea: salas de cobre bajo tierra, llenas de generadores de desafío."
+
+[quest.voyage.nether]
+title = "Por el primer portal"
+text = "Un marco de obsidiana encendido lleva al Nether. Los pasos siguientes se hacen con lo que hay allí."
+
+[quest.voyage.blaze]
+title = "El fuego de los blazes"
+text = "Los blazes viven en las fortalezas del Nether. Sus varas sirven para los ojos de ender, y un blaze calienta las mezcladoras de Create."
+
+[quest.voyage.rotation]
+title = "Cosas que giran"
+text = "Las máquinas de Create funcionan con rotación, y todas empiezan con la aleación de andesita."
+
+[quest.voyage.brass]
+title = "Latón"
+text = "Cobre y zinc, mezclados con calor. Un cohete es un artefacto animado de Create, así que el camino a la Luna pasa por un taller."
+
+[quest.voyage.dragon]
+title = "El dragón"
+text = "El portal del End está en una fortaleza. En la isla del otro lado caen primero los cristales de las torres y después el dragón."
+
+[quest.voyage.wings]
+title = "Alas"
+text = "Un barco del End lleva unos élitros, la forma más rápida de cruzar un mundo."
+
+[quest.voyage.wither]
+title = "Tres calaveras"
+text = "Tres calaveras de esqueleto del Wither sobre un marco de arena de almas invocan al Wither, que deja una estrella."
+
+[quest.voyage.beacon]
+title = "Una luz sobre la base"
+text = "La estrella del Wither se convierte en un faro sobre la base."
+
+[quest.voyage.telescope]
+title = "Una mirada al cielo"
+text = "Un telescopio toma lecturas del cielo nocturno en papel. Con ellas se llena el atlas que guía a un cohete."
+
+[quest.voyage.suit]
+title = "Un traje para el vacío"
+text = "Donde no hay aire, un jugador sin traje espacial se asfixia. El traje va antes que el cohete."
+
+[quest.voyage.liftoff]
+title = "Lejos del suelo"
+text = "Controles, propulsores, combustible y el atlas: el cohete se arma en su estación."
+
+[quest.voyage.moon]
+title = "La Luna"
+text = "Poca gravedad, nada de aire y zafiro lunar en las cuevas."
+
+[quest.voyage.mars]
+title = "Marte"
+text = "Marte necesita 5 de ciencia en el atlas. El polvo pasa sobre sus tierras, y el resplandor de su sol bajo es azul."
+
+[quest.voyage.venus]
+title = "Venus"
+text = "Venus necesita 6 de ciencia en el atlas. Su aire es denso y abrasador, y sus nubes nunca se abren."
+
+[quest.voyage.mercury]
+title = "Mercurio"
+text = "Mercurio necesita 6 de ciencia en el atlas. Es abrasador de día y helado de noche, y su sol se ve más del doble de ancho que desde la Tierra."
+
+[quest.voyage.last_world]
+title = "El último mundo"
+text = [
+  "Un aterrizaje en cada mundo del atlas.",
+  "La línea termina acá. Los capítulos de \"Siempre hay algo que hacer\" no tienen final.",
+]
+
+[quest.voyage.hive]
+title = "Un mundo de miel"
+text = "Una perla de ender lanzada a una colmena cae en un mundo de panales. Su reina comercia con quien le lleve lo que le gusta."
+
+[quest.voyage.dusk]
+title = "El bosque sin fin"
+text = "Un mundo que es un solo bosque, donde nunca es del todo de día ni de noche."
+
+[quest.voyage.last_castle]
+title = "El último castillo"
+text = "Un jefe tras otro abre los caminos del bosque, hasta la meseta con el último castillo."
+
+[quest.voyage.deep]
+title = "Bajo la ciudad antigua"
+text = "El corazón del warden abre el portal en medio de una ciudad antigua."
+
+[quest.voyage.sunless]
+title = "La tierra sin sol"
+text = "El Undergarden está debajo de la superficie. El Guardián Olvidado vigila en sus catacumbas."
+
+[quest.voyage.sky]
+title = "Islas en el cielo"
+text = "Un marco de piedra luminosa con agua adentro lleva arriba, al Aether."
+
+[quest.voyage.sun]
+title = "La tercera mazmorra"
+text = "Bronce, plata, oro: el Espíritu del Sol espera en la tercera de las mazmorras del Aether."
+
+[quest.voyage.rails]
+title = "Vías por todo el mapa"
+text = "Vías, una estación y un tren unen una base con otra."
+
+[quest.voyage.network]
+title = "Todo en una ventana"
+text = "Una red de almacenamiento muestra todo lo que guarda en una sola ventana, con un buscador."
+
+[quest.voyage.champions]
+title = "Los jefes más difíciles"
+text = "Los ocho jefes de L_Ender's Cataclysm, cada uno en un lugar propio."
+
 
 [chapter.stone_age]
 title = "Primeros días"

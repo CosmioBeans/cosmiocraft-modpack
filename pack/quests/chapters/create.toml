@@ -484,6 +484,7 @@ give = "create_connected:empty_fan_catalyst*1"
 [[quest]]
 key = "central_kitchen"
 title = "Central Kitchen"
+icon = "create:mechanical_mixer"
 needs = ["farming_food:cooking_pot", "farming_food:cutting_board", "arm"]
 mods = ["create-central-kitchen"]
 text = [

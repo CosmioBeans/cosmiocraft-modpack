@@ -155,6 +155,7 @@ loot_title = "Forgotten Books"
 [[quest]]
 key = "bridges"
 title = "Over the River"
+icon = "minecraft:oak_fence"
 needs = "explorers_compass"
 mods = ["yungs-bridges", "yungs-extras"]
 text = [

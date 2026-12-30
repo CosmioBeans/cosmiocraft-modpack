@@ -20,11 +20,13 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
   JSON file is written again with two spaces per level, so its spacing can change; its values don't.
   --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
   settings in options.txt stay.
+- config/ftbquests/quests/: the quest book, built from pack/quests by tools/build-quests.py; replaced completely.
 - cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
 
 The pack is --pack, else COSMIOCRAFT_PACK, else the repository this mods folder is in. The game's own folders
 (saves, screenshots, logs) stay as they are.
 """
+import importlib.util
 import json
 import os
 import re
@@ -284,6 +286,19 @@ def write_settings(settings, at_low):
           + (f", {len(low)} for Low graphics" if at_low else ""))
 
 
+def write_quests(pack):
+    tools = os.path.join(pack, "tools")
+    sys.path.insert(0, tools)
+    spec = importlib.util.spec_from_file_location("build_quests", os.path.join(tools, "build-quests.py"))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    book, problems = build.load_book(os.path.join(pack, "pack", "quests"))
+    if problems:
+        sys.exit("pack/quests/ has problems: python tools/build-quests.py --check lists them")
+    build.write_book(book, os.path.join(RUN, "config", "ftbquests", "quests"))
+    print(f"quest book: {len(book.chapters)} chapters")
+
+
 def main():
     options = parse_args()
     pack = options["pack"]
@@ -305,6 +320,7 @@ def main():
     write_pack_files(pack, mods, chosen)
     write_options(load("keybinds.json"))
     write_settings(load("settings.json"), options["low"])
+    write_quests(pack)
     target = os.path.join(RUN, "cosmiocraft-dev-steps.txt")
     if options["steps"]:
         shutil.copyfile(options["steps"], target)

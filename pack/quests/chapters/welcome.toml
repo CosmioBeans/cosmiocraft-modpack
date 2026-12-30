@@ -6,7 +6,10 @@ mods = ["ftb-quests", "ftb-library"]
 
 [[quest]]
 key = "welcome"
+x = 0
+y = 0
 title = "Welcome to CosmioCraft"
+icon = "ftbquests:book"
 subtitle = "First things first"
 shape = "gear"
 size = 1.5
@@ -16,6 +19,7 @@ text = [
   "",
   "Quests tick off by themselves once the thing is done. Then a click on each reward claims it.",
   "Progress is shared with the party, and rewards are claimed by each player.",
+  "The Voyage, the next chapter, is one line through all of it, for whoever wonders what comes next.",
   "The chapters under \"Always Something to Do\" come back again and again.",
 ]
 check = "I've read this"
@@ -24,7 +28,10 @@ xp_levels = 3
 
 [[quest]]
 key = "party"
+x = 2
+y = -2.25
 title = "Joining a Party"
+icon = "minecraft:cake"
 needs = "welcome"
 mods = ["ftb-teams", "open-parties-and-claims"]
 text = [
@@ -36,6 +43,8 @@ give = "minecraft:cake"
 
 [[quest]]
 key = "claim"
+x = 3.25
+y = -2.25
 title = "Claiming the Base"
 needs = "party"
 mods = ["open-parties-and-claims"]
@@ -48,7 +57,10 @@ give = "minecraft:campfire"
 
 [[quest]]
 key = "map"
+x = -2
+y = -2.25
 title = "Finding the Way"
+icon = "minecraft:compass"
 needs = "welcome"
 mods = ["xaeros-minimap", "xaeros-world-map"]
 text = [
@@ -60,7 +72,10 @@ give = "minecraft:spyglass"
 
 [[quest]]
 key = "look_it_up"
+x = -2
+y = -0.75
 title = "Looking It Up"
+icon = "minecraft:book"
 needs = "welcome"
 mods = ["emi", "jade", "appleskin", "simply-tooltips", "enchantment-descriptions", "polymorph"]
 text = [
@@ -74,6 +89,8 @@ give = "minecraft:book*3"
 
 [[quest]]
 key = "talk"
+x = -2
+y = 0.75
 title = "Saying Hello"
 needs = "welcome"
 mods = ["simple-voice-chat", "ping-wheel", "emojiful", "quark"]
@@ -89,11 +106,13 @@ give = "minecraft:cookie*8"
 
 [[quest]]
 key = "emotes"
+x = -2
+y = 2.25
 title = "Waving Hello"
 needs = "welcome"
 mods = ["emotecraft"]
 text = [
-  "Emotecraft's emote wheel plays emotes everyone nearby can see. Its key is in Options > Controls.",
+  "Emotecraft's emote wheel plays emotes everyone nearby can see. Alt+P opens it.",
   "The quest ticks off when an Emotecraft emote plays with another player within 16 blocks.",
   "Quark's emotes, behind a button on the chat screen, are extra and don't count here.",
 ]
@@ -102,7 +121,10 @@ give = "minecraft:firework_rocket*4"
 
 [[quest]]
 key = "carry"
+x = 2
+y = -0.75
 title = "Carry On"
+icon = "minecraft:chest"
 needs = "welcome"
 mods = ["carry-on"]
 text = [
@@ -114,6 +136,8 @@ give = "minecraft:lead*2"
 
 [[quest]]
 key = "timber"
+x = 2
+y = 0.75
 title = "Timber"
 needs = "welcome"
 mods = ["fallingtree"]
@@ -126,6 +150,8 @@ give = "minecraft:iron_axe"
 
 [[quest]]
 key = "veinmine"
+x = 2
+y = 2.25
 title = "Vein Mining"
 needs = "welcome"
 mods = ["veinminer", "veinminer-enchantment"]

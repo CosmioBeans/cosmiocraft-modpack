@@ -6,6 +6,7 @@ xp = 150
 [[quest]]
 key = "start"
 title = "Collector"
+icon = "minecraft:bundle"
 needs = "welcome:welcome"
 shape = "gear"
 text = [

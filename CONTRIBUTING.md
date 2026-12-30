@@ -67,7 +67,7 @@ What has gone wrong, and what catches it now:
 | A quest for an item that drops only with a certain tool, without a word about the tool | `tools/check-quests.py`; `pack/quests/tool-drops.toml` |
 | A broken quest book: a loop, a duplicate key, a bad reward, a text for a quest that is gone | `tools/build-quests.py --check` |
 | Two chapters with one picture in the quest book's list, or a chapter that needs one listed below it in its group | `tools/build-quests.py --check` |
-| A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
+| A renamed chapter or quest key, which starts players' progress on it over | `tools/build-quests.py --check`, against the keys that releases had (`pack/quests/released-keys.toml`); a quest removed on purpose is named there under `[removed]` |
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | Two parts of the HUD in one place: a line of chat on the armor, one mod's display on another's | `tools/check-hud.py`, with the log of a test game; accepted in `pack/hud.json` |
 | A part of the HUD against the window's edge, nearer to it than the minimap stands | `tools/check-hud.py`, with the log of a test game; accepted under `edge` in `pack/hud.json` |
@@ -561,12 +561,14 @@ ones, which go in with a change of their own.
 2. Add the release to [docs/changes.md](docs/changes.md) under The Pack, as `### Pack x.y.z (YYYY-MM-DD)` with one line
    for each change and its link reference at the end ([Guides](#guides)), and run `python tools/make-docs.py`, which
    puts that section on the front page. `tools/build-release.py` refuses a version without it.
-3. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
-4. The release workflow runs every check but the app's on macOS, builds the zip, the tar.gz and `SHA256SUMS`, and
+3. Run `python tools/build-quests.py --keep-keys`, which adds the keys of the release's new quests to
+   `pack/quests/released-keys.toml`. `tools/build-release.py` refuses a version without them.
+4. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
+5. The release workflow runs every check but the app's on macOS, builds the zip, the tar.gz and `SHA256SUMS`, and
    publishes them as the GitHub release with the changelog section as its notes. A pack release publishes no app,
    and its run would wait for as long as GitHub has no macOS runner free; the push to `main` runs the app's checks
    on all three systems.
-5. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
+6. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
    checks, signs and publishes it ([Signed Releases](#signed-releases)).
 
 The app has its own versions:

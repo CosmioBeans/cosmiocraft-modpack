@@ -1,0 +1,402 @@
+# The main line: steps that only point to a quest of another chapter ("points", docs/quests.md) and tick themselves off
+# with it. The first 24 are one path that winds down the page in rows of four, which the book shows whole beside its
+# open chapter list; the rest stand between the rows. The game shows the taught chapter's title under each step, in
+# every language that has it.
+
+title = "The Voyage"
+subtitle = "The large goals of the pack in one line, each with the chapter that teaches it"
+icon = "minecraft:filled_map"
+
+[[quest]]
+key = "start"
+title = "The Voyage"
+points = "welcome:welcome"
+icon = "minecraft:filled_map"
+shape = "gear"
+size = 1.3
+x = 0
+y = 0
+text = [
+  "One line through the whole pack, from the first tree to the last world in the atlas.",
+  "Each step points to a quest of another chapter. The line under the step's title names that chapter, which teaches how it is done.",
+  "A step ticks itself off once its quest is done, also one that was done long ago.",
+  "The steps beside the line are worlds and works of their own, in any order.",
+]
+
+[[quest]]
+key = "first_tree"
+title = "The First Tree"
+needs = "start"
+points = "stone_age:wood"
+icon = "minecraft:oak_sapling"
+size = 1.1
+x = 1.75
+y = 0
+text = "Logs, planks and a crafting table. Everything after this starts on one."
+
+[[quest]]
+key = "iron"
+title = "Iron in Hand"
+needs = "first_tree"
+points = "stone_age:iron_tools"
+icon = "minecraft:iron_pickaxe"
+size = 1.1
+x = 3.5
+y = 0
+text = "An iron pickaxe opens the way to gold, redstone, diamonds and the first machines."
+
+[[quest]]
+key = "meal"
+title = "A Warm Meal"
+needs = "iron"
+points = "farming_food:nourishing"
+icon = "farmersdelight:cooking_pot"
+size = 1.1
+x = 5.25
+y = 0
+text = "A cooking pot over a fire makes meals that last for a long walk."
+
+[[quest]]
+key = "pack"
+title = "A Bag for the Road"
+needs = "meal"
+points = "storage_travel:backpack"
+icon = "sophisticatedbackpacks:backpack"
+size = 1.1
+x = 5.25
+y = 1.6
+text = "A backpack is a second inventory. Its upgrades pick up, feed and craft on the way."
+
+[[quest]]
+key = "diamonds"
+title = "Diamond Gear"
+needs = "pack"
+points = "stone_age:diamond_gear"
+icon = "minecraft:diamond_chestplate"
+size = 1.1
+x = 3.5
+y = 1.6
+text = "Diamonds lie far below sea level. One piece of armor is enough for this step, and a full set makes the next ones easier."
+
+[[quest]]
+key = "waystone"
+title = "The Way Home"
+needs = "diamonds"
+points = "storage_travel:waystone"
+icon = "waystones:waystone"
+size = 1.1
+x = 1.75
+y = 1.6
+text = "Waystones stand in many villages. From any of them, every other one that has been activated is one step away."
+
+[[quest]]
+key = "copper_halls"
+title = "Halls of Copper"
+needs = "waystone"
+points = "dungeons:trial_chambers"
+icon = "minecraft:trial_key"
+size = 1.1
+x = 0
+y = 1.6
+text = "The trial chambers are the first large dungeon of the line: copper halls underground, full of trial spawners."
+
+[[quest]]
+key = "nether"
+title = "Through the First Portal"
+needs = "copper_halls"
+points = "nether:enter"
+icon = "minecraft:obsidian"
+size = 1.1
+x = 0
+y = 3.2
+text = "An obsidian frame, once lit, leads to the Nether. The next steps are made of what it holds."
+
+[[quest]]
+key = "blaze"
+title = "The Fire of the Blazes"
+needs = "nether"
+points = "nether:blaze_rod"
+icon = "minecraft:blaze_rod"
+size = 1.1
+x = 1.75
+y = 3.2
+text = "The blazes live in the Nether's fortresses. Their rods go into eyes of ender, and a blaze itself heats Create's mixers."
+
+[[quest]]
+key = "rotation"
+title = "Things That Turn"
+needs = "blaze"
+points = "create:andesite_alloy"
+icon = "create:large_cogwheel"
+size = 1.1
+x = 3.5
+y = 3.2
+text = "Create's machines run on rotation, and all of them begin with andesite alloy."
+
+[[quest]]
+key = "brass"
+title = "Brass"
+needs = "rotation"
+points = "create:brass"
+icon = "create:brass_ingot"
+size = 1.1
+x = 5.25
+y = 3.2
+text = "Copper and zinc, mixed over heat. A rocket is one of Create's contraptions, so the way to the Moon leads through a workshop."
+
+[[quest]]
+key = "dragon"
+title = "The Dragon"
+needs = "brass"
+points = "the_end:dragon"
+icon = "minecraft:dragon_head"
+size = 1.1
+x = 5.25
+y = 4.8
+text = "The End's portal stands in a stronghold. On the island behind it, the crystals on the towers come down first, then the dragon."
+
+[[quest]]
+key = "wings"
+title = "Wings"
+needs = "dragon"
+points = "the_end:elytra"
+icon = "minecraft:elytra"
+size = 1.1
+x = 3.5
+y = 4.8
+text = "An End ship carries an elytra, the fastest way to cross a world."
+
+[[quest]]
+key = "wither"
+title = "Three Skulls"
+needs = "wings"
+points = "nether:kill_wither"
+icon = "minecraft:nether_star"
+size = 1.1
+x = 1.75
+y = 4.8
+text = "Three wither skeleton skulls on a frame of soul sand call the Wither. It leaves a star behind."
+
+[[quest]]
+key = "beacon"
+title = "A Light Over Home"
+needs = "wither"
+points = "nether:beacon"
+icon = "minecraft:beacon"
+size = 1.1
+x = 0
+y = 4.8
+text = "The Wither's star becomes a beacon over the base."
+
+[[quest]]
+key = "telescope"
+title = "A Look at the Sky"
+needs = "beacon"
+points = "space:telescope"
+icon = "northstar:telescope"
+size = 1.1
+x = 0
+y = 6.4
+text = "A telescope takes readings of the night sky on paper. They fill the atlas that a rocket finds its way with."
+
+[[quest]]
+key = "suit"
+title = "Dressed for No Air"
+needs = "telescope"
+points = "space:suit"
+icon = "northstar:iron_space_suit_helmet"
+size = 1.1
+x = 1.75
+y = 6.4
+text = "Where there is no air, a player without a space suit suffocates. The suit comes before the rocket."
+
+[[quest]]
+key = "liftoff"
+title = "Off the Ground"
+needs = "suit"
+points = "space:launch"
+icon = "northstar:rocket_station"
+size = 1.1
+x = 3.5
+y = 6.4
+text = "Controls, thrusters, fuel and the atlas: the rocket is put together at its station."
+
+[[quest]]
+key = "moon"
+title = "The Moon"
+needs = "liftoff"
+points = "space:moon"
+icon = "northstar:lunar_sapphire_shard"
+size = 1.1
+x = 5.25
+y = 6.4
+text = "Low gravity, no air, and lunar sapphire in the caves."
+
+[[quest]]
+key = "mars"
+title = "Mars"
+needs = "moon"
+points = "space:mars"
+icon = "northstar:mars_soil"
+size = 1.1
+x = 5.25
+y = 8
+text = "Mars needs 5 science in the atlas. Dust drifts over its land, and the glow around its low sun is blue."
+
+[[quest]]
+key = "venus"
+title = "Venus"
+needs = "mars"
+points = "space:venus"
+icon = "minecraft:yellow_stained_glass"
+size = 1.1
+x = 3.5
+y = 8
+text = "Venus needs 6 science in the atlas. Its air is dense and searing, and its clouds never open."
+
+[[quest]]
+key = "mercury"
+title = "Mercury"
+needs = "venus"
+points = "space:mercury"
+icon = "minecraft:sunflower"
+size = 1.1
+x = 1.75
+y = 8
+text = "Mercury needs 6 science in the atlas. It is scorching by day and frozen by night, and its sun is more than twice as wide as from Earth."
+
+[[quest]]
+key = "last_world"
+title = "The Last World"
+needs = "mercury"
+points = "space:grand_tour"
+icon = "minecraft:recovery_compass"
+shape = "gear"
+size = 1.3
+x = 0
+y = 8
+text = [
+  "A landing on every world in the atlas.",
+  "The line ends here. The chapters under \"Always Something to Do\" have no end.",
+]
+xp_levels = 30
+
+[[quest]]
+key = "hive"
+title = "A World of Honey"
+needs = "meal"
+points = "bumblezone:queen"
+icon = "minecraft:honeycomb"
+shape = "square"
+size = 0.9
+x = 4.375
+y = 0.8
+text = "An ender pearl thrown at a beehive lands in a world of honeycomb. Its queen trades with anyone who brings what she likes."
+
+[[quest]]
+key = "dusk"
+title = "The Endless Forest"
+needs = "diamonds"
+points = "twilight_forest:enter"
+icon = "twilightforest:twilight_oak_sapling"
+shape = "square"
+size = 0.9
+x = 2.625
+y = 0.8
+text = "A world that is one forest, where it is never quite day or night."
+
+[[quest]]
+key = "last_castle"
+title = "The Last Castle"
+needs = "dusk"
+points = "twilight_forest:plateau"
+icon = "twilightforest:castle_brick"
+shape = "square"
+size = 0.9
+x = 2.625
+y = 2.4
+text = "One boss after another opens the forest's paths, up to the plateau with the last castle."
+
+[[quest]]
+key = "deep"
+title = "Under the Ancient City"
+needs = "copper_halls"
+points = "otherside:enter"
+icon = "deeperdarker:heart_of_the_deep"
+shape = "square"
+size = 0.9
+x = 0.875
+y = 0.8
+text = "The warden's heart opens the portal in the middle of an ancient city."
+
+[[quest]]
+key = "sunless"
+title = "The Sunless Land"
+needs = "nether"
+points = "undergarden:guardian"
+icon = "undergarden:catalyst"
+shape = "square"
+size = 0.9
+x = 0.875
+y = 2.4
+text = "The Undergarden lies below the Overworld. The Forgotten Guardian stands watch in its catacombs."
+
+[[quest]]
+key = "sky"
+title = "Islands in the Sky"
+needs = "nether"
+points = "aether:enter"
+icon = "aether:blue_aercloud"
+shape = "square"
+size = 0.9
+x = 0.875
+y = 4
+text = "A frame of glowstone with water poured into it leads up to the Aether."
+
+[[quest]]
+key = "sun"
+title = "The Third Dungeon"
+needs = "sky"
+points = "aether:gold_dungeon"
+icon = "aether:gold_dungeon_key"
+shape = "square"
+size = 0.9
+x = 2.625
+y = 4
+text = "Bronze, silver, gold: the Sun Spirit waits in the third of the Aether's dungeons."
+
+[[quest]]
+key = "rails"
+title = "Rails Across the Land"
+needs = "brass"
+points = "create:train"
+icon = "create:track"
+shape = "square"
+size = 0.9
+x = 4.375
+y = 4
+text = "Tracks, a station and a train join one base with the next."
+
+[[quest]]
+key = "network"
+title = "Everything in One Window"
+needs = "brass"
+points = "applied_energistics:first_network"
+icon = "ae2:drive"
+shape = "square"
+size = 0.9
+x = 4.375
+y = 2.4
+text = "A storage network shows everything it holds in one window, with a search."
+
+[[quest]]
+key = "champions"
+title = "The Hardest Bosses"
+needs = "wings"
+points = "cataclysm:all_bosses"
+icon = "cataclysm:ignitium_ingot"
+shape = "square"
+size = 0.9
+x = 4.375
+y = 5.6
+text = "The eight bosses of L_Ender's Cataclysm, each in a place of its own."

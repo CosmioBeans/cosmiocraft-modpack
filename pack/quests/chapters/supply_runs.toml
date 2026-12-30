@@ -6,6 +6,7 @@ xp = 100
 [[quest]]
 key = "depot"
 title = "The Supply Depot"
+icon = "minecraft:barrel"
 needs = "welcome:welcome"
 shape = "gear"
 text = [

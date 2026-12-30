@@ -15,6 +15,7 @@ give = ["minecraft:red_dye*4", "minecraft:blue_dye*4"]
 [[quest]]
 key = "painting"
 title = "Masterpiece"
+icon = "minecraft:painting"
 needs = "paint_kit"
 text = "A painting, hung on a wall. Canvases also come long, tall and large."
 check = "I painted a picture"
@@ -151,6 +152,7 @@ give = "etched:blank_music_disc"
 [[quest]]
 key = "show"
 title = "Opening Night"
+icon = "immersive_melodies:trumpet"
 needs = ["painting", "frame", "band", "own_record"]
 shape = "hexagon"
 text = "Paintings and photos on the walls, a band and a record of the party's own: time for a show."

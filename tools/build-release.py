@@ -604,6 +604,15 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     book, problems = quests.load_book(os.path.join(ROOT, "pack", "quests"))
     if problems:
         sys.exit("pack/quests/ has problems (run tools/build-quests.py --check):\n  " + "\n  ".join(problems))
+    keys = quests.book_keys(book)
+    released, removed = quests.read_released()
+    lost = quests.lost_keys(keys, released, removed)
+    if lost:
+        sys.exit("pack/quests/ has lost keys that a release had:\n  " + "\n  ".join(lost))
+    unkept = quests.unkept_keys(keys, released)
+    if version != "dev" and unkept:
+        sys.exit(f"pack/quests/released-keys.toml lacks {len(unkept)} of the book's keys, such as {unkept[0]}. Run "
+                 f"tools/build-quests.py --keep-keys and commit the file first.")
     qdir = os.path.join(stage, "quests")
     quests.write_book(book, qdir)
     for dirpath, _, names in os.walk(qdir):

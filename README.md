@@ -62,9 +62,9 @@ The [server guide](docs/server.md) covers each of these.
 
 - **[Mods](docs/mods.md)**: the full list with versions and licenses, generated from [`pack/mods.json`](pack/mods.json).
 - **[Keys](docs/keys.md)**: the key layout, generated from [`pack/keybinds.json`](pack/keybinds.json).
-- **[Quest Book](docs/quests.md)**: FTB Quests, 39 chapters in seven groups, from the first night to space travel,
-  boss rematches and Common Works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
-  and land claims.
+- **[Quest Book](docs/quests.md)**: FTB Quests, 41 chapters in seven groups, from the first night to space travel,
+  boss rematches and Common Works, goals the whole server shares. One chapter, The Voyage, leads through all of it in
+  one line. Members of a party (FTB Teams) share quest progress and land claims.
 - **[Music](docs/music.md)**: six space ambient tracks by Stellardrone under CC BY 4.0, in the menus, in the Overworld
   and in space, each with a music disc; generated from [`pack/music.json`](pack/music.json).
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.

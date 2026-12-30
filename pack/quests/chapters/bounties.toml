@@ -8,6 +8,7 @@ xp = 100
 [[quest]]
 key = "board"
 title = "The Hunting List"
+icon = "minecraft:iron_sword"
 needs = "welcome:welcome"
 shape = "gear"
 text = [

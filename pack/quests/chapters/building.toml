@@ -104,6 +104,7 @@ give = "minecraft:book*6"
 [[quest]]
 key = "home"
 title = "Home Sweet Home"
+icon = "minecraft:red_bed"
 needs = ["lanterns", "scaffolding", "copper", "kitchen"]
 shape = "hexagon"
 size = 1.25

@@ -11,7 +11,7 @@ xp = 50
 [[group]]
 key = "start"
 title = "Getting Started"
-chapters = ["welcome"]
+chapters = ["welcome", "voyage"]
 
 [[group]]
 key = "survival"

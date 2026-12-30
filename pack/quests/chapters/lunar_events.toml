@@ -7,6 +7,7 @@ mods = ["enhanced-celestials-2-core", "enhanced-celestials-2-default-lunar-event
 [[quest]]
 key = "moon_watch"
 title = "Moon Watch"
+icon = "minecraft:clock"
 needs = "welcome:welcome"
 shape = "gear"
 text = [

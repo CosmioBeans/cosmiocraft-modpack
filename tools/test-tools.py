@@ -10,7 +10,8 @@ They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, w
 keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that the
 app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the app's
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
-tools/sign-release.py compares a release with a build, what tools/check-keys.py makes of a game's key list, and
+tools/sign-release.py compares a release with a build, the quest keys that releases had, the colors
+the app and the game's menus share, what tools/check-keys.py makes of a game's key list, and
 what tools/check-hud.py makes of a game's measurements of the HUD and tools/check-windows.py of its
 measurements of the windows, the pictures tools/draw-brand.py draws for the quest book, and the form of the short
 changelog, docs/changes.md, with its block in README.md.
@@ -180,6 +181,142 @@ class ReleaseChecks(unittest.TestCase):
         # The same name in two folders is fine.
         mods = change(base_mods(), "tacz-extra-guns", filename="complementary-1.0.zip")
         self.assertEqual(pack_problems(mods), [])
+
+
+class ReleasedQuestKeys(unittest.TestCase):
+    """build-quests.py's list of the quest keys that releases had, and what it says of one that is gone."""
+    RELEASED = {"start": ["wood", "stone"], "space": ["moon"]}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.quests = load_module("build_quests", "build-quests.py")
+
+    def lost(self, keys, removed=None):
+        return self.quests.lost_keys(keys, self.RELEASED, removed or {})
+
+    def test_new_quests_and_a_new_order_lose_nothing(self):
+        self.assertEqual([], self.lost({"space": ["moon", "mars"], "start": ["stone", "coal", "wood"], "new": ["one"]}))
+
+    def test_a_renamed_quest_is_found(self):
+        lines = self.lost({"start": ["wood", "stone_tools"], "space": ["moon"]})
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("start:stone is gone", lines[0])
+
+    def test_a_quest_moved_to_another_chapter_is_found(self):
+        lines = self.lost({"start": ["wood"], "space": ["moon", "stone"]})
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("start:stone is gone", lines[0])
+
+    def test_a_renamed_chapter_is_one_line(self):
+        lines = self.lost({"beginning": ["wood", "stone"], "space": ["moon"]})
+        self.assertEqual(1, len(lines), lines)
+        self.assertIn("chapter start is gone", lines[0])
+
+    def test_a_quest_removed_on_purpose(self):
+        keys = {"start": ["wood"], "space": ["moon"]}
+        self.assertEqual([], self.lost(keys, {"start:stone": "its mod left the pack"}))
+        self.assertIn("without a reason", self.lost(keys, {"start:stone": " "})[0])
+        self.assertIn("the book has it", self.lost({**keys, "start": ["wood", "stone"]}, {"start:stone": "gone"})[0])
+        self.assertIn("no release had it", self.lost({**keys, "start": ["wood", "stone"]}, {"start:clay": "gone"})[0])
+
+    def test_the_list_keeps_what_it_has_and_adds_the_new(self):
+        keys = {"start": ["stone", "coal"], "new": ["one"]}
+        removed = {"start:wood": 'its "mod" left the pack'}
+        self.assertEqual(["start:coal", "new:one"], self.quests.unkept_keys(keys, self.RELEASED))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "released-keys.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.quests.released_text(keys, self.RELEASED, removed))
+            released, kept = self.quests.read_released(path)
+        self.assertEqual({"start": ["wood", "stone", "coal"], "space": ["moon"], "new": ["one"]}, released)
+        self.assertEqual(removed, kept)
+
+    def test_a_step_waits_for_its_quest(self):
+        """A step's task counts from the first tick on, so only strict progression keeps it from looking done."""
+        book, _ = self.quests.load_book(os.path.join(ROOT, "pack", "quests"))
+        steps = [q for q in book.quests() if q.target]
+        self.assertGreater(len(steps), 30)
+        with tempfile.TemporaryDirectory() as folder:
+            out = os.path.join(folder, "quests")
+            self.quests.write_book(book, out)
+            with open(os.path.join(out, "chapters", "voyage.snbt"), encoding="utf-8") as f:
+                text = f.read()
+        self.assertEqual(len(steps), text.count('progression_mode: "linear"'))
+        self.assertEqual(len(steps), text.count('stat: "minecraft:play_time"'))
+
+    def test_the_weeks_quests_come_from_chapters_of_the_book(self):
+        """The server mod picks them by chapter key and makes the ids itself (WeekPicks.java, WeekPicksTest.java)."""
+        java = os.path.join(ROOT, "mods", "cosmiocraft_server", "src", "%s", "java", "io", "github", "cosmiobeans",
+                            "cosmiocraft_server", "world", "%s.java")
+        with open(java % ("main", "WeekPicks"), encoding="utf-8") as f:
+            kinds = re.findall(r'^        [A-Z]+\((".*")\)[,;]$', f.read(), re.MULTILINE)
+        keys = re.findall(r'"(\w+)"', " ".join(kinds))
+        self.assertEqual(3, len(kinds))
+        with open(java % ("test", "WeekPicksTest"), encoding="utf-8") as f:
+            ids = dict(re.findall(r'"([a-z_]+)", "([0-9A-F]{16})"', f.read()))
+        self.assertEqual({key: self.quests.hexid(self.quests.stable_id("chapter", key)) for key in keys}, ids)
+        book, _ = self.quests.load_book(os.path.join(ROOT, "pack", "quests"))
+        repeatable = {chapter.key for chapter in book.chapters if any(q.repeat for q in chapter.quests)}
+        self.assertLessEqual(set(keys), repeatable)
+
+    def test_the_front_page_counts_the_chapters(self):
+        book, _ = self.quests.load_book(os.path.join(ROOT, "pack", "quests"))
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            count = re.search(r"FTB Quests, (\d+) chapters in (\w+) groups", f.read())
+        self.assertEqual((str(len(book.chapters)), "seven"), count.groups())
+        self.assertEqual(7, len(book.groups))
+
+    def test_the_real_book_has_every_released_key(self):
+        book, problems = self.quests.load_book(os.path.join(ROOT, "pack", "quests"))
+        self.assertEqual([], list(problems))
+        released, removed = self.quests.read_released()
+        self.assertGreater(sum(len(keys) for keys in released.values()), 1000)
+        self.assertEqual([], self.quests.lost_keys(self.quests.book_keys(book), released, removed))
+
+
+class OnePalette(unittest.TestCase):
+    """The colors that the app, the dashboard and the game's menus share are written down once, in the app's
+    tokens.css. The dashboard's jar copies that file; what can't read it has the same values."""
+    # MenuLook's names (the main menu and the pause menu) and the app's.
+    MENUS = {"GROUND": "ground", "SIDE": "sidebar", "FIELD": "field", "LINE": "line", "STRONG": "line-strong",
+             "TEXT": "text", "TEXT_SOFT": "text-2", "TEXT_DIM": "text-3", "ACCENT": "accent",
+             "ACCENT_HOVER": "accent-hover", "ACCENT_EDGE": "accent-edge", "INK": "accent-ink",
+             "CELL_HOVER": "button-hover"}
+    JAVA = os.path.join(ROOT, "mods", "cosmiocraft", "src", "main", "java")
+
+    @staticmethod
+    def read(*parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+            return f.read()
+
+    def setUp(self):
+        self.tokens = dict(re.findall(r"^\s*--([a-z0-9-]+):\s*(#[0-9a-f]{6});",
+                                      self.read("app", "src", "renderer", "design", "tokens.css"), re.M))
+
+    def test_the_menus_have_the_apps_colors(self):
+        with open(os.path.join(self.JAVA, "io", "github", "cosmiobeans", "cosmiocraft", "client", "menu",
+                               "MenuLook.java"), encoding="utf-8") as f:
+            menus = dict(re.findall(r"static final int ([A-Z_]+) = 0xFF([0-9A-F]{6});", f.read()))
+        for name, token in self.MENUS.items():
+            self.assertEqual(self.tokens[token], "#" + menus[name].lower(), f"MenuLook.{name} and --{token}")
+
+    def test_the_apps_window_and_the_icons_tile_have_the_ground(self):
+        self.assertIn(f"backgroundColor: '{self.tokens['ground']}'", self.read("app", "src", "main", "window.ts"))
+        self.assertIn(f"TILE = '{self.tokens['ground']}'", self.read("tools", "draw-brand.py"))
+
+    def test_one_link_color_in_chat(self):
+        """Every link the mod writes takes WebLinks.COLOR: the color is written down nowhere else."""
+        found = []
+        for folder, _, names in os.walk(self.JAVA):
+            for name in names:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    text = f.read()
+                color = re.search(r"int COLOR = (0x[0-9A-F]{6});", text) if name == "WebLinks.java" else None
+                if color:
+                    links = color.group(1)
+                found += [name] * len(re.findall(r"withColor\(0x56D690\)|LINK_COLOR = 0x", text))
+        self.assertEqual("0x56D690", links)
+        self.assertEqual([], found)
 
 
 class KeyChecks(unittest.TestCase):

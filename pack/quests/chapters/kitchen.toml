@@ -162,6 +162,7 @@ xp_levels = 5
 [[quest]]
 key = "cfb_kitchen"
 title = "Dream Kitchen"
+icon = "cookingforblockheads:cooking_table"
 needs = ["cfb_fridge", "cfb_oven", "cfb_sink"]
 shape = "hexagon"
 text = "Fridge, oven, sink and counters around a cooking table: a kitchen that cooks for the whole party."

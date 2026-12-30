@@ -5,6 +5,7 @@
     tools/build-quests.py --check    only read pack/quests/ and report problems in its shape, and each language's
                                      missing texts (after the self-test below)
     tools/build-quests.py --test     only the self-test: builds a small book with every feature, and breaks it
+    tools/build-quests.py --keep-keys    add the book's keys to pack/quests/released-keys.toml, as part of a release
 
 tools/build-release.py builds it into the release, and the server updater installs it in config/ftbquests/quests/;
 the server sends the book to every player. Run tools/check-quests.py too: it also checks every id against the
@@ -13,6 +14,8 @@ jars.
 Every object gets a fixed 64-bit id made from its keys (chapter key, quest key, what a task asks), so building again
 gives the same ids, and a team's progress, which FTB Quests keeps by id in the world, carries over. Renaming a
 chapter or quest key, or changing what a task asks, makes a new quest or task (progress on it starts over).
+pack/quests/released-keys.toml has every key a release had: --check fails for one that the book no longer has, and
+tools/build-release.py refuses a version whose keys are not all in it.
 
 Languages
 ---------
@@ -78,7 +81,7 @@ party's name, which may have spaces), {team_id} (the party's short name, no spac
 {member_count}, {online_member_count}, {x}, {y}, {z}, {chapter} and {quest}; any other {word} is a problem. A
 command that adds to a shared score wants team = true, or every member's claim runs it again.
 """
-import hashlib, os, re, shutil, sys, tomllib
+import hashlib, json, os, re, shutil, sys, textwrap, tomllib
 
 from titles import problems as name_problems, title_case   # tools/titles.py: the form of the English names
 
@@ -94,7 +97,7 @@ STAGE = re.compile(r"^[a-z0-9_.-]+$")   # stage names: a vanilla /tag takes lett
 
 # Quest keys in chapter files, and what they become. Anything else is a typo and is reported.
 TASK_KEYS = {"item", "items", "count", "consume", "kill", "kills", "kill_title", "advancement", "structure", "biome",
-             "dimension", "check", "stat", "value", "has_stage", "team_stage"}
+             "dimension", "check", "stat", "value", "has_stage", "team_stage", "points"}
 REWARD_KEYS = {"xp", "xp_levels", "give", "loot", "loot_title", "reward", "command", "stage"}
 OTHER_KEYS = {"key", "title", "subtitle", "text", "needs", "needs_any", "icon", "shape", "size", "optional",
               "repeat", "cooldown", "mods", "x", "y"}
@@ -217,6 +220,7 @@ class Quest:
         self.cooldown = 0
         self.size = None
         self.x = self.y = None
+        self.target = None
         self.id = stable_id("quest", chapter.key, key)
 
     @property
@@ -279,7 +283,8 @@ class Book:
         """(path, FTB Quests' lang key, English) for every text the book shows, in the book's order. The path is where
         a translation file keeps the text: ("title",), ("group", key), ("chapter", chapter, field) or
         ("quest", chapter, quest, field), with the entry's number added for check, command and stage. One path can
-        stand for several lang keys: loot_title titles all of a quest's loot rolls."""
+        stand for several lang keys: loot_title titles all of a quest's loot rolls, and a step that points to a quest
+        shows that quest's title and its chapter's, in every language that has them."""
         yield ("title",), "file.0000000000000001.title", self.title
         for g in self.groups:
             yield ("group", g.key), f"chapter_group.{hexid(g.id)}.title", g.title
@@ -291,13 +296,19 @@ class Book:
             for q in chapter.quests:
                 qid, base = hexid(q.id), ("quest", chapter.key, q.key)
                 yield base + ("title",), f"quest.{qid}.title", q.title
+                if q.target and not q.subtitle:
+                    taught = q.target.chapter
+                    yield ("chapter", taught.key, "title"), f"quest.{qid}.quest_subtitle", taught.title
                 if q.subtitle:
                     yield base + ("subtitle",), f"quest.{qid}.quest_subtitle", q.subtitle
                 if q.text:
                     yield base + ("text",), f"quest.{qid}.quest_desc", q.text
                 checks = 0
                 for t, tid in zip(q.tasks, q.task_ids):
-                    if t.title and t.kind == "kill":
+                    if t.kind == "points" and q.target:
+                        yield (("quest", q.target.chapter.key, q.target.key, "title"), f"task.{hexid(tid)}.title",
+                               q.target.title)
+                    elif t.title and t.kind == "kill":
                         yield base + ("kill_title",), f"task.{hexid(tid)}.title", t.title
                     elif t.title:
                         yield base + ("check", checks), f"task.{hexid(tid)}.title", t.title
@@ -538,8 +549,25 @@ def read_quest(chapter, data, problems):
         q.tasks.append(Task("gamestage", raw, team=team_stage))
     if "team_stage" in data and "has_stage" not in data:
         problems.add(w, "team_stage without has_stage")
+    if "points" in data:
+        # A step of a main line: done with the quest it names, however long ago that was. It needs that quest, and its
+        # one task counts from the first moment on, so nothing is left to do or to tick.
+        target = data["points"]
+        if not isinstance(target, str) or not re.fullmatch(r"[a-z0-9_]+:[a-z0-9_]+", target):
+            problems.add(w, f"points {target!r} must be another chapter's quest, like \"space:moon\"")
+        elif q.tasks:
+            problems.add(w, "points to a quest, so it can't have tasks of its own")
+        elif q.needs_any:
+            problems.add(w, "points to a quest, which needs_any would leave out")
+        else:
+            q.needs = q.needs + [target]
+            q.tasks.append(Task("points", target))
     if not q.tasks:
-        problems.add(w, "has no task (item, kill, advancement, structure, biome, dimension, check, stat or has_stage)")
+        problems.add(w, "has no task (item, kill, advancement, structure, biome, dimension, check, stat, has_stage or "
+                        "points)")
+    elif q.tasks[0].kind == "checkmark" and not q.icon:
+        # The game draws the first task's picture, and a check mark on an open quest reads as a quest that is done.
+        problems.add(w, 'begins with a check, so it needs icon = "mod:item", its picture in the chapter')
     if q.repeat and not any(t.kind in ("item", "kill", "checkmark", "stat") or own_advancement(t) for t in q.tasks):
         problems.add(w, "a repeatable quest needs a task that can be done again (item, kill, check, stat or one of "
                         "the CosmioCraft mod's advancements)")
@@ -573,7 +601,7 @@ def read_quest(chapter, data, problems):
     if data.get("reward", True) is False:
         if q.rewards:
             problems.add(w, "reward = false, but it also names rewards")
-    elif not q.rewards:
+    elif not q.rewards and "points" not in data:
         q.rewards.append(Reward("xp", None, chapter.xp))
     return q
 
@@ -666,6 +694,8 @@ def resolve(book, problems):
             else:
                 resolved.append(by_key[full])
         q.deps = resolved
+        # The quest a step points to; its title names the step's task, and its chapter's title is the subtitle.
+        q.target = by_key.get(next((t.value for t in q.tasks if t.kind == "points"), None))
     state = {}
 
     def visit(q, path):
@@ -1016,6 +1046,11 @@ def task_nbt(t, tid):
     elif t.kind == "stat":
         n["stat"] = t.value
         n["value"] = t.count
+    elif t.kind == "points":
+        # Every player has played for a tick, so FTB Quests counts it done as soon as the quest's needs are (write_book).
+        n["type"] = "stat"
+        n["stat"] = "minecraft:play_time"
+        n["value"] = 1
     elif t.kind == "gamestage":
         n["stage"] = t.value
         if t.team:
@@ -1094,6 +1129,12 @@ def write_book(book, out):
             if q.cooldown:
                 n["repeat_cooldown"] = q.cooldown
             n["tasks"] = [task_nbt(t, tid) for t, tid in zip(q.tasks, q.task_ids)]
+            if q.target:
+                # Strict where the book is flexible: else the task counts before the needs are done, and the book draws
+                # a gray check on every step.
+                n["progression_mode"] = "linear"
+                if q.icon:
+                    n["tasks"][0]["icon"] = {"id": q.icon}
             n["rewards"] = [reward_nbt(r, rid) for r, rid in zip(q.rewards, q.reward_ids)]
             quests.append(n)
         c = {"id": cid, "group": hexid(chapter.group.id), "order_index": order[chapter.group.key],
@@ -1162,6 +1203,7 @@ icon = "minecraft:stone"
 [[quest]]
 key = "works"
 title = "Works"
+icon = "minecraft:paper"
 text = ["One.", "Two."]
 check = ["First", "Second"]
 
@@ -1238,6 +1280,7 @@ TEST_BROKEN = [
     ("book", 'title = "Group"', 'title = "A group"', "not in Title Case"),
     ("chapter", 'text = ["One.", "Two."]', 'text = ["One.", "Two!"]', "an exclamation mark"),
     ("chapter", 'subtitle = "Sub"', 'subtitle = "Sub — more"', "an em dash"),
+    ("chapter", 'icon = "minecraft:paper"\n', "", "begins with a check"),
     ("chapter", 'check = ["First", "Second"]', 'check = ["First", "You next"]', "never addresses the reader"),
     ("chapter", 'loot_title = "Spoils"', 'loot_title = "Spoils!"', "an exclamation mark"),
     ("chapter", 'kill_title = "Raiders of Any Kind"\n', "", "needs kill_title"),
@@ -1254,7 +1297,13 @@ icon = "minecraft:dirt"
 [[quest]]
 key = "start"
 title = "Start"
+icon = "minecraft:paper"
 check = ["Seen"]
+
+[[quest]]
+key = "step"
+title = "Step"
+points = "c:hunt"
 '''
 
 
@@ -1342,8 +1391,25 @@ def self_test():
     expect(any("matches no check text" in p for p in problems), f"a stale listed check text was taken: {problems}")
     # The chapter list: a picture of its own for every chapter, and inside a group no quest that needs a chapter
     # listed below its own.
-    _, problems = build(second=TEST_SECOND)
+    book, problems = build(second=TEST_SECOND)
     expect(not problems, f"a second chapter was reported: {problems}")
+    # A step that points to a quest needs it, is done at once by itself, gives nothing and shows that quest's names.
+    if not problems:
+        hunt, step = book.chapters[0].quests[2], book.chapters[1].quests[1]
+        expect(step.deps == [hunt] and not step.rewards, f"a step needs {step.deps} and gives {step.rewards}")
+        written = task_nbt(step.tasks[0], step.task_ids[0])
+        expect(written == {"id": written["id"], "type": "stat", "stat": "minecraft:play_time", "value": 1},
+               f"a step's task written as {written}")
+        en, es = lang_files(book)[FALLBACK_LOCALE], lang_files(book)["es_es"]
+        task, under = f"task.{hexid(step.task_ids[0])}.title", f"quest.{hexid(step.id)}.quest_subtitle"
+        expect(en[task] == "Hunt" and en[under] == "Chapter" and es[under] == "Capítulo" and task not in es,
+               f"a step's names: {en.get(task)}, {en.get(under)}, {es.get(under)}, {es.get(task)}")
+    for old, new, want in (('points = "c:hunt"', 'points = "hunt"', "must be another chapter's quest"),
+                           ('points = "c:hunt"', 'points = "c:gone"', "which is no quest key"),
+                           ('points = "c:hunt"', 'points = "c:hunt"\ncheck = "Done"', "can't have tasks of its own"),
+                           ('points = "c:hunt"', 'points = "c:hunt"\nneeds_any = true', "needs_any would leave out")):
+        _, problems = build(second=TEST_SECOND.replace(old, new))
+        expect(any(want in p for p in problems), f"{new!r} should report {want!r}, got {problems}")
     _, problems = build(second=TEST_SECOND.replace("minecraft:dirt", "minecraft:stone"))
     expect(any("has the picture of chapter c" in p for p in problems), f"a shared picture was taken: {problems}")
     _, problems = build(chapter=TEST_CHAPTER.replace('needs = "works"', 'needs = ["works", "d:start"]', 1),
@@ -1353,17 +1419,85 @@ def self_test():
     return failures
 
 
+RELEASED_KEYS = os.path.join(ROOT, "pack", "quests", "released-keys.toml")
+RELEASED_HEAD = """\
+# The key of every quest that a release of the pack has had, by chapter. Players' progress is kept by ids made from
+# these keys, so a key that goes missing starts progress over: tools/build-quests.py --check fails for one that the
+# book no longer has. `python tools/build-quests.py --keep-keys` adds the book's new keys as part of a release
+# (CONTRIBUTING.md, "Releases"); nothing is taken out by hand.
+"""
+REMOVED_HEAD = """\
+# Quests taken out of the book on purpose, each with the reason: "chapter:key" = "why".
+"""
+
+
+def read_released(path=RELEASED_KEYS):
+    """The keys releases had, and the ones removed on purpose: ({chapter: [key]}, {"chapter:key": reason})."""
+    with open(path, "rb") as f:
+        data = tomllib.load(f)
+    return data.get("released", {}), data.get("removed", {})
+
+
+def book_keys(book):
+    return {chapter.key: [q.key for q in chapter.quests] for chapter in book.chapters}
+
+
+def lost_keys(keys, released, removed):
+    """What is wrong with the book's keys ({chapter: [key]}) against the released ones, one line each."""
+    lines = []
+    for chapter, wanted in released.items():
+        have = set(keys.get(chapter, ()))
+        gone = [key for key in wanted if key not in have and f"{chapter}:{key}" not in removed]
+        if gone and chapter not in keys:
+            lines.append(f"chapter {chapter} is gone, and a release had it with {len(wanted)} quests: a renamed or "
+                         f"removed chapter starts players' progress on all of them over")
+            continue
+        lines += [f"{chapter}:{key} is gone, and a release had it: a renamed key starts players' progress on the quest "
+                  f"over. Give the quest its key back, or name it under [removed] in released-keys.toml with the reason"
+                  for key in gone]
+    for name, reason in removed.items():
+        chapter, _, key = name.partition(":")
+        if key in keys.get(chapter, ()):
+            lines.append(f"{name} is under [removed] in released-keys.toml, and the book has it")
+        elif key not in released.get(chapter, ()):
+            lines.append(f"{name} is under [removed] in released-keys.toml, and no release had it")
+        elif not isinstance(reason, str) or not reason.strip():
+            lines.append(f"{name} is under [removed] in released-keys.toml without a reason")
+    return lines
+
+
+def unkept_keys(keys, released):
+    """The book's keys that released-keys.toml doesn't have yet, as "chapter:key"."""
+    return [f"{chapter}:{key}" for chapter, have in keys.items() for key in have
+            if key not in set(released.get(chapter, ()))]
+
+
+def released_text(keys, released, removed):
+    """released-keys.toml with the book's new keys added at the end of their chapters."""
+    lines = [RELEASED_HEAD + "[released]"]
+    for chapter in [*released, *(c for c in keys if c not in released)]:
+        kept = list(released.get(chapter, ()))
+        kept += [key for key in keys.get(chapter, ()) if key not in set(kept)]
+        lines.append(f"{chapter} = [")
+        lines += textwrap.wrap(" ".join(f'"{key}",' for key in kept), 116, initial_indent="  ", subsequent_indent="  ",
+                               break_long_words=False, break_on_hyphens=False)
+        lines.append("]")
+    lines.append("\n" + REMOVED_HEAD + "[removed]")
+    lines += [f"{json.dumps(name)} = {json.dumps(reason, ensure_ascii=False)}" for name, reason in removed.items()]
+    return "\n".join(lines) + "\n"
+
+
 def main():
     args = sys.argv[1:]
-    if args not in ([], ["--check"], ["--test"]):
-        sys.exit("usage: tools/build-quests.py [--check | --test]")
-    if args:
+    if args not in ([], ["--check"], ["--test"], ["--keep-keys"]):
+        sys.exit("usage: tools/build-quests.py [--check | --test | --keep-keys]")
+    if args and args != ["--keep-keys"]:
         failures = self_test()
         for f in failures:
             print("  TEST FAILED:", f)
         if failures:
             sys.exit(f"build-quests.py's self-test: {len(failures)} failures")
-        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 4} broken books caught, the test book built right")
+        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 8} broken books caught, the test book built right")
         if args == ["--test"]:
             return
     book, problems = load_book(os.path.join(ROOT, "pack", "quests"))
@@ -1372,6 +1506,18 @@ def main():
             print("  PROBLEM:", p)
         sys.exit(f"pack/quests/ has {len(problems)} problems; nothing written")
     quests = sum(len(c.quests) for c in book.chapters)
+    released, removed = read_released()
+    lost = lost_keys(book_keys(book), released, removed)
+    if lost:
+        for line in lost:
+            print("  PROBLEM:", line)
+        sys.exit(f"pack/quests/ has lost {len(lost)} keys that a release had; nothing written")
+    if args == ["--keep-keys"]:
+        new = unkept_keys(book_keys(book), released)
+        with open(RELEASED_KEYS, "w", encoding="utf-8", newline="\n") as f:
+            f.write(released_text(book_keys(book), released, removed))
+        print(f"{os.path.relpath(RELEASED_KEYS, ROOT)}: {len(new)} new keys" + "".join(f"\n  {name}" for name in new))
+        return
     if args == ["--check"]:
         print(f"pack/quests/: {len(book.chapters)} chapters, {quests} quests, 0 problems")
         for line in translation_report(book):

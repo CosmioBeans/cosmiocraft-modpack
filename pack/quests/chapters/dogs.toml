@@ -81,6 +81,7 @@ give = "doggytalents:frisbee"
 [[quest]]
 key = "pack"
 title = "Best in Show"
+icon = "minecraft:name_tag"
 needs = ["bed", "bowl", "whistle", "super_treat"]
 shape = "hexagon"
 text = "A trained dog with its own bed, bowl and whistle."
