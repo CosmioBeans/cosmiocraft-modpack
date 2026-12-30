@@ -100,14 +100,45 @@ final class MenuLine {
         return font.lineHeight + 2;
     }
 
+    /** How far under a line's own top its words begin. */
+    private static final int WORDS_IN = 1;
+
     /** The top of the line's text in a line whose own top is {@code top}. */
-    private int textTop(Font font, int top) {
-        return top + (height(font) - font.lineHeight + 1) / 2;
+    static int wordsTop(int top) {
+        return top + WORDS_IN;
+    }
+
+    /**
+     * The height of a line's capital letters and digits in a font whose lines are {@code lineHeight} high: the words
+     * without the room over them and without what hangs under them.
+     */
+    static int capitals(int lineHeight) {
+        return lineHeight - 2;
+    }
+
+    static int capitals(Font font) {
+        return capitals(font.lineHeight);
+    }
+
+    /**
+     * The top of a line whose capitals begin at {@code edge}: the first row of a section of the pause menu's deck,
+     * which touches the section's top as the music player's cover does.
+     */
+    static int topFrom(int edge) {
+        return edge - WORDS_IN;
+    }
+
+    /**
+     * The top of a line whose words stand on {@code edge}: the last row of a section of the deck, on the section's
+     * bottom as the music player's buttons are. A letter's tail hangs under the edge.
+     */
+    static int topOnto(int lineHeight, int edge) {
+        return edge - capitals(lineHeight) - WORDS_IN;
     }
 
     /** Draws the line with its left end at {@code x} and its top at {@code top}. */
     void draw(GuiGraphics graphics, Font font, int x, int top) {
-        int text = textTop(font, top);
+        int text = wordsTop(top);
         for (Placed placed : parts) {
             x += placed.gapBefore();
             placed.part().draw(graphics, font, x, text);

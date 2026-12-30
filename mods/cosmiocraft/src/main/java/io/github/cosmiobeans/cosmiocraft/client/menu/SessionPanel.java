@@ -14,7 +14,8 @@ import net.minecraft.world.item.ItemStack;
  * strip holds what was done in the visit, in cells as wide as each other with a line between them: each number
  * under the item that stands for it, named under the mouse. The last row has the local time, and at its end the one
  * thing the server tells last ({@link PauseFacts}): its pack where it is not this game's, or what it has planned
- * next. Nothing in the section stands loose: every part begins or ends at the section's edges.
+ * next. Nothing in the section stands loose: every part begins or ends at the section's edges, the first row's
+ * capitals at its top and the last row's words on its bottom, with the strip in the middle of the room between.
  */
 final class SessionPanel implements Instrument {
     /** One of the visit's numbers: the item that stands for it, what it is named, and the number as written. */
@@ -22,7 +23,7 @@ final class SessionPanel implements Instrument {
     }
 
     private static final int WIDTH = 160;
-    private static final int GAP = 2;
+    private static final int SPACE = SkyPanel.SPACE;
     private static final int ITEM = 16;
     /** The least room a number keeps to each side of its cell. */
     private static final int BESIDE = 3;
@@ -69,8 +70,8 @@ final class SessionPanel implements Instrument {
 
     @Override
     public int height(Font font) {
-        int line = font.lineHeight + 2;
-        return line + GAP + (deeds.isEmpty() ? 0 : high(font) + GAP) + line;
+        int words = MenuLine.capitals(font);
+        return words + SPACE + (deeds.isEmpty() ? 0 : high(font) + SPACE) + words;
     }
 
     /** The strip's height: the sky's picture's, which the item and the number under it fit into. */
@@ -86,16 +87,16 @@ final class SessionPanel implements Instrument {
     @Override
     public List<Component> draw(GuiGraphics graphics, Font font, int x, int y, int width, int height, int mouseX,
             int mouseY) {
-        int line = font.lineHeight + 2;
-        int last = y + height - line;
+        int words = MenuLine.capitals(font);
+        int last = MenuLine.topOnto(font.lineHeight, y + height);
         // Both rows are drawn, whichever of them the mouse is over.
-        Optional<Component> first = row(graphics, font, where, load, x, y, width, mouseX, mouseY);
+        Optional<Component> first = row(graphics, font, where, load, x, MenuLine.topFrom(y), width, mouseX, mouseY);
         Optional<Component> second = row(graphics, font, local, told, x, last, width, mouseX, mouseY);
         Optional<Component> name = first.or(() -> second);
         if (!deeds.isEmpty()) {
             // The strip fills the room between the two rows, as the sky's picture does in its section.
-            int top = y + line + GAP;
-            int bottom = last - GAP;
+            int top = y + words + SPACE;
+            int bottom = y + height - words - SPACE;
             graphics.fill(x, top, x + width, bottom, MenuLook.LINE);
             graphics.fill(x + 1, top + 1, x + width - 1, bottom - 1, MenuLook.FIELD);
             int inner = width - 2;

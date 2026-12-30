@@ -474,14 +474,16 @@ milliseconds a tick has), which the mouse names with its share. The strip is as 
 the section, and holds what was done in the visit in four cells as wide as each other with a line between them: each
 number under an item that stands for it (boots for the way, a pickaxe for the blocks mined, a sword for the mobs
 defeated, a skull for the deaths) and named under the mouse. Nothing in the section stands loose: every part begins or
-ends at the section's edges. The last row has the local time, and at its end the one thing the server tells last, in
-words: its pack in amber where it is not this game's, and otherwise its planned restart or its next scheduled backup,
-whichever comes first ("Backup in 2 h 55 min"); a restart within five minutes is amber. The deck has no signs before its
-facts and no square in a color: a fact is told in words, and the section holds no more than these three rows. A
-dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's dimensions,
-and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the computer writes
-them. A section there is nothing of leaves its place to the others: without music the place and the visit share the
-deck. In a window too narrow for all three the visit is left out, and then the place.
+ends at the section's edges. In the place and in the visit the first row's capitals begin at the section's top and the
+last row's words stand on its bottom (`MenuLine.topFrom`, `MenuLine.topOnto`), level with the music player's cover and
+its buttons, and the framed part has the same room over it as under it. The last row has the local time, and at its end
+the one thing the server tells last, in words: its pack in amber where it is not this game's, and otherwise its planned
+restart or its next scheduled backup, whichever comes first ("Backup in 2 h 55 min"); a restart within five minutes is
+amber. The deck has no signs before its facts and no square in a color: a fact is told in words, and the section holds
+no more than these three rows. A dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which
+exists for the pack's dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are
+written as the computer writes them. A section there is nothing of leaves its place to the others: without music the
+place and the visit share the deck. In a window too narrow for all three the visit is left out, and then the place.
 
 The session's numbers are the game's own statistics (`client/session/SessionNumbers`): the mod asks the server for them
 at the join, which is the starting point, and again each time the pause menu opens, and shows what was added since: the

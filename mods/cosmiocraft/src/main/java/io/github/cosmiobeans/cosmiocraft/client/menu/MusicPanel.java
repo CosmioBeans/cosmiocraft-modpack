@@ -139,10 +139,11 @@ final class MusicPanel implements Instrument {
         int room = x + width - wordsX;
         int line = font.lineHeight + 2;
         if (song.isPresent()) {
-            graphics.drawString(font, cut(font, song.get().title(), room), wordsX, top + 1, MenuLook.TEXT, true);
-            graphics.drawString(font, cut(font, song.get().artist(), room), wordsX, top + 1 + line, MenuLook.TEXT_SOFT, true);
+            // The title's capitals begin at the section's top, as the cover does and the first rows beside it.
+            graphics.drawString(font, cut(font, song.get().title(), room), wordsX, top, MenuLook.TEXT, true);
+            graphics.drawString(font, cut(font, song.get().artist(), room), wordsX, top + line, MenuLook.TEXT_SOFT, true);
         } else {
-            graphics.drawString(font, NONE, wordsX, top + 1, MenuLook.TEXT_SOFT, true);
+            graphics.drawString(font, NONE, wordsX, top, MenuLook.TEXT_SOFT, true);
         }
         SoundLevels.draw(graphics, wordsX, top + COVER, room, LEVELS_HIGH, song.isPresent(), Util.getMillis());
         List<Component> name = List.of();

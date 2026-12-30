@@ -103,4 +103,15 @@ class MenuPartsTest {
         }
         assertEquals(158 - 3, wide[0] + wide[1] + wide[2] + wide[3]);
     }
+
+    @Test
+    void aSectionsFirstRowTouchesItsTopAndItsLastRowStandsOnItsBottom() {
+        // The game's font: a line 9 high with capitals 7 high. A section from 100 to 156, as high as the deck's.
+        assertEquals(7, MenuLine.capitals(9));
+        assertEquals(100, MenuLine.wordsTop(MenuLine.topFrom(100)), "the first row's capitals begin at the top");
+        assertEquals(156, MenuLine.wordsTop(MenuLine.topOnto(9, 156)) + MenuLine.capitals(9),
+                "the last row's words stand on the bottom");
+        // What is left between the rows holds the picture with the same room over it and under it.
+        assertEquals(56, 2 * MenuLine.capitals(9) + 2 * SkyPanel.SPACE + SkyScene.HEIGHT);
+    }
 }
