@@ -60,6 +60,7 @@ What has gone wrong, and what catches it now:
 | What a mod takes away from the game: a squid without its ink sac, a creeper of a mod's own kind without gunpowder, a stew the crafting grid no longer makes, a forest without pigs | `tools/check-mods.py`, given back in the CosmioCraft mod; accepted in `pack/data-overrides.toml` under `[[lost_drop]]`, `[[lost_recipe]]` and `[[lost_spawn]]` |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
 | A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
+| A mod for players' games only that counts on tags a server without it doesn't send: rain on copper without its sound | `tools/check-mods.py`; the mod goes on both sides, or in `CLIENT_TAGS` there with the reason |
 | A search typed in a mod's window that shows in EMI's search bar as well | `tools/check-mods.py`, from each jar's classes; the setting that stops it in `pack/settings.json`, the mod in `pack/search-bars.toml` |
 | An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
 | A quest that names something no mod has, or a mod without quests | `tools/check-quests.py`; accepted in `pack/quests/no-quests.toml` |

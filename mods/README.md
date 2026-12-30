@@ -957,7 +957,7 @@ Each run of `testserver.ps1`:
 1. empties the server's `mods` folder and copies in the built jars and any `-Extras`: mods from the pack's
    `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
    pack is the repository around this folder, or `-Pack`). `-ServerSet` adds every mod a CosmioCraft server runs,
-   154 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`. With FTB Quests the server
+   155 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`. With FTB Quests the server
    gets the quest book of `pack/quests`;
 2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`. An entry such as
    `wait 15` pauses that many seconds before the next command. `-Dashboard` then runs the server dashboard on the

@@ -115,6 +115,9 @@ be turned off without losing a feature:
 - Veinminer's usage reports, sent at every server start (single-player worlds included), and its update notices;
 - emoji that a server sends to Emojiful, whose pictures come from Discord's servers.
 
+3D Skin Layers, Entity Culling and Not Enough Animations share a library that can send errors to their author through
+Sentry. It sends nothing unless a player turns it on (`userConsentedToSendCrashReports` in `config/transition.json`).
+
 The CosmioCraft mod also stops Veinminer's update checker, which otherwise asks Modrinth for the newest version at
 every start and downloads files into `config/Veinminer/update/` whatever its settings say. It patches the pinned
 Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. Files an

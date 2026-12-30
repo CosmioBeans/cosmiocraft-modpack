@@ -377,10 +377,11 @@ class ReleaseFiles(unittest.TestCase):
 
 
 def make_zip(names):
+    """A zip of these names; with a dict, of their contents too."""
     raw = io.BytesIO()
     with zipfile.ZipFile(raw, "w") as z:
         for name in names:
-            z.writestr(name, "x")
+            z.writestr(name, names[name] if isinstance(names, dict) else "x")
     return raw.getvalue()
 
 
@@ -623,6 +624,21 @@ class FileChecks(unittest.TestCase):
 
     def test_the_real_server_settings_reach_players_games(self):
         self.assertEqual(check_mods.server_only_problems(read_json("pack", "settings.json")), [])
+
+    def test_tags_of_a_mod_for_players_games_only(self):
+        rain = make_zip({"data/rain/tags/block/metal.json": '{"values": ["minecraft:copper_block"]}',
+                         "data/rain/tags/block/none.json": '{"values": []}',
+                         "data/rain/recipe/a.json": "{}", "assets/rain/sounds.json": "{}"})
+        with zipfile.ZipFile(io.BytesIO(rain)) as zf:
+            tags = check_mods.tags_with_entries(zf)
+        self.assertEqual(tags, ["data/rain/tags/block/metal.json"])
+        with zipfile.ZipFile(io.BytesIO(make_zip({"META-INF/jarjar/rain.jar": rain}))) as zf:
+            self.assertEqual(check_mods.tags_with_entries(zf), tags)
+        found = check_mods.client_tag_problems({"rain": tags, "drops": []}, {})
+        self.assertEqual(len(found), 1)
+        self.assertIn("rain is for players' games only and ships tags", found[0])
+        self.assertEqual(check_mods.client_tag_problems({"rain": tags}, {"rain": "nobody misses them"}), [])
+        self.assertIn("lists drops", check_mods.client_tag_problems({"drops": []}, {"drops": "gone"})[0])
 
     def test_comes_with(self):
         by_slug = {m["slug"]: m for m in base_mods()}

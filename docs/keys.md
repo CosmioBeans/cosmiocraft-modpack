@@ -221,6 +221,8 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Zoom: Back to the Usual Step | While zooming, goes back to the usual zoom. | Rarely needed |
 | *not bound* | Atmospherics Editor | Opens the editor for each biome's fog, sky, haze and stars. | For preset makers; frees B for backpacks |
 | *not bound* | Almanac: Settings | Opens the settings of Almanac and Let Me Despawn. The Mods list on the title screen opens the same settings. | Almanac's default is Ctrl+K; K alone is the shader switch, and the settings are rarely needed |
+| F10 | The Sound of Walking: Settings | Opens the settings of the footstep sounds, such as their volume. | The Sound of Walking's default; its settings have no other way in |
+| *not bound* | The Sound of Walking: On or Off | Turns the footstep sounds off, so the game's own are heard, or back on. | The Sound of Walking's own default: no key; its settings do the same |
 
 ## Emotes
 

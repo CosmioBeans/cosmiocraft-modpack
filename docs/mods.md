@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 191 mods (122 on both the server and players' games, 35 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 197 mods (123 on both the server and players' games, 40 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 157 mods, about 944 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 163 mods, about 956 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the Server and in Every Player's Game (122)
+## On the Server and in Every Player's Game (123)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -33,6 +33,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Cloth Config API](https://modrinth.com/mod/cloth-config) | 15.0.166+neoforge | 1.2 MB | LGPL-3.0-only | [wiki](https://shedaniel.gitbook.io/cloth-config/) |
 | [Comforts](https://modrinth.com/mod/comforts) | 9.0.5+1.21.1 | 423 KB | LGPL-3.0-or-later | [wiki](https://github.com/illusivesoulworks/comforts/wiki) |
 | [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) | 21.1.26+neoforge-1.21.1 | 1.3 MB | All Rights Reserved | [wiki](https://mods.twelveiterations.com/minecraft/cooking-for-blockheads) |
+| [Cool Rain Reforged](https://modrinth.com/mod/cool-rain-reforged) | 1.0.2 | 4.2 MB | All Rights Reserved | - |
 | [CorgiLib](https://modrinth.com/mod/corgilib) | 1.21.1-5.0.0.10-NeoForge | 310 KB | LGPL-3.0-only | - |
 | [CoroUtil](https://modrinth.com/mod/coroutil) | 1.21.0-1.3.8 | 64 KB | All Rights Reserved | - |
 | [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.31 | 10.0 MB | MIT | - |
@@ -135,7 +136,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later | [wiki](https://docs.isxander.dev/yet-another-config-lib) |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 | - |
 
-## In Players' Games Only (35)
+## In Players' Games Only (40)
 
 Performance, looks, sound, maps and menus.
 
@@ -152,19 +153,23 @@ Performance, looks, sound, maps and menus.
 | [Chat Animation \[Smooth Chat\]](https://modrinth.com/mod/chatanimation) | 1.3.6+neoforge-1.21 | 1.1 MB | MIT | - |
 | [CosmioCraft Music](https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/music.md) | 1.0.0 | 45.1 MB | CC-BY-4.0 | - |
 | [CreativeCore](https://modrinth.com/mod/creativecore) | 2.13.59 | 1.2 MB | LGPL-3.0-only | - |
+| [Drip Sounds](https://modrinth.com/mod/dripsounds) | 0.6.4+1.21.8-neoforge | 55 KB | LGPL-3.0-only | - |
 | [Dynamic FPS](https://modrinth.com/mod/dynamic-fps) | 3.11.4 | 220 KB | MIT | - |
 | [Enchantment Descriptions](https://modrinth.com/mod/enchantment-descriptions) | 21.1.11 | 83 KB | LGPL-2.1-only | - |
 | [Entity Culling](https://modrinth.com/mod/entityculling) | 1.12.3 | 1.5 MB | Tr7zw Protective License | - |
+| [Fancy World Animations](https://modrinth.com/mod/fwa) | 1.3.19 | 419 KB | MIT | - |
 | [Iceberg](https://modrinth.com/mod/iceberg) | 1.3.3 | 213 KB | CC-BY-NC-ND-4.0 | [wiki](https://github.com/AHilyard/Iceberg/wiki/Item-Selectors-Documentation) |
 | [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast) | 1.6.15+1.21.1-neoforge | 369 KB | LGPL-3.0-or-later | - |
 | [Ixeris](https://modrinth.com/mod/ixeris) | 4.7.1+1.21.1-neoforge | 699 KB | LGPL-3.0-only | - |
 | [More Culling](https://modrinth.com/mod/moreculling) | 1.0.11 | 337 KB | GPL-3.0-only | [wiki](https://github.com/FxMorin/MoreCulling/wiki) |
 | [Mouse Tweaks](https://modrinth.com/mod/mouse-tweaks) | 1.21-2.26.1-neoforge | 74 KB | BSD-3-Clause | - |
 | [MRU](https://modrinth.com/mod/mru) | 1.0.41+1.21.1-neoforge | 152 KB | All Rights Reserved | [wiki](https://github.com/IMB11-Mods/JavaEditionMods/wiki) |
+| [Not Enough Animations](https://modrinth.com/mod/not-enough-animations) | 1.12.8 | 1.9 MB | Tr7zw Protective License | - |
 | [Optimized Block Entities](https://modrinth.com/mod/obe) | 1.3.4 | 296 KB | LGPL-3.0-or-later | - |
 | [Particle Rain](https://modrinth.com/mod/particle-rain) | v4.0.5+1.21.1-neoforge | 627 KB | MIT | - |
 | [Pick Up Notifier](https://modrinth.com/mod/pick-up-notifier) | v21.1.1-1.21.1-NeoForge | 97 KB | MPL-2.0 | - |
 | [Prickle](https://modrinth.com/mod/prickle) | 21.1.11 | 85 KB | LGPL-2.1-only | - |
+| [Raise Sound Limit Simplified](https://modrinth.com/mod/rsls) | 1.1.18 | 61 KB | MIT | - |
 | [Sodium](https://modrinth.com/mod/sodium) | mc1.21.1-0.8.15-neoforge | 1.3 MB | Polyform Shield 1.0.0 | [wiki](https://github.com/CaffeineMC/sodium/wiki) |
 | [Sodium Dynamic Lights](https://modrinth.com/mod/sodium-dynamic-lights) | 2.0.2+1.21.1-neoforge | 510 KB | MIT | - |
 | [Sodium Options API](https://modrinth.com/mod/sodium-options-api) | 2.2.0+1.21.1-neoforge | 405 KB | LGPL-3.0-only | - |
@@ -172,6 +177,7 @@ Performance, looks, sound, maps and menus.
 | [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) | neoforge-1.21.1-1.5.5 | 208 KB | GPL-3.0-only | - |
 | [Sounds](https://modrinth.com/mod/sound) | 2.4.22+lts+1.21.1-neoforge | 8.7 MB | All Rights Reserved | [wiki](https://github.com/IMB11-Mods/JavaEditionMods/wiki) |
 | [Subtle Effects](https://modrinth.com/mod/subtle-effects) | 1.15.3 | 3.5 MB | All Rights Reserved | [wiki](https://moddedmc.wiki/en/project/subtle-effects/latest) |
+| [The Sound of Walking](https://modrinth.com/mod/the-sound-of-walking) | 2.1.0+mc1.21.1 | 5.7 MB | MIT | - |
 | [TooManyRecipeViewers](https://modrinth.com/mod/tmrv) | 0.9.0+mc.21.1 | 1.2 MB | OSL-3.0 | - |
 | [TxniLib](https://modrinth.com/mod/txnilib) | 2.1.0+1.21.1-neoforge | 719 KB | MIT | - |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | neoforge-1.21.1-26.6.0 | 2.2 MB | All Rights Reserved | - |

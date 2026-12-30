@@ -205,6 +205,10 @@ Each install or update sets the pack's keys and its few settings in mods' config
 setting changed in the game or on **Controls**. **Reset All Keys to the Pack Layout** on **Controls** restores the
 keys. The app copies every file it changes in the game folder to its `backups` folder first.
 
+F10 opens the settings of the footstep sounds: the volume of the player's own steps, of other players', and of animals'
+and monsters', and which of them have the sounds at all. Rain follows the game's **Weather** slider, and drops that
+fall from a ceiling its **Ambient/Environment** slider.
+
 The windows of the game and its mods (inventories, chests, machines, recipe views) are dark: the night sky under a rim
 of grass, like the pack's block. The quest book has the same night: its quests stand on a sky with stars, and a quest's
 rim is green when done, gold when begun, light when open and a dim blue when locked. The light gray windows and the

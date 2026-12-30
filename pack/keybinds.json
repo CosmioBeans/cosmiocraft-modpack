@@ -5908,6 +5908,30 @@
       "note_es": "La predeterminada de Almanac es Ctrl+K; la K sola es el interruptor de shaders, y los ajustes se necesitan pocas veces"
     },
     {
+      "name": "key.the_sound_of_walking.settings",
+      "key": "key.keyboard.f10",
+      "modifier": "",
+      "group": "Screens & Info",
+      "label": "The Sound of Walking: Settings",
+      "label_es": "The Sound of Walking: ajustes",
+      "about": "Opens the settings of the footstep sounds, such as their volume.",
+      "about_es": "Abre los ajustes de los sonidos de pasos, como su volumen.",
+      "note": "The Sound of Walking's default; its settings have no other way in",
+      "note_es": "La predeterminada de The Sound of Walking; no hay otra forma de abrir sus ajustes"
+    },
+    {
+      "name": "key.the_sound_of_walking.toggle",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & Info",
+      "label": "The Sound of Walking: On or Off",
+      "label_es": "The Sound of Walking: activar o desactivar",
+      "about": "Turns the footstep sounds off, so the game's own are heard, or back on.",
+      "about_es": "Desactiva los sonidos de pasos, con lo que se oyen los del propio juego, o los vuelve a activar.",
+      "note": "The Sound of Walking's own default: no key; its settings do the same",
+      "note_es": "La predeterminada de The Sound of Walking: ninguna; sus ajustes hacen lo mismo"
+    },
+    {
       "name": "quark.emote.no",
       "key": "key.keyboard.unknown",
       "modifier": "",

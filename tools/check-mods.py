@@ -34,6 +34,10 @@ when:
     starts with) names a file the pack doesn't have;
   - pack/settings.json sets a value on servers that players' games don't get, or get differently: a world a player
     opens alone would then play unlike the server (SERVER_ONLY lists the settings that mean nothing in a game);
+  - a mod for players' games only (side client) ships tags with entries, and CLIENT_TAGS doesn't list it; or that list
+    names a mod that no longer does. A server sends its own tags to every game that joins, so on a server without
+    the mod its tags are empty (rain on copper without its sound), and nothing says so: such a mod goes on both
+    sides, or is listed with the reason its tags aren't missed;
   - two crafting recipes of the server's set (the game's own included) take the same ingredients and give different
     items, and pack/recipe-clashes.toml doesn't list those items; or that file lists items that no longer clash.
     Polymorph lets players choose between such recipes, so a clash blocks nobody, but a new one is looked at before
@@ -230,6 +234,59 @@ def server_only_problems(settings):
                 problems.append(f"settings.json: {where} is {s['value']} on servers and "
                                 f"{games[(file, section, key)]} in players' games")
     return problems
+
+
+# Mods for players' games only whose tags aren't missed on a server without them, and why.
+CLIENT_TAGS = {
+    "bookshelf-lib": "one tag of damage types, for the damage of its own fake player, which nothing in the pack deals",
+    "distanthorizons": "the common c tags of the Fabric interface it carries, which NeoForge's own stand in for",
+    "ok-zoomer": "read only when zooming is set to need a spyglass, which the pack leaves off",
+}
+
+
+def tags_with_entries(zf):
+    """The tag files of a jar that name something, nested jars included."""
+    found = []
+    for info in zf.infolist():
+        name = info.filename
+        if name.endswith(".jar"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(zf.read(info))) as inner:
+                    found += tags_with_entries(inner)
+            except zipfile.BadZipFile:
+                pass
+        elif re.fullmatch(r"data/[^/]+/tags/.+\.json", name):
+            try:
+                if json.loads(zf.read(info).decode("utf-8-sig")).get("values"):
+                    found.append(name)
+            except (ValueError, AttributeError):
+                continue
+    return found
+
+
+def client_tag_problems(tags, accepted):
+    """tags: {slug: its tag files with entries}, for the mods with the side "client"."""
+    problems = [f"{slug} is for players' games only and ships tags ({', '.join(files[:3])}"
+                f"{', ...' if len(files) > 3 else ''}), which a server without it leaves empty: give it the side "
+                f"\"both\", or list it in CLIENT_TAGS in this script with the reason nobody misses them"
+                for slug, files in sorted(tags.items()) if files and slug not in accepted]
+    problems += [f"CLIENT_TAGS in this script lists {slug}, which ships no tags as a mod for players' games only: "
+                 f"remove it" for slug in sorted(accepted) if not tags.get(slug)]
+    return problems
+
+
+def check_client_tags(entries):
+    """No mod for players' games only counts on tags that a server doesn't send."""
+    tags = {}
+    for m in entries:
+        if file_type(m) == "mod" and m["side"] == "client":
+            with zipfile.ZipFile(jar(m)) as zf:
+                tags[m["slug"]] = tags_with_entries(zf)
+    problems = client_tag_problems(tags, CLIENT_TAGS)
+    for p in problems:
+        print(f"  PROBLEM: {p}")
+    print(f"tags of mods for players' games only: {len(tags)} mods read, {len(problems)} problems")
+    return not problems
 
 
 def file_type(m):
@@ -1887,6 +1944,7 @@ def main():
         players = [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")]
         ok &= check_search_bars(players, settings)
         ok &= check_window_parts(players)
+        ok &= check_client_tags(players)
     if which == "all":
         ok &= check_class_names([m for m in mods if m["status"] in ("included", "optional")])
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
