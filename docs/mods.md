@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 197 mods (123 on both the server and players' games, 40 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 203 mods (129 on both the server and players' games, 40 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 163 mods, about 956 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 169 mods, about 979 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the Server and in Every Player's Game (123)
+## On the Server and in Every Player's Game (129)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -41,11 +41,15 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Create: Central Kitchen](https://modrinth.com/mod/create-central-kitchen) | 2.6.2b | 512 KB | LGPL-3.0-or-later | - |
 | [Create: Connected](https://modrinth.com/mod/create-connected) | 1.3.4-mc1.21.1 | 6.8 MB | AGPL-3.0-or-later | [wiki](https://github.com/hlysine/create_connected/wiki) |
 | [Create Crafts & Additions](https://modrinth.com/mod/createaddition) | neoforge-1.21.1-1.7.2 | 1.8 MB | MIT | - |
+| [Create Deco](https://modrinth.com/mod/create-deco) | 2.1.3 | 3.3 MB | MIT | - |
 | [Create: Dragons Plus](https://modrinth.com/mod/create-dragons-plus) | 1.11.9 | 1.1 MB | LGPL-3.0-or-later | - |
+| [Create: Enchantment Industry](https://modrinth.com/mod/create-enchantment-industry) | 2.5.5 | 1.6 MB | LGPL-3.0-or-later | - |
 | [Create: Northstar Redux](https://modrinth.com/mod/northstar-redux) | 0.6.6+1.21.1 | 11.6 MB | MIT | [wiki](https://github.com/Astronauts-of-Create/Northstar-Redux/wiki) |
 | [Create: Northstar Structures](https://modrinth.com/mod/create-northstar-structures) | 1.1.0 | 4.7 MB | MIT | - |
 | [Create: Power Loader](https://modrinth.com/mod/create-power-loader) | 2.0.5-mc1.21.1 | 442 KB | MIT | [wiki](https://github.com/hlysine/create_power_loader/wiki) |
 | [Create Slice & Dice](https://modrinth.com/mod/slice-and-dice) | 4.3.4 | 1.4 MB | Custom | - |
+| [Create: Steam 'n' Rails](https://modrinth.com/mod/create-steam-n-rails) | 1.8.2+neoforge-mc1.21.1 | 17.1 MB | LGPL-3.0-only | [wiki](https://github.com/Layers-of-Railways/Railway/wiki) |
+| [Create: Trading Floor](https://modrinth.com/mod/create-trading-floor) | 3.0.16 | 214 KB | MIT | - |
 | [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul) | 4.0.6 | 1.2 MB | All Rights Reserved | - |
 | [Critters and Companions](https://modrinth.com/mod/critters-and-companions) | 2.7.1 | 2.1 MB | All Rights Reserved | - |
 | [Cultural Delights](https://modrinth.com/mod/cultural-delights) | 0.19.9-1.21.1 | 1.0 MB | All Rights Reserved | - |
@@ -119,8 +123,10 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Simply Swords](https://modrinth.com/mod/simply-swords) | 1.70.2-1.21.1 | 16.3 MB | Custom | [wiki](https://github.com/Sweenus/SimplySwords/wiki) |
 | [Simply Tooltips](https://modrinth.com/mod/simply-tooltips) | 0.1.5 | 5.5 MB | Timefall Development License 1.2 | - |
 | [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks) | 1.21.1-3.26.27.2292 | 1.4 MB | All Rights Reserved | [wiki](https://github.com/P3pp3rF1y/SophisticatedBackpacks/wiki) |
+| [Sophisticated Backpacks Create Integration](https://modrinth.com/mod/sophisticated-backpacks-create-integration) | 1.21.1-0.2.3.194 | 94 KB | All Rights Reserved | - |
 | [Sophisticated Core](https://modrinth.com/mod/sophisticated-core) | 1.21.1-1.5.52.2544 | 1.9 MB | All Rights Reserved | - |
 | [Sophisticated Storage](https://modrinth.com/mod/sophisticated-storage) | 1.21.1-1.6.31.2284 | 2.1 MB | All Rights Reserved | [wiki](https://github.com/P3pp3rF1y/SophisticatedStorage/wiki) |
+| [Sophisticated Storage Create Integration](https://modrinth.com/mod/sophisticated-storage-create-integration) | 1.21.1-0.1.25.260 | 182 KB | All Rights Reserved | - |
 | [Supplementaries](https://modrinth.com/mod/supplementaries) | 1.21.1-4.1.8 | 13.9 MB | Supplementaries Team License | [wiki](https://github.com/MehVahdJukaar/Supplementaries/wiki) |
 | [TerraBlender](https://modrinth.com/mod/terrablender) | 4.1.0.8 | 120 KB | LGPL-3.0-only | [wiki](https://github.com/Glitchfiend/TerraBlender/wiki) |
 | [The Aether](https://modrinth.com/mod/aether) | 1.21.1-1.5.10-neoforge | 40.2 MB | Custom | [wiki](https://aether.wiki.gg/) |

@@ -210,7 +210,7 @@ xp = 300
 key = "sapphire"
 title = "Lunar Sapphire"
 needs = "moon"
-text = "Lunar sapphire grows in Moon caves the way amethyst does. Polished, it goes into advanced circuits, the auto-landing station and the interplanetary navigator."
+text = "Lunar sapphire grows in Moon caves the way amethyst does. Only a tool with Silk Touch takes a grown cluster, and crushing wheels turn it into three shards or more. Polished, it goes into advanced circuits, the auto-landing station and the interplanetary navigator."
 item = "northstar:lunar_sapphire_shard"
 give = "northstar:circuit*2"
 

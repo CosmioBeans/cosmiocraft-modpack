@@ -25,6 +25,18 @@
       "what": "The inventory in creative mode.",
       "steps": ["inventory", "wait 1"],
       "after": ["close", "wait 1"]
+    },
+    {
+      "name": "bogeys",
+      "what": "The choice of a train's bogeys of Create: Steam 'n' Rails, opened by its key with a train casing in hand.",
+      "steps": [
+        "command item replace entity @s weapon.mainhand with create:railway_casing",
+        "wait 2",
+        "key alt down",
+        "key alt up",
+        "wait 1"
+      ],
+      "after": ["close", "command item replace entity @s weapon.mainhand with minecraft:air", "wait 1"]
     }
   ],
   "accepted": [

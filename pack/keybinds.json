@@ -4686,6 +4686,30 @@
       "note_es": "La predeterminada de Create; comparte Alt izquierdo con las combinaciones con Alt de la distribución a propósito: solo actúa con un esquema colocado en la mano"
     },
     {
+      "name": "railways.keyinfo.cycle_menu",
+      "key": "key.keyboard.left.alt",
+      "modifier": "",
+      "group": "Building & Moving",
+      "label": "Steam 'n' Rails: Block Sets (Hold)",
+      "label_es": "Steam 'n' Rails: juegos de bloques (mantener)",
+      "about": "With a block of one of its sets in hand, such as locometal or a smokestack, holding it shows a wheel with the others of the set.",
+      "about_es": "Con un bloque de uno de sus juegos en la mano, como el locometal o una chimenea, mantenerla muestra una rueda con los demás del juego.",
+      "note": "Steam 'n' Rails' default; shares Left Alt with the layout's Alt combinations on purpose: it acts only while such a block is held",
+      "note_es": "La predeterminada de Steam 'n' Rails; comparte Alt izquierdo con las combinaciones con Alt de la distribución a propósito: solo actúa con un bloque así en la mano"
+    },
+    {
+      "name": "railways.keyinfo.bogey_menu",
+      "key": "key.keyboard.left.alt",
+      "modifier": "",
+      "group": "Building & Moving",
+      "label": "Steam 'n' Rails: Bogey Styles",
+      "label_es": "Steam 'n' Rails: estilos de bogie",
+      "about": "With a train casing in hand, opens the list of bogey styles, for the next bogey placed on a track.",
+      "about_es": "Con un revestimiento de tren en la mano, abre la lista de estilos de bogie, para el próximo bogie que se coloque en una vía.",
+      "note": "Steam 'n' Rails' default; shares Left Alt with the layout's Alt combinations on purpose: it acts only while a train casing is held",
+      "note_es": "La predeterminada de Steam 'n' Rails; comparte Alt izquierdo con las combinaciones con Alt de la distribución a propósito: solo actúa con un revestimiento de tren en la mano"
+    },
+    {
       "name": "create.keyinfo.ctrl_modifier",
       "key": "key.keyboard.left.control",
       "modifier": "",

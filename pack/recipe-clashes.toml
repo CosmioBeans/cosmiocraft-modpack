@@ -115,3 +115,21 @@ about = "Create: Connected's two ways to turn its vertical step back; its own co
 items = [
     ["copycats:copycat_vertical_step", "create:copycat_step"],
 ]
+
+[[accepted]]
+about = "Four iron ingots in a ring: the Aether's iron ring and Create Deco's iron support"
+items = [
+    ["aether:iron_ring", "createdeco:iron_support"],
+]
+
+[[accepted]]
+about = "A minecart with a jukebox, one of Etched, which plays its discs, and one of Steam 'n' Rails"
+items = [
+    ["etched:jukebox_minecart", "railways:jukeboxcart"],
+]
+
+[[accepted]]
+about = "Steam 'n' Rails' own black and white hazard stripes, which differ in the color of the first stripe"
+items = [
+    ["railways:black_hazard_stripes_diagonal_on_white", "railways:white_hazard_stripes_diagonal_on_black"],
+]

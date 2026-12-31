@@ -714,6 +714,13 @@ text = "Quince librerías alrededor de una mesa de encantamientos desbloquean lo
 title = "Reparaciones"
 text = "Un yunque repara el equipo y combina libros encantados."
 
+[quest.gear_combat.grindstone_book]
+title = "Guardados en un libro"
+text = [
+  "Una piedra de afilar pasa encantamientos de un objeto a un libro común: el objeto encantado va en un lugar, el libro en el otro, y la lista entre los dos dice cuáles pasan. El objeto queda, sin ellos.",
+  "Los niveles pasan como están, las maldiciones quedan en el objeto, y no se paga experiencia por lo que se conserva.",
+]
+
 [quest.gear_combat.trim]
 title = "Forjando una nueva imagen"
 text = "Los moldes de herrería con diseños de armadura salen de estructuras de todo el mundo."
@@ -3232,7 +3239,7 @@ loot_title = "Suministros de la base lunar"
 
 [quest.space.sapphire]
 title = "Lunar Sapphire"
-text = "El Lunar Sapphire crece en las cuevas de la Luna igual que la amatista. Pulido, se usa en el Advanced Circuit, la Auto-Landing Station y el Interplanetary Navigator."
+text = "El Lunar Sapphire crece en las cuevas de la Luna igual que la amatista. Un racimo crecido solo se recoge con una herramienta con Toque de seda, y las ruedas trituradoras sacan de él tres fragmentos o más. Pulido, se usa en el Advanced Circuit, la Auto-Landing Station y el Interplanetary Navigator."
 
 [quest.space.lunar_base]
 title = "Base lunar"
@@ -3670,6 +3677,117 @@ text = "Un ventilador revestido que sopla a través de aliento de dragón o de u
 [quest.create.bulk_enchanting]
 title = "Encantamiento a granel"
 text = "Un ventilador revestido que sopla a través de una nube dorada (Golden Aercloud) hace el trabajo del altar del Aether sobre los objetos de su corriente, reparaciones incluidas, e incuba huevos de moa. Esta misión pide cuatro Healing Stone."
+
+[quest.create.moving_storage]
+title = "Almacenamiento en movimiento"
+text = "Los cofres, barriles y cajas de shulker de Sophisticated Storage y las mochilas colocadas funcionan en los artefactos de Create. Un clic derecho abre su ventana mientras el artefacto se mueve, y sus mejoras siguen funcionando."
+check = "Un cofre o una mochila abiertos en un artefacto"
+
+[quest.create.locometal]
+title = "Locometal"
+text = [
+  "Un cortapiedras corta un bloque de hierro en ocho bloques de locometal, la chapa de los trenes de Steam 'n' Rails. Viene con remaches, ranurado, en placas y envuelto, y en el color de cada tinte, con calderas, topes y chimeneas a juego.",
+  "Un tinte usado en una chimenea colorea su humo. Mantener Alt con un bloque de un juego en la mano muestra los demás de su juego.",
+]
+
+[quest.create.track_switch]
+title = "Cambios de vía"
+text = [
+  "Un cambio de vía primero se vincula a una vía y después se coloca al lado. Manda los trenes que pasan por su marca a la izquierda, derecho o a la derecha: con un clic derecho, con redstone o con una flecha que lo golpea.",
+  "El de andesita desvía los trenes manejados a mano y los que siguen un horario; un comparador lee su dirección.",
+]
+
+[quest.create.semaphore]
+title = "Semáforos"
+text = "Colocado en un poste sobre una señal de tren, un semáforo muestra desde lejos si la vía está libre. Un segundo semáforo encima del primero, en una señal de latón, distingue una vía bloqueada en parte de una cerrada."
+
+[quest.create.train_coupler]
+title = "Acoplar trenes"
+text = "Un acople de vagones une dos trenes en uno, o los separa, sin desarmar ninguno. Se vincula a una vía, se ajusta con una llave a la distancia entre los vagones y a acoplar o desacoplar, y funciona cuando recibe energía."
+
+[quest.create.conductor]
+title = "Maquinistas"
+text = [
+  "Una gorra de maquinista usada en un revestimiento de andesita colocado lo convierte en un maquinista. En el asiento de un tren, un maquinista maneja según un horario.",
+  "Los maquinistas aprietan botones y mueven palancas cuando los mira un jugador con una gorra de su color, o sin gorra. También llevan una caja de herramientas detrás de su jugador.",
+]
+
+[quest.create.conductor_whistle]
+title = "Llamar un tren"
+text = "Usado en un maquinista que va en un tren, el silbato queda vinculado a los dos. Usado después en una vía o en una estación, llama al tren hasta ahí, diga lo que diga su horario."
+
+[quest.create.handcar]
+title = "Carro manual"
+text = "Un carro manual va por cualquier vía y no necesita estación ni combustible, solo la fuerza de quien lo maneja: da hambre. Una llave lo levanta."
+
+[quest.create.monorail]
+title = "Un solo riel"
+text = "Además de una vía en cada tipo de madera hay vías angostas y anchas, y el monorriel, cuyos trenes también cuelgan por debajo. Un tren anda por las vías para las que están hechos sus bogies."
+
+[quest.create.liquid_experience]
+title = "Experiencia líquida"
+text = [
+  "Un bloque de experiencia usado en una fluid hatch hace una compuerta de experiencia. En un depósito de fluidos, un clic derecho guarda la experiencia de un jugador como líquido, y un clic derecho agachado la devuelve.",
+  "Un punto de experiencia es 1 mB. Un escurridor vacía los frascos de experiencia en el mismo líquido.",
+]
+
+[quest.create.mechanical_grindstone]
+title = "Muela mecánica"
+text = [
+  "Una muela mecánica usada en un escurridor hace un escurridor con muela, y una segunda que gira encima muele lo que pasa entre las dos. Las pepitas de experiencia se vuelven experiencia líquida, y los objetos encantados entregan la suya a cambio de sus encantamientos.",
+  "También hace el trabajo del papel de lija. Para conservar un encantamiento, una piedra de afilar lo pasa a un libro.",
+]
+
+[quest.create.blaze_enchanter]
+title = "Encantador de Blaze"
+text = [
+  "En una mesa de herrería, un molde de mejora de blaze, un quemador de blaze y una mesa de encantamientos hacen un encantador de blaze. Encanta lo que recibe a cambio de experiencia líquida, al nivel fijado en su costado, hasta 30, y los brazos mecánicos pueden atenderlo.",
+  "El primer molde sale de un bastión en ruinas: hay uno en cada cofre del tesoro y en uno de cada diez de los demás cofres. Siete varas de blaze y netherrack lo copian.",
+]
+
+[quest.create.blaze_forger]
+title = "Forjador de Blaze"
+text = [
+  "Con un yunque en lugar de la mesa de encantamientos, el mismo trabajo hace un forjador de blaze. Hace el trabajo de un yunque a cambio de experiencia líquida, y los trabajos anteriores en un objeto nunca suben su precio.",
+  "El panel de su costado fija lo que hace: unir dos objetos iguales, poner los encantamientos de un libro en un objeto, o pasar un encantamiento a una plantilla de encantamiento vacía. Llega a los mismos niveles que un yunque, X en la mayoría.",
+]
+
+[quest.create.printer]
+title = "Impresora"
+text = [
+  "Una impresora copia lo que tiene en su filtro en los objetos que pasan por debajo: libros escritos, horarios de tren, nombres, y libros encantados en libros comunes a cambio de experiencia líquida.",
+  "Cada nivel hace más cara la copia de un libro encantado. Los libros con niveles por encima de VI cuestan más de lo que cabe en su depósito.",
+]
+
+[quest.create.super_enchanting]
+title = "Superencantamiento"
+text = [
+  "Un pastel de experiencia, con su base llenada por un surtidor con un cubo de experiencia líquida, pone a hervir a un encantador o a un forjador de blaze. El encantador llega entonces al nivel 60 y encuentra encantamientos de tesoro, y el forjador une encantamientos que se excluyen entre sí.",
+  "En ese estado solo aceptan plantillas de superencantamiento, prensadas de un bloque de experiencia alcanzado por un rayo, y ellos mismos atraen rayos. Un pararrayos cerca los mantiene enteros.",
+]
+
+[quest.create.experience_lantern]
+title = "Lámpara de experiencia"
+text = "Una lámpara de experiencia junta la experiencia que hay alrededor, como la que suelta una granja de mobs, y brilla más cuanto más llena está. También se la saca a los jugadores que están cerca; el panel de arriba fija esa distancia, de uno a cuatro bloques."
+
+[quest.create.trading_depot]
+title = "Comercio automático"
+text = [
+  "Un trading depot se coloca contra la mesa de trabajo de un aldeano. El aldeano toma de ahí el precio y deja ahí la mercadería cada vez que trabaja, lo que los aldeanos hacen de día. El filtro nombra la mercadería que se compra.",
+  "Dos en la misma mesa de trabajo sirven para un intercambio que pide dos cosas.",
+]
+
+[quest.create.catwalks]
+title = "Pasarelas"
+text = "Un cortapiedras corta una aleación de andesita en cuatro pasarelas. Create Deco tiene pasarelas con escaleras y barandas, soportes, cercas de malla, puertas, ventanas y cascos en andesita, zinc, cobre, hierro, hierro industrial y latón."
+
+[quest.create.cage_lamps]
+title = "Lámparas de rejilla"
+text = "Una antorcha entre una aleación de andesita y una lámina de andesita hace una lámpara de rejilla amarilla. Una antorcha de redstone hace una roja, una antorcha de alma una azul y unas bayas luminosas una verde, y los demás metales tienen sus propias lámparas."
+
+[quest.create.coins]
+title = "Acuñadas"
+text = "Una prensa mecánica estampa una pepita en una moneda, y cuatro monedas hacen una pila que se puede colocar. Sirven para tiendas y precios entre jugadores: de oro, latón, cobre, hierro, hierro industrial, zinc y netherita."
 
 [chapter.applied_energistics]
 title = "Applied Energistics"

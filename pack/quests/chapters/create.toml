@@ -624,3 +624,215 @@ mods = ["create-dragons-plus"]
 text = "An encased fan blowing through a golden aercloud does the work of the Aether's altar on the items in its stream, repairs included, and hatches moa eggs. This quest wants four healing stones."
 item = "aether:healing_stone*4"
 give = "aether:ambrosium_shard*8"
+
+# ---- Sophisticated Storage and Backpacks on contraptions -----------------------------------------------------------
+
+[[quest]]
+key = "moving_storage"
+title = "Moving Storage"
+needs = ["contraption", "storage_travel:storage_chest"]
+icon = "sophisticatedstorage:chest"
+mods = ["sophisticated-storage-create-integration", "sophisticated-backpacks-create-integration"]
+text = "Sophisticated Storage's chests, barrels and shulker boxes and placed backpacks work on Create's contraptions. A right-click opens their window while the contraption moves, and their upgrades keep working."
+check = "A chest or a backpack opened on a contraption"
+give = "create:super_glue"
+
+# ---- Steam 'n' Rails: railways -------------------------------------------------------------------------------------
+
+[[quest]]
+key = "locometal"
+title = "Locometal"
+needs = "track"
+text = [
+  "A stonecutter cuts an iron block into eight blocks of locometal, the plating of Steam 'n' Rails' trains. It comes riveted, slashed, plated and wrapped, and in the color of every dye, with boilers, buffers and smokestacks to match.",
+  "A dye used on a smokestack colors its smoke. Holding Alt with a block of a set in hand shows the others of its set.",
+]
+item = "railways:riveted_locometal*16"
+give = "minecraft:campfire*2"
+
+[[quest]]
+key = "track_switch"
+title = "Track Switches"
+needs = "train"
+text = [
+  "A track switch is linked to a track first and then placed beside it. It sends trains that pass its marker left, straight on or right: with a right-click, by redstone, or by an arrow shot at it.",
+  "The andesite one turns trains driven by hand and by schedule; a comparator reads its direction.",
+]
+item = "railways:track_switch_andesite"
+give = "create:track*16"
+
+[[quest]]
+key = "semaphore"
+title = "Semaphores"
+needs = "signals"
+text = "Placed on a pole above a train signal, a semaphore shows from afar whether the way is free. A second one above the first on a brass signal tells a way that is partly blocked from one that is closed."
+item = "railways:semaphore*2"
+give = "create:electron_tube*2"
+
+[[quest]]
+key = "train_coupler"
+title = "Coupling Trains"
+needs = "track_switch"
+text = "A train coupler joins two trains into one, or parts them, without either being taken apart. It is linked to a track, set with a wrench to the gap between the carriages and to coupling or decoupling, and works when it is powered."
+item = "railways:track_coupler"
+give = "create:railway_casing*2"
+
+[[quest]]
+key = "conductor"
+title = "Conductors"
+needs = "train"
+text = [
+  "A conductor's cap used on a placed andesite casing turns it into a conductor. In a train's seat a conductor drives by schedule.",
+  "Conductors press buttons and pull levers when a player with a cap of their color, or with none, looks at one. They also carry a toolbox after their player.",
+]
+item = "railways:white_conductor_cap"
+give = "create:andesite_casing*2"
+
+[[quest]]
+key = "conductor_whistle"
+title = "Calling a Train"
+needs = "conductor"
+text = "Used on a conductor in a train, the whistle is bound to both of them. Used on a track or a station after that, it calls the train there, whatever its schedule says."
+item = "railways:conductor_whistle"
+give = "minecraft:gold_nugget*16"
+
+[[quest]]
+key = "handcar"
+title = "Handcar"
+needs = "track"
+optional = true
+text = "A handcar goes on any track and needs no station and no fuel, only its driver's strength: it makes hungry. A wrench picks it up."
+item = "railways:handcar"
+give = "minecraft:bread*8"
+
+[[quest]]
+key = "monorail"
+title = "One Rail"
+needs = "locometal"
+optional = true
+text = "Beside a track in every kind of wood there are narrow and wide tracks and the monorail, whose trains also hang below it. A train runs on the tracks its bogeys are built for."
+item = "railways:track_monorail*32"
+give = "create:metal_girder*8"
+
+# ---- Enchantment Industry: experience and enchanting ---------------------------------------------------------------
+
+[[quest]]
+key = "liquid_experience"
+title = "Liquid Experience"
+needs = "fluid_hatch"
+text = [
+  "A block of experience used on a fluid hatch makes an experience hatch. On a fluid tank, a right-click stores a player's experience as a liquid, and a right-click while sneaking takes it back.",
+  "One point of experience is 1 mB. An item drain empties bottles o' enchanting into the same liquid.",
+]
+item = "create_enchantment_industry:experience_hatch"
+give = "minecraft:experience_bottle*8"
+
+[[quest]]
+key = "mechanical_grindstone"
+title = "Mechanical Grindstone"
+needs = "liquid_experience"
+text = [
+  "A mechanical grindstone used on an item drain makes a grindstone drain, and a second one turning above it grinds what comes between them. Nuggets of experience become liquid experience, and enchanted items give theirs up for it.",
+  "It also does the work of sandpaper. To keep an enchantment instead, a grindstone moves it into a book.",
+]
+item = "create_enchantment_industry:mechanical_grindstone*2"
+give = "create:experience_nugget*16"
+
+[[quest]]
+key = "blaze_enchanter"
+title = "Blaze Enchanter"
+needs = ["liquid_experience", "blaze_burner", "nether:loot_bastion"]
+text = [
+  "At a smithing table, a blaze upgrade template, a blaze burner and an enchanting table make a blaze enchanter. It enchants what it is handed for liquid experience, at the level set on its side, up to 30, and mechanical arms can serve it.",
+  "The first template comes from a bastion remnant: every treasure chest has one, and one in ten of the other chests. Seven blaze rods and netherrack copy it.",
+]
+item = "create_enchantment_industry:blaze_enchanter"
+give = "minecraft:lapis_lazuli*16"
+xp = 100
+
+[[quest]]
+key = "blaze_forger"
+title = "Blaze Forger"
+needs = ["blaze_enchanter", "gear_combat:anvil"]
+text = [
+  "With an anvil in the enchanting table's place, the same work makes a blaze forger. It does an anvil's work for liquid experience, and earlier work on an item never raises its price.",
+  "The panel on its side sets what it does: join two like items, put a book's enchantments on an item, or take an enchantment off into a blank enchanting template. It goes up to the same levels as an anvil, X for most.",
+]
+item = "create_enchantment_industry:blaze_forger"
+give = "create_enchantment_industry:enchanting_template*2"
+xp = 100
+
+[[quest]]
+key = "printer"
+title = "Printer"
+needs = ["liquid_experience", "brass", "spout"]
+text = [
+  "A printer copies what is set in its filter onto items that pass below it: written books, train schedules, names, and enchanted books onto plain ones for liquid experience.",
+  "Every level makes the copy of an enchanted book cost more. Books with levels above VI cost more than its tank holds.",
+]
+item = "create_enchantment_industry:printer"
+give = "minecraft:book*8"
+
+[[quest]]
+key = "super_enchanting"
+title = "Super Enchanting"
+needs = "blaze_enchanter"
+optional = true
+text = [
+  "A cake o' enchanting, its base filled with a bucket of liquid experience by a spout, sets a blaze enchanter or a blaze forger seething. The enchanter then goes up to level 60 and finds treasure enchantments, and the forger joins enchantments that exclude each other.",
+  "In that state they take only super enchanting templates, pressed from a block of experience that lightning has struck, and draw lightning themselves. A lightning rod nearby keeps them whole.",
+]
+item = "create_enchantment_industry:experience_cake"
+give = "minecraft:lightning_rod"
+
+[[quest]]
+key = "experience_lantern"
+title = "Experience Lantern"
+needs = "liquid_experience"
+optional = true
+text = "An experience lantern gathers the experience around it, such as what a mob farm drops, and shines brighter the fuller it is. It also drains players who stand close to it; the panel on top sets that distance, from one to four blocks."
+item = "create_enchantment_industry:experience_lantern"
+give = "create:fluid_pipe*8"
+
+# ---- Trading Floor -------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "trading_depot"
+title = "Automatic Trade"
+needs = ["belt", "deployer"]
+text = [
+  "A trading depot is attached to a villager's workstation. The villager takes the price from it and leaves the goods on it whenever they work, which villagers do by day. The filter names the goods to buy.",
+  "Two depots at one workstation serve a trade that asks for two things.",
+]
+item = "trading_floor:trading_depot"
+advancement = "trading_floor:money_money_money"
+give = "minecraft:emerald*8"
+
+# ---- Create Deco ---------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "catwalks"
+title = "Catwalks"
+needs = "andesite_alloy"
+optional = true
+text = "A stonecutter cuts one andesite alloy into four catwalks. Create Deco has catwalks with stairs and railings, supports, mesh fences, doors, windows and hulls in andesite, zinc, copper, iron, industrial iron and brass."
+item = "createdeco:andesite_catwalk*16"
+give = "createdeco:andesite_support*8"
+
+[[quest]]
+key = "cage_lamps"
+title = "Cage Lamps"
+needs = "press"
+optional = true
+text = "A torch between an andesite alloy and an andesite sheet makes a yellow cage lamp. A redstone torch makes a red one, a soul torch a blue one and glow berries a green one, and the other metals have lamps of their own."
+items = ["createdeco:yellow_andesite_lamp*4", "createdeco:blue_andesite_lamp"]
+give = "minecraft:glow_berries*8"
+
+[[quest]]
+key = "coins"
+title = "Minted"
+needs = "press"
+optional = true
+text = "A mechanical press stamps a nugget into a coin, and four coins make a stack that can be placed. They are good for shops and prices among players: gold, brass, copper, iron, industrial iron, zinc and netherite."
+item = "createdeco:gold_coin*16"
+give = "minecraft:gold_nugget*16"

@@ -30,6 +30,20 @@
       "why": "TooManyRecipeViewers answers to the mod id jei as version 19.27.0.343, and Sophisticated Core asks for JEI 19.32.0.359 or newer when JEI is there. NeoForge would refuse to start; this takes that one demand away. The Sophisticated mods talk to EMI themselves."
     },
     {
+      "file": "config/fml.toml",
+      "section": "dependencyOverrides",
+      "key": "sophisticatedstoragecreateintegration",
+      "value": "[\"-jei\"]",
+      "why": "The same demand as Sophisticated Core's, for JEI 19.32.0.359 or newer, from its part for Create contraptions. It talks to EMI itself."
+    },
+    {
+      "file": "config/fml.toml",
+      "section": "dependencyOverrides",
+      "key": "sophisticatedbackpackscreateintegration",
+      "value": "[\"-jei\"]",
+      "why": "The same demand as Sophisticated Core's, for JEI 19.32.0.359 or newer, from its part for Create contraptions. It talks to EMI itself."
+    },
+    {
       "file": "config/DistantHorizons.toml",
       "section": "client.advanced.autoUpdater",
       "key": "enableAutoUpdater",
@@ -261,6 +275,27 @@
       "why": "Let's Do Foundation's own land claims stay off in singleplayer and LAN worlds too, as on the server: the pack's claims are Open Parties and Claims."
     },
     {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.fluids",
+      "key": "printingEnchantedBookCostMultiplier",
+      "value": "5.0",
+      "why": "A printer copies an enchanted book for liquid experience. At five times the price, a copy of a book up to about level VI fits the printer's 4,000 mB, and the higher levels an anvil makes in this pack have to be earned."
+    },
+    {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.enchantments",
+      "key": "blazeEnchanterMaxLevelExtension",
+      "value": "0",
+      "why": "Super enchanting would add a level above the enchantment's own highest, also for enchantments where one more does nothing or harm. Higher levels are the anvil's and the Blaze Forger's work, up to the CosmioCraft mod's caps."
+    },
+    {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.enchantments",
+      "key": "blazeForgerMaxLevelExtension",
+      "value": "0",
+      "why": "The Blaze Forger goes by the CosmioCraft mod's caps, as the anvil does. Super forging would add one more level to them."
+    },
+    {
       "file": "config/doggytalents-server.toml",
       "section": "\"Dog Constants\"",
       "key": "all_player_cannot_attack_dog",
@@ -408,6 +443,27 @@
       "key": "enableClaims",
       "value": "false",
       "why": "Let's Do Foundation's own land claims stay off: the pack's claims are Open Parties and Claims, and two claim systems would each protect land the other doesn't know."
+    },
+    {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.fluids",
+      "key": "printingEnchantedBookCostMultiplier",
+      "value": "5.0",
+      "why": "A printer copies an enchanted book for liquid experience. At five times the price, a copy of a book up to about level VI fits the printer's 4,000 mB, and the higher levels an anvil makes in this pack have to be earned."
+    },
+    {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.enchantments",
+      "key": "blazeEnchanterMaxLevelExtension",
+      "value": "0",
+      "why": "Super enchanting would add a level above the enchantment's own highest, also for enchantments where one more does nothing or harm. Higher levels are the anvil's and the Blaze Forger's work, up to the CosmioCraft mod's caps."
+    },
+    {
+      "file": "config/create_enchantment_industry-server.toml",
+      "section": "kinetics.enchantments",
+      "key": "blazeForgerMaxLevelExtension",
+      "value": "0",
+      "why": "The Blaze Forger goes by the CosmioCraft mod's caps, as the anvil does. Super forging would add one more level to them."
     },
     {
       "file": "config/doggytalents-server.toml",

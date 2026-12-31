@@ -138,6 +138,9 @@ Still on:
 - Better Clouds contacts its author's servers only after a cloud shader fails to compile or the graphics driver
   reports an error: it then reads a list from Google Cloud Storage and, when the list allows it, sends that error.
   Its issue report screen asks first.
+- Create: Steam 'n' Rails reads the list of its developers' capes from GitHub (raw.githubusercontent.com) at every start
+  of a player's game, and sends nothing with it. Its command that names a train's owner asks Mojang
+  (`sessionserver.mojang.com`) for the player's name.
 - Each game that plays an Etched music disc made from a web address (SoundCloud, Bandcamp and others) fetches the
   music from that address. Immersive Melodies' import screen sends the chosen file to api.conczin.net to convert it.
 - What Are They Up To shares, through the server, what a player is doing with the players nearby: typing (not the

@@ -108,6 +108,18 @@ item = "minecraft:anvil"
 give = ["minecraft:smithing_table", "minecraft:amethyst_shard*4"]
 
 [[quest]]
+key = "grindstone_book"
+title = "Saved in a Book"
+needs = "anvil"
+icon = "minecraft:grindstone"
+text = [
+  "A grindstone moves enchantments from an item into a plain book: the enchanted item goes in one slot, the book in the other, and the list between them says which of the enchantments go. The item stays, without them.",
+  "The levels move as they are, curses stay on the item, and no experience is paid out for what is kept.",
+]
+advancement = "cosmiocraft:tools/grindstone_book"
+give = "minecraft:book*4"
+
+[[quest]]
 key = "trim"
 title = "Crafting a New Look"
 needs = "anvil"

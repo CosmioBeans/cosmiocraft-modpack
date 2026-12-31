@@ -61,6 +61,9 @@ when:
     the cooking pot), and pack/data-overrides.toml doesn't list the recipe under [[lost_recipe]]; or that file
     lists one that is no longer lost. For both, the pack's own mod is read as its source is, so what it gives
     back counts before its release;
+  - a recipe of the set has an ingredient in a form the game can't read, without an "item" or a "tag" (Create Deco's
+    way back from a colored placard to a plain one). The game leaves the recipe out and says so only in its log. The
+    CosmioCraft mod ships such a recipe again, corrected, under the same name, and loads after that mod;
   - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
     list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
     nothing, so a renamed table shows only when a player opens the chest. A trial spawner's rewards and what it
@@ -71,6 +74,9 @@ when:
     The game skips such a file and logs nothing, so a block that drops nothing or a tag without its entries shows
     only in play;
   - a block that is named or tagged as an ore is outside the block tag c:ores, which Veinmine's ore group works on;
+  - Carry On would lift the machines of an add-on of Create, whose data names their old place: an add-on whose id
+    doesn't begin with "create", so that Carry On's own list doesn't cover it, is missing in CarriedBlocks.java of
+    the CosmioCraft mod;
   - a mod of the server's set adds a dimension that no cosmiocraft:own_spawns biome modifier of the CosmioCraft mod
     covers (other mods' mobs would spawn there), or such a modifier names biomes or mobs the set doesn't have;
   - a mod of the players' set reads or writes the text of the recipe viewer's search bar (through EMI's own
@@ -737,6 +743,42 @@ def read_own_recipes(recipes, folder=OWN_DATA, label="cosmiocraft"):
                     recipes[f"{found.group(1)}:{found.group(2)}"] = (label, recipe)
 
 
+def unreadable_ingredients(recipe):
+    """The ingredients of a recipe of the game's own kinds that the game can't read, as the file has them: an
+    ingredient names an "item", a "tag" or, for one of NeoForge's kinds, its "type". The game leaves out a recipe
+    with any other, with a line in the log that no player sees."""
+    kind = str(recipe.get("type", ""))
+    if kind.partition(":")[0] != "minecraft" and ":" in kind:
+        return []
+    key = recipe.get("key")
+    values = list(key.values()) if isinstance(key, dict) else []
+    for name in ("ingredient", "ingredients", "template", "base", "addition"):
+        if name in recipe:
+            values.append(recipe[name])
+    bad = []
+    while values:
+        value = values.pop(0)
+        if isinstance(value, list):
+            values += value
+        elif not isinstance(value, dict) or not any(isinstance(value.get(n), str) for n in ("item", "tag", "type")):
+            bad.append(value)
+    return bad
+
+
+def unreadable_recipe_problems(recipes, mod_ids):
+    """A problem for each recipe that loads with these mods and has an ingredient the game can't read."""
+    problems = []
+    for rid, (mod, recipe) in sorted(recipes.items()):
+        conditions = recipe.get("neoforge:conditions")
+        if any(condition_holds(c, mod_ids) is False for c in (conditions if isinstance(conditions, list) else [])):
+            continue
+        for value in unreadable_ingredients(recipe):
+            problems.append(f"{mod}'s recipe {rid} has the ingredient {json.dumps(value)[:80]}, which the game can't "
+                            f"read, so it leaves the recipe out. Ship it corrected under the same name in the "
+                            f"CosmioCraft mod, which then loads after {mod} (neoforge.mods.toml)")
+    return problems
+
+
 def lost_recipes(game, recipes, mod_ids):
     """The game's recipes that a mod's copy takes away: [(recipe id, mod, item, where)] for every recipe of the
     game ("game": id -> recipe) under whose id a mod ships another ("recipes": id -> (label, recipe), the copies
@@ -795,11 +837,13 @@ def check_lost_recipes(game, recipes, mod_ids):
     lost = lost_recipes(game, recipes, mod_ids)
     accepted, problems = accepted_losses("lost_recipe", ("recipe",))
     problems += lost_recipe_problems(lost, accepted)
-    for p in problems:
+    unreadable = unreadable_recipe_problems(recipes, mod_ids)
+    for p in problems + unreadable:
         print("  PROBLEM:", p)
     print(f"recipes of the game that mods' copies take away: {len(lost)} lost among {replaced} copies, "
           f"{len(problems)} problems")
-    return not problems
+    print(f"recipes with an ingredient the game can't read: {len(unreadable)} problems")
+    return not problems and not unreadable
 
 
 # Data files the game merges where several mods ship them: NeoForge's data maps and its list of loot modifiers. A
@@ -1798,6 +1842,67 @@ def check_class_names(entries):
     return not gone
 
 
+# Carry On lifts any block with data of its own, and a machine of Create set down elsewhere with its data still names
+# its old place. Carry On's own list leaves out Create's blocks and those of every mod whose id begins with "create";
+# the CosmioCraft mod names the other add-ons to it.
+CARRY_ON_LIST = "tschipp/carryon/common/config/CarryConfig$Common$Blacklist.class"
+CARRY_ON_SKIPS = (b"create:*", b"create*:*")
+CARRIED_JAVA = os.path.join(OWN_JAVA, "integration", "CarriedBlocks.java")
+CREATE_DATA_CLASSES = (b"com/simibubi/create/foundation/blockEntity/SmartBlockEntity",
+                       b"com/simibubi/create/content/kinetics/base/KineticBlockEntity",
+                       b"com/simibubi/create/foundation/block/IBE")
+
+
+def create_add_ons(paths):
+    """The ids of the mods in these jars that need Create and have blocks with data of Create's kind."""
+    found = set()
+    for path in paths:
+        with zipfile.ZipFile(path) as zf:
+            names = zf.namelist()
+            if "META-INF/neoforge.mods.toml" not in names:
+                continue
+            data = tomllib.loads(zf.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace"))
+            needs = data.get("dependencies", {})
+            ids = {m["modId"] for m in data.get("mods", []) if m.get("modId") != "create"
+                   and any(d.get("modId") == "create" for d in needs.get(m.get("modId"), []))}
+            ids = {i for i in ids if any(n.startswith(f"assets/{i}/blockstates/") for n in names)}
+            if ids and any(n.endswith("BlockEntity.class") and any(c in zf.read(n) for c in CREATE_DATA_CLASSES)
+                           for n in names):
+                found |= ids
+    return found
+
+
+def carried_problems(add_ons, listed, skips_create=True):
+    """What is wrong with the add-ons of Create that the CosmioCraft mod names to Carry On."""
+    problems = [] if skips_create else [
+        "Carry On's own list no longer leaves out create:* and create*:*: name Create and all its add-ons in "
+        "integration/CarriedBlocks.java"]
+    for mod in sorted(m for m in add_ons if not m.startswith("create") and m not in listed):
+        problems.append(f"Carry On lifts the machines of {mod}, an add-on of Create, with the data of their old place. "
+                        f"Name it in integration/CarriedBlocks.java of the CosmioCraft mod")
+    for mod in sorted(set(listed) - set(add_ons)):
+        problems.append(f"integration/CarriedBlocks.java names {mod}, which is no add-on of Create in the pack: take "
+                        f"it out")
+    return problems
+
+
+def check_carried(entries):
+    """Carry On leaves the machines of every add-on of Create alone."""
+    paths = {m["slug"]: jar(m) for m in entries if file_type(m) == "mod"}
+    if "carry-on" not in paths:
+        return True
+    with zipfile.ZipFile(paths["carry-on"]) as zf:
+        own = zf.read(CARRY_ON_LIST) if CARRY_ON_LIST in zf.namelist() else b""
+    with open(CARRIED_JAVA, encoding="utf-8") as f:
+        listed = re.findall(r'"([a-z_0-9]+)"', re.search(r"ADD_ONS = List\.of\(([^)]*)\)", f.read()).group(1))
+    add_ons = create_add_ons(paths.values())
+    problems = carried_problems(add_ons, listed, all(s in own for s in CARRY_ON_SKIPS))
+    for p in problems:
+        print(f"  PROBLEM: {p}")
+    print(f"add-ons of Create that Carry On leaves alone: {len(add_ons)} checked, {len(problems)} problems")
+    return not problems
+
+
 def dependency_overrides(settings, group):
     """{mod id: {the ids of the mods it no longer asks for}}: the demands that one side's settings take away with
     NeoForge's dependencyOverrides in config/fml.toml, where "-jei" under polymorph removes Polymorph's demand for
@@ -1916,6 +2021,7 @@ def main():
         ok &= check_data_files(server)
         ok &= check_unread_data(server)
         ok &= check_world(server, manifest)
+        ok &= check_carried(server)
     if which in ("all", "client"):
         by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",

@@ -1004,6 +1004,43 @@ class RecipeClashes(unittest.TestCase):
         self.assertIn("in a recipe of the type minecraft:smelting",
                       check_mods.lost_recipe_problems(lost[1:2], set())[0])
 
+    def test_add_ons_of_create_that_carry_on_lifts(self):
+        self.assertEqual([], check_mods.carried_problems({"railways", "createdeco"}, ["railways"]))
+        problems = check_mods.carried_problems({"railways", "createdeco"}, ["gone"], skips_create=False)
+        self.assertEqual(3, len(problems), problems)
+        self.assertIn("no longer leaves out", problems[0])
+        self.assertIn("lifts the machines of railways", problems[1])
+        self.assertIn("names gone, which is no add-on", problems[2])
+        with tempfile.TemporaryDirectory() as tmp:
+            def mod(name, needs, entity):
+                path = os.path.join(tmp, f"{name}.jar")
+                with zipfile.ZipFile(path, "w") as zf:
+                    zf.writestr("META-INF/neoforge.mods.toml", f'modLoader = "javafml"\n[[mods]]\nmodId = "{name}"\n'
+                                f'[[dependencies.{name}]]\nmodId = "{needs}"\n')
+                    zf.writestr(f"assets/{name}/blockstates/engine.json", "{}")
+                    zf.writestr("addon/EngineBlockEntity.class", entity)
+                return path
+            machine = check_mods.CREATE_DATA_CLASSES[1]
+            jars = [mod("rails", "create", machine), mod("cakes", "create", b"plain"), mod("other", "minecraft", machine)]
+            self.assertEqual({"rails"}, check_mods.create_add_ons(jars))
+
+    def test_an_ingredient_the_game_cant_read(self):
+        item, tag = {"item": "minecraft:stick"}, {"tag": "c:rods"}
+        own_kind = {"type": "neoforge:components", "items": "minecraft:book"}
+        self.assertEqual([], check_mods.unreadable_ingredients(
+            {"type": "minecraft:crafting_shaped", "pattern": ["ab"], "key": {"a": item, "b": [tag, own_kind]}}))
+        self.assertEqual([], check_mods.unreadable_ingredients({"type": "addon:cooking", "ingredients": [{"id": "x"}]}))
+        dye = {"id": "minecraft:white_dye"}
+        broken = {"type": "minecraft:crafting_shapeless", "ingredients": [tag, dye], "result": {"id": "addon:sign"}}
+        self.assertEqual([dye], check_mods.unreadable_ingredients(broken))
+        self.assertEqual(["#c:rods"], check_mods.unreadable_ingredients(
+            {"type": "crafting_shaped", "pattern": ["a"], "key": {"a": "#c:rods"}}))
+        off = [{"type": "neoforge:mod_loaded", "modid": "absent"}]
+        recipes = {"addon:sign": ("addon", broken), "addon:off": ("addon", {**broken, "neoforge:conditions": off})}
+        problems = check_mods.unreadable_recipe_problems(recipes, {"addon"})
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn('addon\'s recipe addon:sign has the ingredient {"id": "minecraft:white_dye"}', problems[0])
+
     def test_the_own_mods_recipes_as_its_source_has_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name, content in (("pack/recipe/stew.json", '{"type": "crafting_shapeless"}'),
@@ -2869,6 +2906,7 @@ class Titles(unittest.TestCase):
                             ("The `cc_works` objective", "The `cc_works` Objective"),
                             ("File in `pack/quests/`", "File in `pack/quests/`"),
                             ("Settings of `a b` and more", "Settings of `a b` and More"),
+                            ("Steam 'n' rails: block sets", "Steam 'n' Rails: Block Sets"),
                             ("On the server only (34)", "On the Server Only (34)")):
             self.assertEqual(titles.title_case(plain), name)
             self.assertEqual(titles.problems(name), [], name)
@@ -3313,6 +3351,49 @@ class QuestBookPictures(unittest.TestCase):
         self.assertEqual(0, frame.getpixel((0, 0))[3])
         self.assertEqual(rgb("line"), frame.getpixel((1, 1)))
 
+
+class WindowPictures(unittest.TestCase):
+    """The windows that tools/draw-brand.py draws: every slot and part is drawn where the mod's code puts it."""
+
+    WINDOW = ("mods/cosmiocraft/src/main/java/io/github/cosmiobeans/cosmiocraft/client/grindstone/"
+              "GrindstoneWindow.java")
+
+    def setUp(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        self.draw = load_module("draw_brand", "draw-brand.py")
+        with open(os.path.join(ROOT, self.WINDOW), encoding="utf-8") as f:
+            self.code = f.read()
+
+    def number(self, name):
+        return int(re.search(rf"int {name} = (\d+);", self.code).group(1))
+
+    def sunk(self, window, x, y, width, height):
+        """Whether a field of this size is drawn sunk into the window, with its first pixel inside the edge at x, y."""
+        gray = {name: (value,) * 3 + (255,) for name, value in self.draw.GRAYS.items()}
+        return (window.getpixel((x - 1, y - 1)) == gray["e"] and window.getpixel((x + width, y + height)) == gray["w"]
+                and {window.getpixel((x + i, y + j)) for i in range(width) for j in range(height)} == {gray["f"]})
+
+    def test_the_grindstones_slots_and_list_are_where_the_code_has_them(self):
+        window = self.draw.grindstone_window()
+        self.assertEqual((256, 256), window.size)
+        slots = re.search(r"int\[\]\[\] SLOTS = \{(.*)\};", self.code).group(1)
+        places = [(int(x), int(y)) for x, y in re.findall(r"\{(\d+), (\d+)\}", slots)]
+        self.assertEqual(3, len(places))
+        places += [(8 + column * 18, 84 + row * 18) for row in range(3) for column in range(9)]
+        places += [(8 + column * 18, 142) for column in range(9)]
+        for x, y in places:
+            self.assertTrue(self.sunk(window, x, y, 16, 16), f"no slot at {x}, {y}")
+        self.assertTrue(self.sunk(window, self.number("LIST_X"), self.number("LIST_Y"), self.number("LIST_WIDTH"),
+                                  self.number("ROWS") * self.number("ROW_HEIGHT") + 1))
+
+    def test_the_grindstones_parts_have_the_sizes_the_code_draws_them_in(self):
+        sizes = {name: self.draw.gray_picture(rows).size for name, rows in self.draw.GRINDSTONE_PARTS.items()}
+        box = self.number("BOX_SIZE")
+        self.assertEqual({"box": (box, box), "box_ticked": (box, box), "row": (4, 4), "book": (16, 16),
+                          "scroller": (self.number("SCROLLER_WIDTH"), self.number("SCROLLER_HEIGHT"))}, sizes)
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--write-samples"]:

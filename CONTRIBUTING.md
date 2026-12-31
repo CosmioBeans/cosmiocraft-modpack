@@ -58,6 +58,8 @@ What has gone wrong, and what catches it now:
 | Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
 | A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
 | What a mod takes away from the game: a squid without its ink sac, a creeper of a mod's own kind without gunpowder, a stew the crafting grid no longer makes, a forest without pigs | `tools/check-mods.py`, given back in the CosmioCraft mod; accepted in `pack/data-overrides.toml` under `[[lost_drop]]`, `[[lost_recipe]]` and `[[lost_spawn]]` |
+| A recipe that the game leaves out because an ingredient is written in a form it can't read | `tools/check-mods.py`; shipped corrected in the CosmioCraft mod |
+| An add-on of Create whose machines Carry On lifts with the data of their old place | `tools/check-mods.py`; named to Carry On in the CosmioCraft mod (`CarriedBlocks`) |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
 | A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
 | A mod for players' games only that counts on tags a server without it doesn't send: rain on copper without its sound | `tools/check-mods.py`; the mod goes on both sides, or in `CLIENT_TAGS` there with the reason |
@@ -304,10 +306,11 @@ changed is kept. For a setting new in the pack, an owner's value can't be told f
 changed; the server update's plan lists it under "Settings to change".
 
 NeoForge's own `config/fml.toml` takes `dependencyOverrides`: a key that is a mod's id, with a list of the mods it no
-longer asks for (`"[\"-jei\"]"` under `polymorph`). The pack has two, for players' games: TooManyRecipeViewers shows
-other mods' Just Enough Items recipes in EMI and answers to the id `jei` with an older version number than Polymorph
-and Sophisticated Core ask for. `tools/check-mods.py` leaves an overridden demand out and prints it, and fails on an
-override that the set no longer needs, so the list stays as short as it must be.
+longer asks for (`"[\"-jei\"]"` under `polymorph`). The pack has four, for players' games: TooManyRecipeViewers shows
+other mods' Just Enough Items recipes in EMI and answers to the id `jei` with an older version number than Polymorph,
+Sophisticated Core and the Create integrations of Sophisticated Storage and Backpacks ask for. `tools/check-mods.py`
+leaves an overridden demand out and prints it, and fails on an override that the set no longer needs, so the list stays
+as short as it must be.
 
 `client_other` and `server_other` hold values in other kinds of files; app 0.5.0 and the server updater of the same
 release read them, older ones never see them. Each has a `format`, `file`, `value` and `why`:

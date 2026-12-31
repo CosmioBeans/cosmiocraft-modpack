@@ -5,6 +5,51 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+Six add-ons for Create, a grindstone that saves enchantments in a book, and a mark on new items. With the CosmioCraft
+mod 0.2.33. The server and the games on it update together.
+
+### For Players
+
+- **A grindstone moves enchantments into a book.** An enchanted item goes in one slot and a plain book in the other. The
+  list between them shows the item's enchantments, and a click chooses which ones go. The item stays, without them, and
+  the book holds them at the levels they had. Curses stay on the item, and no experience is paid out for what is kept.
+  Without a book the grindstone works as before. The recipe viewer has a page on it.
+- **New items have a small star.** An item of a kind that was not carried before is marked in the inventory until the
+  mouse has been over it, it has been in the hand, or the window has been closed. The star moves with its item when the
+  inventory is sorted. **New Item Marks**, under Windows in the CosmioCraft mod's settings, turns it off.
+- **Railways.** Create: Steam 'n' Rails adds conductors and a whistle that calls a train, track switches, semaphores, a
+  coupler for trains, a handcar, tracks in every wood, narrow and wide tracks, a monorail, and the plates, boilers and
+  smokestacks to build locomotives from.
+- **Experience as a liquid.** Create: Enchantment Industry stores experience in tanks and enchants with it: the Blaze
+  Enchanter, the Blaze Forger, a printer that copies books, and a grindstone and a lantern that gather experience. The
+  Blaze Forger goes up to the same levels as the anvil. A copy of an enchanted book costs five times what the mod asks.
+- **Automatic trade.** Create: Trading Floor adds the trading depot, which trades with a villager who works beside it.
+- **Metal to build with.** Create Deco adds catwalks, supports, mesh fences, hulls, doors, windows, cage lamps, decals,
+  shipping containers and coins.
+- **Storage on the move.** Sophisticated Storage's chests and barrels and placed backpacks keep their windows and
+  upgrades on Create's contraptions.
+- Twenty-one quests on all of this: twenty in the chapter Create and one, **Saved in a Book**, in Gear and Combat.
+- Carry On no longer lifts the machines of Northstar and Slice & Dice, which kept the data of their old place when set
+  down. It never lifted Create's own. A wrench takes such a machine along.
+- The quest **Lunar Sapphire** names the tool: only Silk Touch takes a grown cluster on the Moon.
+- The game no longer ends on its own while it loads, which happened when the loading screen drew a line at the moment
+  Emojiful added an emoji to its list.
+
+### For Servers
+
+- The six mods run on the server too. Three settings of Create: Enchantment Industry differ from the mod's own
+  (`config/create_enchantment_industry-server.toml`): the price of a copied book, and no level above the highest from
+  super enchanting and super forging.
+
+### For Contributors
+
+- `tools/check-mods.py` finds recipes that the game leaves out because an ingredient is written in a form it can't read.
+- `tools/check-mods.py` finds add-ons of Create whose machines Carry On would lift.
+- `pack/windows.json` measures the list of bogeys of Create: Steam 'n' Rails too.
+- `tools/test-tools.py` holds the pictures of the grindstone's window to the places its code uses.
+
 ## [1.13.1] - 2026-12-30
 
 Music plays again, the pause menu's music player is back, and the key that sorts inventories sorts the hotbar too. With

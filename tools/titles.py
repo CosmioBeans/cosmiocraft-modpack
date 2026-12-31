@@ -7,8 +7,8 @@ Every word starts with a capital, as the game writes its own names ("We Need to 
 inside a name: the articles, the short conjunctions and the short prepositions in SMALL. The first and the last
 word, a word after a colon or a full stop, and a word that opens a quotation or a bracket always take one. A word
 with a capital of its own (JEI, TaCZ, CosmioCraft), a word that starts with a digit (2x2), a file name or an id
-(state.json, cc_works), a unit after a slash (Chunks/s) or after a figure (12 s, 3 h 20 min) and, in a guide, a
-code span stay as written. Both halves of a hyphenated word take a capital ("Deep-Sea Treasure").
+(state.json, cc_works), a unit after a slash (Chunks/s) or after a figure (12 s, 3 h 20 min), the short "and"
+between apostrophes (Steam 'n' Rails) and, in a guide, a code span stay as written. Both halves of a hyphenated word take a capital ("Deep-Sea Treasure").
 
     problems(text)      what a name has wrong, as a list of words to capitalize: the check the tools run
     title_case(text)    the name rewritten: for a first pass over new names, to be read afterwards
@@ -32,6 +32,7 @@ SMALL = {"a", "an", "the", "and", "but", "or", "nor", "for", "as", "at", "by", "
 WORD = re.compile(r"(?:`[^`]*`|[^\s`])+|`")
 UNIT = re.compile(r"/[a-z]{1,2}$")     # "per second" and the like, written as a unit: Chunks/s, m/s
 UNITS = {"s", "ms", "min", "h"}        # after a figure: 12 s, 3 h 20 min
+AND = {"'n'", "’n’", "‘n’"}   # "and" cut short, with a word on each side: Steam 'n' Rails
 OPENERS = "\"'([“‘"
 EDGES = "\"'()[]:;,.!?“”‘’"
 
@@ -60,12 +61,14 @@ def unit_apart(word):
 
 def words(text):
     """[(word, must)]: each word of the name, and whether it takes a capital whatever word it is; None for a unit
-    after a figure, which stays as written."""
+    after a figure and for the short "and", which stay as written."""
     found = WORD.findall(text)
     out, restart = [], True
     for n, word in enumerate(found):
         must = restart or n == len(found) - 1 or word[0] in OPENERS
         if n and word.strip(EDGES) in UNITS and any(c.isdigit() for c in found[n - 1]):
+            must = None
+        if word in AND and 0 < n < len(found) - 1:
             must = None
         out.append((word, must))
         restart = word.endswith((":", ".", "?")) and bare(word) != "vs"
