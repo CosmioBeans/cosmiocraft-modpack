@@ -11,6 +11,8 @@ pixel, its color in PALETTE. Change a pixel here, run this tool, and every pictu
   mods/cosmiocraft/.../textures/menu/        the name alone, for the game's main menu, pause menu and loading screen
   mods/cosmiocraft/.../icons/                the game window's icon, and the server list's for a server without its own
   mods/cosmiocraft/.../textures/gui/quest_book/   the quest book's night: its sky, its panels and their frame
+  mods/cosmiocraft/.../textures/gui/container/    the grindstone's window, in the game's grays, and its parts
+  mods/cosmiocraft/.../textures/gui/sprites/      the star on an item that is new in the inventory
 
   python tools/draw-brand.py           draw them all
   python tools/draw-brand.py --check   only say whether the files match these pixels
@@ -248,6 +250,9 @@ def social():
 MENU = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/menu/'
 ICONS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/icons/'
 QUEST_BOOK = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/quest_book/'
+WINDOWS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/container/'
+WINDOW_PARTS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/sprites/container/'
+SPRITES = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/sprites/'
 BLUR = '{\n  "texture": {\n    "blur": true\n  }\n}\n'
 
 
@@ -278,6 +283,11 @@ def outputs():
         (QUEST_BOOK + 'sky.png', quest_sky()),
         (QUEST_BOOK + 'panel.png', quest_panel()),
         (QUEST_BOOK + 'frame.png', quest_frame()),
+        # the grindstone's window with the list of an item's enchantments (GrindstoneWindow in the mod)
+        (WINDOWS + 'grindstone.png', grindstone_window()),
+        *[(WINDOW_PARTS + f'grindstone/{name}.png', gray_picture(rows)) for name, rows in GRINDSTONE_PARTS.items()],
+        # the star on an item picked up since the inventory was last looked at (NewItemMarks in the mod)
+        (SPRITES + 'new_item.png', new_item()),
     ]
 
 
@@ -358,6 +368,110 @@ def quest_frame():
         img.putpixel((x, y), (0, 0, 0, 0))
     for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
         img.putpixel((x, y), rgb(NIGHT['line']) + (255,))
+    return img
+
+
+# ---------------------------------------------------------------- the grindstone's window
+
+# Windows are drawn in the grays of the game's own, so the dark look repaints them as it does the game's, and they fit
+# beside the game's with the look turned off: the outline, a slot's dark edge, a shadow, a slot, the panel, a light edge.
+GRAYS = {'k': 0, 'e': 55, 's': 85, 'f': 139, 'p': 198, 'h': 225, 'w': 255}
+TICK = '#3fcb7e'
+
+GRINDSTONE_PARTS = {
+    # The box beside an enchantment, and the same with its tick: chosen for the book.
+    'box': [
+        'eeeeeeeef', 'epppppppw', 'epppppppw', 'epppppppw', 'epppppppw', 'epppppppw', 'epppppppw', 'epppppppw',
+        'fwwwwwwww',
+    ],
+    'box_ticked': [
+        'eeeeeeeef', 'epppppppw', 'eppppp#pw', 'epppp##pw', 'e#pp##ppw', 'e##p#pppw', 'ep###pppw', 'epp#ppppw',
+        'fwwwwwwww',
+    ],
+    # The row under the mouse, one color, stretched over the row.
+    'row': ['hhhh'] * 4,
+    # The handle beside a list longer than its panel.
+    'scroller': ['wwwwwf'] + ['wppppe'] * 13 + ['feeeee'],
+    # An open book's outline, in the slot that waits for one.
+    'book': [
+        '................', '................', '................', '..eeee...eeee...', '.e....e.e....e..', '.e.....e.....e..',
+        '.e.ee..e..ee.e..', '.e.....e.....e..', '.e.ee..e..ee.e..', '.e.....e.....e..', '.e.....e.....e..',
+        '.eeeee.e.eeeee..', '......eee.......', '................', '................', '................',
+    ],
+}
+
+
+def gray_picture(rows):
+    """A small picture from one character per pixel: a gray of GRAYS, '#' for the tick's green, '.' for clear."""
+    img = Image.new('RGBA', (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, pixel in enumerate(row):
+            if pixel == '#':
+                img.putpixel((x, y), rgb(TICK) + (255,))
+            elif pixel != '.':
+                img.putpixel((x, y), (GRAYS[pixel],) * 3 + (255,))
+    return img
+
+
+def grindstone_window():
+    """The grindstone's window, 176 by 166 in the game's 256 by 256: the wheel on its two legs with the slots for the
+    item and the book in it, the list's panel beside it, the slot for the result, and the player's own slots."""
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    gray = {name: (value,) * 3 + (255,) for name, value in GRAYS.items()}
+
+    def raised(x0, y0, x1, y1):
+        # a plate with a dark line around it, a shadow inside its top and left and a light inside its bottom and right
+        draw.rectangle((x0, y0, x1, y1), gray['p'], gray['e'])
+        draw.line((x0 + 1, y1 - 1, x0 + 1, y0 + 1, x1 - 1, y0 + 1), gray['f'])
+        draw.line((x0 + 2, y1 - 1, x1 - 1, y1 - 1, x1 - 1, y0 + 2), gray['w'])
+
+    def sunk(x0, y0, x1, y1):
+        # a slot, or a field as deep as one
+        draw.rectangle((x0, y0, x1, y1), gray['f'])
+        draw.line((x0, y1 - 1, x0, y0, x1 - 1, y0), gray['e'])
+        draw.line((x0 + 1, y1, x1, y1, x1, y0 + 1), gray['w'])
+
+    # the panel: its line, its light and dark edges, and the corners the game's windows have
+    draw.rectangle((0, 0, 175, 165), gray['k'])
+    draw.rectangle((1, 1, 174, 164), gray['p'])
+    draw.rectangle((1, 1, 172, 2), gray['w'])
+    draw.rectangle((1, 1, 2, 162), gray['w'])
+    draw.rectangle((173, 3, 174, 164), gray['s'])
+    draw.rectangle((3, 163, 174, 164), gray['s'])
+    for x, y, name in ((3, 3, 'w'), (172, 162, 's'), (173, 2, 'p'), (2, 163, 'p'),
+                       (1, 1, 'k'), (173, 1, 'k'), (174, 2, 'k'), (1, 163, 'k'), (2, 164, 'k'), (174, 164, 'k')):
+        img.putpixel((x, y), gray[name])
+    for x, y in ((0, 0), (1, 0), (0, 1), (173, 0), (174, 0), (175, 0), (174, 1), (175, 1), (175, 2),
+                 (0, 163), (0, 164), (1, 164), (0, 165), (1, 165), (2, 165), (174, 165), (175, 164), (175, 165)):
+        img.putpixel((x, y), (0, 0, 0, 0))
+
+    raised(7, 28, 11, 71)
+    raised(34, 28, 38, 71)
+    raised(11, 17, 34, 65)
+    for x, y in ((14, 21), (14, 44), (151, 35)):
+        sunk(x, y, x + 17, y + 17)
+    sunk(42, 17, 147, 71)
+    for row in range(4):
+        for column in range(9):
+            x, y = 7 + column * 18, 83 + row * 18 + (4 if row == 3 else 0)
+            sunk(x, y, x + 17, y + 17)
+    return img
+
+
+# ---------------------------------------------------------------- the star on a new item
+
+# A warm star of the night sky with a dark rim, which keeps it clear of the item under it.
+NEW_ITEM = ['...k...', '..k#k..', '.k#o#k.', 'k#ooo#k', '.k#o#k.', '..k#k..', '...k...']
+NEW_ITEM_COLORS = {'k': '#1a1408', '#': '#ffc15e', 'o': '#fff1d2'}
+
+
+def new_item():
+    img = Image.new('RGBA', (len(NEW_ITEM[0]), len(NEW_ITEM)), (0, 0, 0, 0))
+    for y, row in enumerate(NEW_ITEM):
+        for x, pixel in enumerate(row):
+            if pixel != '.':
+                img.putpixel((x, y), rgb(NEW_ITEM_COLORS[pixel]) + (255,))
     return img
 
 

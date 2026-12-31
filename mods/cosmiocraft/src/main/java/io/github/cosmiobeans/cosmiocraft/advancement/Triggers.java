@@ -26,6 +26,9 @@ public final class Triggers {
     /** An Open Parties and Claims chunk claimed by the player. */
     public static final DeferredHolder<CriterionTrigger<?>, PlainTrigger> CHUNK_CLAIMED =
             TRIGGERS.register("chunk_claimed", PlainTrigger::new);
+    /** An item's enchantments moved into a book at a grindstone. */
+    public static final DeferredHolder<CriterionTrigger<?>, PlainTrigger> ENCHANTMENTS_MOVED =
+            TRIGGERS.register("enchantments_moved", PlainTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, LunarEventTrigger> LUNAR_EVENT_ENDED =
             TRIGGERS.register("lunar_event_ended", LunarEventTrigger::new);
     public static final DeferredHolder<CriterionTrigger<?>, LunarEventTrigger> ENCHANTED_DURING_LUNAR_EVENT =

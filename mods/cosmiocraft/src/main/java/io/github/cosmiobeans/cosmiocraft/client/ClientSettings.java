@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
  * CosmioCraft, Config): where the pack's music plays, whether the main menu, the pause menu and the loading screen are
  * the pack's and what they hold, where the chat and the oxygen display stand on the HUD and how far its parts keep
- * from the window's edge, what the pack adds to the chat, and whether windows take the dark look. The music's volume is the game's own Music slider.
+ * from the window's edge, what the pack adds to the chat, whether windows take the dark look and whether they mark new items. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -31,6 +31,7 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
     public static final ModConfigSpec.BooleanValue DEATH_PLACE;
     public static final ModConfigSpec.BooleanValue DARK_LOOK;
+    public static final ModConfigSpec.BooleanValue NEW_ITEM_MARKS;
     public static final ModConfigSpec.BooleanValue OVERWORLD_SKY;
     public static final ModConfigSpec.BooleanValue SPACE_SKY;
     public static final ModConfigSpec.BooleanValue MARS_SKY;
@@ -142,6 +143,11 @@ public final class ClientSettings {
                         + "Read as the game starts.")
                 .gameRestart()
                 .define("darkLook", true);
+        NEW_ITEM_MARKS = builder
+                .comment("A small star marks an item that was picked up since the inventory was last looked at, in every "
+                        + "window that shows the player's own slots. It goes when the pointer passes over the item, and "
+                        + "for all items when the window closes. More of an item already carried gets none.")
+                .define("newItemMarks", true);
         builder.pop();
         // One switch for each sky in the mod's list of them (client/sky/Skies), and one for the cubes.
         builder.comment("The skies the pack draws. Off, a world keeps the sky of its own mod.").push("skies");

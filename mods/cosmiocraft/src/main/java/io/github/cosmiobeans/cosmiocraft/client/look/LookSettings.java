@@ -105,6 +105,9 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "!minecraft:textures/gui/book.png",
             "!aether:textures/gui/menu/lore_book.png",
             "!cosmiocraft:*",
+            // The mod's own windows with slots are drawn in the game's grays, to be repainted as the game's are.
+            "cosmiocraft:textures/gui/container/*",
+            "cosmiocraft:textures/gui/sprites/container/*",
             "!realms:*",
             "!ftblibrary:*",
             "!ftbquests:*",

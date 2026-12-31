@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.33
+
+- A grindstone moves enchantments from an item into a plain book (`enchanting/BookTransfer`, three mixins into the
+  game's menu). The levels stay as they are, curses stay on the item, the item stays in its slot, and no experience is
+  paid out. The enchantments are chosen in a list in the grindstone's window, which is the mod's own
+  (`client/grindstone/GrindstoneWindow`), and a page in EMI shows it (`client/emi/GrindstonePage`).
+- The advancement `cosmiocraft:tools/grindstone_book`, with the trigger `cosmiocraft:enchantments_moved`.
+- A small star marks an item that is new in the inventory until it has been looked at (`client/found`). The setting
+  **New Item Marks** under Windows (`windows.newItemMarks`) turns it off.
+- The Blaze Forger of Create: Enchantment Industry goes by the caps of `EnchantmentCaps`, as the anvil does, and takes an
+  enchantment off at its full level (`BlazeForgerMixin`).
+- The game no longer ends while it loads when a text of the loading screen is measured at the moment Emojiful adds an
+  emoji to its list (`EmojiListMixin`).
+- Carry On leaves the machines of Northstar, Steam 'n' Rails, Slice & Dice and Trading Floor alone, as it does those of
+  Create and its other add-ons (`CarriedBlocks`).
+- A colored placard of Create Deco turns back into Create's plain one with white dye
+  (`data/createdeco/recipe/placard.json`).
+
 ## 0.2.32
 
 - The key **Sort Inventory** sorts the hotbar when the mouse is over it, in every window with slots; it sorted the three

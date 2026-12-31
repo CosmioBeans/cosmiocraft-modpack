@@ -74,6 +74,16 @@ versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
 
+# Create Deco's recipe that turns a colored placard back into a plain one names its dye in a form the game can't read.
+# This mod ships the recipe again under the same name (data/createdeco/recipe), corrected: loading after Create Deco
+# makes this mod's file the one the game keeps.
+[[dependencies.${mod_id}]]
+modId="createdeco"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
 # Naturalist takes the game's pigs out of forests and its cows, sheep, pigs and chickens out of savannas and swamps
 # with three biome modifiers. This mod ships a file of each name that does nothing
 # (data/naturalist/neoforge/biome_modifier): loading after Naturalist makes this mod's files the ones the game keeps.

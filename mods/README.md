@@ -39,6 +39,9 @@ the server, since a refused player's game has none of its files.
   ([Item Links in Chat](#item-links-in-chat));
 - one key that sorts what the mouse is over, in every window: the middle mouse button on a chest, a backpack, the
   player's own inventory or the hotbar ([Sorting](#sorting));
+- a grindstone that keeps enchantments: with a plain book beside the enchanted item it moves them into the book, those
+  the player chooses in a list, in a window of the mod's own ([Enchantments Into a Book](#enchantments-into-a-book));
+- a small star on every item that is new in the inventory, until it has been looked at ([New Items](#new-items));
 - web links in chat: a web address in a chat message is a link for every player, which asks before it opens and always
   shows its own address ([Web Links in Chat](#web-links-in-chat));
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
@@ -116,6 +119,9 @@ the server, since a refused player's game has none of its files.
   and Mars and Venus wind; the other worlds take the Overworld's sounds by biome;
 - keys: Simple Voice Chat's push to talk and whisper, and Supplementaries' quiver key, wait for their modifier, and
   the inventory keys of TrashSlot, Sophisticated Backpacks, the Aether and Quark stay out while text is being written;
+- Emojiful's list of emoji (`EmojiListMixin`): Emojiful fills it on a thread of its own while the game loads and reads
+  it for every text the game measures, and a text of the loading screen measured in between ended the game. The list
+  it gets instead can be read while it grows;
 - titles and subtitles drawn smaller where they would run past the window's edges;
 - answers to the server while the window is stuck, as a shader pack built from its screen holds it, so the server
   doesn't drop the player ("Timed out");
@@ -128,7 +134,10 @@ the server, since a refused player's game has none of its files.
   `cosmiocraft:loyalty_from_zero` keep the other count;
 - what Carry On may not lift (`data/carryon/tags/block/block_blacklist.json`): Lootr's loot containers, Quark's
   chests in their Lootr form and its monster box, trial spawners and vaults, the Aether's treasure chest, and
-  Cataclysm's altars and boss respawner. A plain monster spawner stays liftable;
+  Cataclysm's altars and boss respawner. A plain monster spawner stays liftable. The machines of Create's add-ons are
+  left alone as well: Carry On's own list has every mod whose id begins with "create", and `CarriedBlocks` names the
+  others to it (Northstar, Steam 'n' Rails, Slice & Dice, Trading Floor), since a machine set down elsewhere would
+  keep the data of its old place;
 - Born in Chaos's three ores in the block tag `c:ores` (`data/c/tags/block/ores.json`), the tag VeinMiner's group of
   ores is, so the Veinmine enchantment works on every ore of the pack;
 - a dimension's own mobs only (`OwnSpawns`, the biome modifier `cosmiocraft:own_spawns`): in the biomes of the mods
@@ -160,7 +169,9 @@ the server, since a refused player's game has none of its files.
   same caps (`AncientTomesModuleMixin`, `AncientTomeItemMixin`), and their page in the recipe viewer says so
   (`assets/quark/lang`). Quark also takes over the anvil for every item with a level above the enchantment's own, where
   it makes no higher level and repairs nothing; the anvil does that work itself here. The anvil's GameTests run with
-  Quark too when its jar and Zeta's are in the run's mods folder;
+  Quark too when its jar and Zeta's are in the run's mods folder. The Blaze Forger of Create: Enchantment Industry goes
+  by the same caps (`BlazeForgerMixin`): on its own it stops at the enchantment's own highest level, and would put a
+  book of level VIII on a tool as level V and take a level VIII off a tool as level V;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
@@ -203,6 +214,9 @@ the server, since a refused player's game has none of its files.
   - the game's own recipes for mushroom stew, beetroot soup, rabbit stew and the fermented spider eye, in `recipe/`:
     Cultural Delights ships other recipes under the names of the game's five, which leave the crafting grid without
     them, so the mod ships them again under its own name, only with that mod;
+  - Create Deco's recipe that turns a colored placard back into Create's plain one with white dye, under its own name
+    (`data/createdeco/recipe/placard.json`): the mod's file names the dye in a form the game can't read, so the game
+    leaves the recipe out. The mod loads after Create Deco, so its file is the one the game keeps;
   - the game's farm animals where Naturalist takes them out of biomes' spawns (pigs in forests; cows, sheep, pigs and
     chickens in savannas and swamps): three files in `data/naturalist/neoforge/biome_modifier` with the names of
     Naturalist's own and the type `neoforge:none`, which the game keeps because the mod loads after Naturalist
@@ -818,6 +832,49 @@ they wouldn't take back, such as a bounty board's, don't count. `Sorting.NOT_STO
 each have a meaning (Create's filters and toolbox, Applied Energistics 2's drives and patterns, albums of photographs
 and records). The order is that of Quark's sort buttons (`integration/QuarkSorting`).
 
+## Enchantments Into a Book
+
+A grindstone moves enchantments from an item into a plain book. The game's own takes no book and burns the enchantments
+off for a little experience.
+
+| In the Grindstone | What Comes Out |
+|---|---|
+| An enchanted item and a plain book | An enchanted book with the enchantments chosen, each at the level it had; the item stays, without them |
+| An enchanted book and a plain book | The same: the enchantments chosen go into the plain book, and a book left with none is a plain book |
+| An enchanted item alone | The item without its enchantments, for experience, as in the game |
+| Two items of one kind | One repaired item without enchantments, as in the game |
+
+Every enchantment is chosen at first. No experience is paid out for what is kept. A curse stays on its item, as at the
+game's grindstone. What an anvil asks for earlier work on the item goes down to what the game's grindstone leaves on an
+item with as many enchantments, and never up. Of a pile of books one is used, and a name the book has stays on it.
+
+- `enchanting/BookTransfer` says what goes in and what comes out. It works on stacks alone.
+- `GrindstoneMenuMixin`, `GrindstoneInputSlotMixin` and `GrindstoneResultSlotMixin` bring it into the game's own menu:
+  the slots take a plain book, the result is worked out on the server and in the player's game alike, and the item stays
+  in its slot when the book is taken. `BookChoice` holds which enchantments stay. A choice goes to the server as the
+  press of a menu's button, which the game sends for its stonecutter and loom too, so it needs no channel.
+- `client/grindstone/GrindstoneWindow` is the window, in the size and the grays of the game's stonecutter, which the
+  dark look repaints. Between the wheel and the result it lists the enchantments with a box for each, and a sentence says
+  what the grindstone does where there is nothing to choose. The list takes the mouse, its wheel and the keyboard. It
+  opens in place of the game's window for a grindstone and of no other.
+- `client/emi/GrindstonePage` is the page on it in the recipe viewer, in a tab of its own at the grindstone.
+- The advancement `cosmiocraft:tools/grindstone_book` is earned with the first book taken (`BookTaken`, the trigger
+  `cosmiocraft:enchantments_moved`). A quest asks for it.
+
+`GrindstoneGameTests` plays every row of the table.
+
+## New Items
+
+A small star in the corner of a slot marks an item that is new: a kind of item that was picked up and was not carried
+before. It shows in every window with the player's own slots. The star goes when the mouse is over the item, when the
+item is in the hand, and with the window: one look at the inventory is enough. A stack that only grew is not new.
+
+`client/found/NewItems` keeps the kinds of item, not the slots, so a star stays with its item when the inventory is
+sorted or the item is moved. The game tells of every pickup (`ItemTakenMixin`), and an item counts as new once it is in
+the inventory, so what goes straight into a backpack has no star. `NewItemMarks` draws the star, the sprite
+`cosmiocraft:new_item`, which `tools/draw-brand.py` draws. It is in the player's game alone, and `newItemMarks = false`
+under `windows` (**New Item Marks**) leaves it out.
+
 ## Web Links in Chat
 
 A web address in a player's chat message is a link for every player: the address as it was written, underlined in the
@@ -1093,7 +1150,9 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 that target lambdas (Accessories, for one) find them only there. The game gets the CosmioCraft app's garbage
 collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`; `-Ppack_jvm="-Xmx4G"`
 adds JVM arguments, here the memory an 8 GB computer gives it. It also gets `-Dowo.debug=false`: oωo's debug mode,
-on in a development game, opens a handshake channel that a real server lacks, so the server would refuse the game.
+on in a development game, opens a handshake channel that a real server lacks, so the server would refuse the game. And
+it gets `-Drailways.dev.skipLoggerRestoration=true`: Steam 'n' Rails loads the log's settings again in a development
+game only, and a Windows path in them stops the game.
 
 ## Releasing
 

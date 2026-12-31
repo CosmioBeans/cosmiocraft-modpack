@@ -54,6 +54,8 @@ class PictureListTest {
         assertEquals(Answer.YES, pack("minecraft:textures/gui/container/enchanting_table.png"));
         assertEquals(Answer.YES, pack("quark:textures/misc/matrix_enchanting.png"));
         assertEquals(Answer.YES, pack("supplementaries:textures/item/gui_slots/empty_slot_flag.png"));
+        assertEquals(Answer.YES, pack("cosmiocraft:textures/gui/container/grindstone.png"));
+        assertEquals(Answer.YES, pack("cosmiocraft:textures/gui/sprites/container/grindstone/box.png"));
     }
 
     @Test
@@ -65,6 +67,7 @@ class PictureListTest {
         assertEquals(Answer.NO, pack("minecraft:textures/gui/book.png"));
         assertEquals(Answer.NO, pack("minecraft:textures/block/stone.png"));
         assertEquals(Answer.NO, pack("cosmiocraft:textures/menu/logo.png"));
+        assertEquals(Answer.NO, pack("cosmiocraft:textures/gui/sprites/new_item.png"));
     }
 
     @Test

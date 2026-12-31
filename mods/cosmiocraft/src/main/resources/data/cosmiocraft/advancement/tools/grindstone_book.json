@@ -1,0 +1,23 @@
+{
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:grindstone"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.tools.grindstone_book.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.tools.grindstone_book.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "moved_enchantments": {
+      "trigger": "cosmiocraft:enchantments_moved"
+    }
+  }
+}
