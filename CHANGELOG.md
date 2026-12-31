@@ -34,8 +34,8 @@ mod 0.2.33. The server and the games on it update together.
 - Carry On no longer lifts the machines of Northstar and Slice & Dice, which kept the data of their old place when set
   down. It never lifted Create's own. A wrench takes such a machine along.
 - The quest **Lunar Sapphire** names the tool: only Silk Touch takes a grown cluster on the Moon.
-- The game no longer ends on its own while it loads, which happened when the loading screen drew a line at the moment
-  Emojiful added an emoji to its list.
+- The game can no longer end on its own while it loads because the loading screen draws a line at the very moment
+  Emojiful adds an emoji to its list.
 
 ### For Servers
 
