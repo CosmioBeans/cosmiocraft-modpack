@@ -132,6 +132,14 @@ about = """\
     chickens out of savannas and swamps. The CosmioCraft mod's files of the same names, from 0.2.24, are of the \
     type neoforge:none and load after Naturalist's, so the game's farm animals spawn there beside Naturalist's own."""
 
+[[accepted]]
+namespace = "createdeco"
+mods = ["cosmiocraft", "create-deco"]
+about = """\
+    Create Deco's recipe that turns a colored placard back into Create's plain one names its dye in a form the game \
+    can't read, so the game leaves the recipe out. The CosmioCraft mod's copy, from 0.2.33, loads after it and is the \
+    same recipe in the right form."""
+
 [[lost_drop]]
 table = "endermanoverhaul:entities/coral_enderman"
 item = "minecraft:ender_pearl"
