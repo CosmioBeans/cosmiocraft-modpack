@@ -5,7 +5,7 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.14.0] - 2026-12-31
 
 Six add-ons for Create, a grindstone that saves enchantments in a book, and a mark on new items. With the CosmioCraft
 mod 0.2.33. The server and the games on it update together.
@@ -2091,6 +2091,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0
 [1.12.9]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.9

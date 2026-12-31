@@ -30,6 +30,7 @@ gear_combat = [
   "bookshelves", "anvil", "trim", "totem", "trident", "monsters_hunted", "hulk_hammer", "mutant_armor",
   "corrupted_blade", "corrupted_shield", "runic_weapon", "runic_forge", "sword_on_a_stick", "long_reach",
   "both_hands", "quick_hands", "chakram", "burn_zombie", "endersoul_hand", "creeper_shard", "no_bones",
+  "grindstone_book",
 ]
 decoration = [
   "start", "hc_seat", "hc_couch", "hc_bedroom", "hc_kitchen", "hc_crockery", "mcw_furniture", "mcw_kitchen",
@@ -151,7 +152,10 @@ create = [
   "electric_motor", "tesla_coil", "electrum", "accumulator", "liquid_fuel", "six_way_gearbox", "brass_gearbox",
   "shear_pin", "kinetic_battery", "pulse_generator", "fan_catalyst", "central_kitchen", "slicer", "sprinkler",
   "liquid_fertilizer", "fluid_hatch", "bulk_freezing", "chunk_loader", "brass_chunk_loader", "liquid_dye",
-  "bulk_coloring", "dragon_breath", "bulk_ending", "bulk_enchanting",
+  "bulk_coloring", "dragon_breath", "bulk_ending", "bulk_enchanting", "moving_storage", "locometal", "track_switch",
+  "semaphore", "train_coupler", "conductor", "conductor_whistle", "handcar", "monorail", "liquid_experience",
+  "mechanical_grindstone", "blaze_enchanter", "blaze_forger", "printer", "super_enchanting", "experience_lantern",
+  "trading_depot", "catwalks", "cage_lamps", "coins",
 ]
 applied_energistics = [
   "charger", "compass", "meteorite", "presses", "certus", "charged_quartz", "fluix", "growth_accelerator",

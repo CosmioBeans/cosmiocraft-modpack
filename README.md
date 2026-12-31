@@ -93,14 +93,26 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.13.1 (2026-12-30)
+### Pack 1.14.0 (2026-12-31)
 
-With the CosmioCraft mod 0.2.32.
+With the CosmioCraft mod 0.2.33.
 
-- **Fixed** (Players): Music plays again, and the pause menu has its music player. [1.13.1]
-- **Fixed** (Players): The pause menu could end the game while it read the list of sounds. [1.13.1]
-- **Changed** (Players): The key Sort Inventory sorts the hotbar when the mouse is over it. [1.13.1]
-- **Changed** (Players): Over an ME terminal's list, Sort Inventory leaves the player's inventory alone. [1.13.1]
+- **Added** (Players): A grindstone moves chosen enchantments from an item into a plain book. [1.14.0]
+- **Added** (Players): A small star marks new kinds of items in the inventory until they are looked at. [1.14.0]
+- **Added** (Players): Conductors, track switches, semaphores, more tracks and locomotive parts (Create: Steam 'n'
+  Rails). [1.14.0]
+- **Added** (Players): Liquid experience, and machines that enchant with it and copy books (Create: Enchantment
+  Industry). [1.14.0]
+- **Added** (Players): A depot that trades with villagers (Create: Trading Floor). [1.14.0]
+- **Added** (Players): Catwalks, hulls, doors, lamps, decals and coins in Create's metals (Create Deco). [1.14.0]
+- **Added** (Players): Sophisticated Storage and placed backpacks work on Create's contraptions. [1.14.0]
+- **Added** (Players): Twenty-one quests on the add-ons and the grindstone. [1.14.0]
+- **Changed** (Players): Carry On leaves the machines of Northstar and Slice & Dice in place. [1.14.0]
+- **Changed** (Players): The quest Lunar Sapphire names Silk Touch. [1.14.0]
+- **Fixed** (Players): The game could end while it loads, as Emojiful added an emoji to its list. [1.14.0]
+- **Added** (Servers): The six add-ons for Create run on the server too. [1.14.0]
+- **Added** (Contributors): Checks find recipes the game can't read and add-on machines that Carry On would lift.
+  [1.14.0]
 
 ### App 0.7.20 (2026-12-30)
 
@@ -109,7 +121,7 @@ With the CosmioCraft mod 0.2.32.
 - **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
 - **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
+[1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->
