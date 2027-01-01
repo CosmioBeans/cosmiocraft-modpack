@@ -58,6 +58,12 @@ the server, since a refused player's game has none of its files.
   reflection what a player does by hand, and picks the player's own dimension again when that map closes; without the
   map, or where that fails, the click copies the numbers. `deathPlace = false` under `chat` (**Place of Death**) leaves
   the line out;
+- the colors of the dots on Xaero's Minimap, one per kind (`client/map/MapColors`): monsters red, animals and villagers
+  green, the player's own pets purple, items aqua, everything else dark gray, and players white. The map itself has one
+  yellow for all living things but players. It keeps its kinds in `config/xaero/minimap`, in the file a new profile
+  starts from and in the player's profile, and reads them as it starts: the mod loads before the map and changes both
+  files once, and only the colors that are still the map's own. A color a player picks in the map's Entity Radar
+  Settings stays;
 - the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
   turn with the game's own songs in the Overworld), the lines that name a track and its artist, and a music disc
   for each track ([Music](#music));
@@ -521,14 +527,10 @@ Multiplayer, Mods, Options and Quit Game, the pack and game versions above the b
 on the right. Once a game was played, the band starts with a green **Continue** button (`Continue`, `LastGame`): it
 joins the server or opens the world the player was in last, which the mod records in `last-game.json`, in the game
 folder beside the session files, as the player enters a world (a server's address as the list of servers has it, or a
-world's folder, with its name; LAN games and Realms are not recorded). Over the copyright line the menu names that game
-after the words Last Played, and asks a server for its state the way the game's list of servers does: it says Online,
-Checking, Offline or Other Version, and the number of players there. A line beside the window's edge, this one, the
-song's and the versions', is words in the menus' two tones and nothing else (`MenuWords`): no picture, no sign and no
-square in a color stands in a corner. The answer goes to a copy of the server's entry, so the list stays as it is, and
-is asked for again after a minute. A world whose folder is gone gives no button. `continueButton = false` under
-`mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button** on the mod's settings screen) leaves the button, the
-line and the question out. The pause menu shows the world blurred behind the same band with Back to Game in green, and
+world's folder, with its name; LAN games and Realms are not recorded). A world whose folder is gone gives no button.
+`continueButton = false` under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button** on the mod's settings
+screen) leaves the button out. A line beside the window's edge, the song's and the versions', is words in the menus' two
+tones and nothing else (`MenuWords`): no picture, no sign and no square in a color stands in a corner. The pause menu shows the world blurred behind the same band with Back to Game in green, and
 Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect;
 the pack's name stands in the middle at the top. These screens and the loading screens show the name in its own letters
 without the pack's block, which stays the icon of the game's window and of a server in the list. On the band lies a
@@ -1061,7 +1063,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
-- `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files,
+- `press cosmiocraft.music.skip` presses the button whose label is that text of the language files, one of the open
+  screen's own or one in a list it holds,
   `text Team One` types that text into the open screen's text field (the one that has the focus, or its first one),
   `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
 - `music` logs the song the game's music player holds, what the pause menu's music player shows, and every sound channel

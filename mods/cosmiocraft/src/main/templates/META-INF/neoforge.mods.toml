@@ -56,6 +56,15 @@ versionRange="[${voicechat_version},)"
 ordering="NONE"
 side="BOTH"
 
+# Xaero's Minimap reads the colors of its dots as it starts, and this mod sets them (client/map/MapColors): starting
+# before it makes the colors count in the same game.
+[[dependencies.${mod_id}]]
+modId="xaerominimap"
+type="optional"
+versionRange="[0,)"
+ordering="BEFORE"
+side="CLIENT"
+
 # Northstar Structures replaces the game's Loyalty enchantment, and so does this mod (data/minecraft/enchantment):
 # loading after it makes this mod's copy the one the game keeps.
 [[dependencies.${mod_id}]]

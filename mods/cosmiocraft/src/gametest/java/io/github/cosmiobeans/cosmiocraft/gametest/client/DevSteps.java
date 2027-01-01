@@ -62,6 +62,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -1048,12 +1049,17 @@ public final class DevSteps {
     }
 
     private static boolean press(Screen screen, String key) {
-        if (screen == null) {
-            return false;
-        }
-        for (GuiEventListener child : screen.children()) {
+        return screen != null && pressIn(screen, key);
+    }
+
+    /** Presses the first button with that label in a screen, or in a list the screen holds. */
+    private static boolean pressIn(ContainerEventHandler parent, String key) {
+        for (GuiEventListener child : parent.children()) {
             if (child instanceof AbstractButton button && button.visible && button.active && hasKey(button.getMessage(), key)) {
                 button.onPress();
+                return true;
+            }
+            if (child instanceof ContainerEventHandler inner && pressIn(inner, key)) {
                 return true;
             }
         }

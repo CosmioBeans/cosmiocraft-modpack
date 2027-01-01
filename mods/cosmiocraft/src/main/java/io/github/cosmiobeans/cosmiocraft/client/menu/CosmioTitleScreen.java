@@ -30,8 +30,6 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     private static final int PADDING = 9;
     private static final int BRAND_GAP = 18;
     private static final String PACK = "CosmioCraft";
-    /** The least room between the song's line and the last game's. */
-    private static final int LINES_GAP = 16;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
@@ -69,7 +67,6 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         }
         MenuButton go = null;
         if (last != null) {
-            last.ask();
             go = new MenuButton(Component.translatable("cosmiocraft.menu.continue"), MenuButton.Style.GO,
                     b -> last.go(this));
             go.active = last.possible();
@@ -137,16 +134,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         MenuLook.picture(graphics, MenuLook.BRAND, brandX, height - MenuLook.ROW_TOP, MenuLook.BRAND_WIDTH,
                 MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
         version.draw(graphics, font, MenuLook.TEXT_SIDE, textY() - 1);
-        int musicWidth = MenuLook.music(graphics, font, height, 1);
-        if (last != null) {
-            // Over the copyright line. In a window too narrow for it and the song's line, the song's stays.
-            MenuWords line = last.line();
-            int lineWidth = line.width(font);
-            if (2 * MenuLook.TEXT_SIDE + musicWidth + LINES_GAP + lineWidth <= space.width()) {
-                line.draw(graphics, font, space.width() - MenuLook.TEXT_SIDE - lineWidth,
-                        MenuLook.lineTop(font, height, 1) - 1);
-            }
-        }
+        MenuLook.music(graphics, font, height, 1);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
         for (AbstractWidget widget : own) {
@@ -157,22 +145,6 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (last != null) {
-            last.tick();
-        }
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        if (last != null) {
-            last.close();
-        }
     }
 
     @Override

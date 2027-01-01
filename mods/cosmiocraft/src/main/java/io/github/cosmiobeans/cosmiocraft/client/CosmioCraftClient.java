@@ -11,6 +11,7 @@ import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
 import io.github.cosmiobeans.cosmiocraft.client.links.ClientLinks;
 import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.map.DeathPlace;
+import io.github.cosmiobeans.cosmiocraft.client.map.MapColors;
 import io.github.cosmiobeans.cosmiocraft.client.menu.MenuBands;
 import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
 import io.github.cosmiobeans.cosmiocraft.client.menu.WorldLoading;
@@ -76,6 +77,7 @@ public final class CosmioCraftClient {
         Typing.register();
         VoiceKeys.register();
         DeathPlace.register();
+        MapColors.prepare(FMLPaths.CONFIGDIR.get());
         LoadingTips.register();
         Look.register();
         Skies.register();

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.34
+
+- The main menu's line that named the last game and its server's state is gone, and the menu no longer asks the server.
+  The Continue button stays (`client/menu/Continue`).
+- The dots on Xaero's Minimap have a color per kind: monsters red, animals and villagers green, the player's own pets
+  purple, items aqua, everything else dark gray; players stay white. Every living thing but players was yellow. The colors are
+  set once, in the map's own files, and a color a player picked stays (`client/map/MapColors`). The mod loads before the
+  map for this.
+
 ## 0.2.33
 
 - A grindstone moves enchantments from an item into a plain book (`enchanting/BookTransfer`, three mixins into the

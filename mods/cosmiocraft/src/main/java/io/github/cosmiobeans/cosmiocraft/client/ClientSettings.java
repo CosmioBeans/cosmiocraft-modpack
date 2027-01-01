@@ -63,8 +63,7 @@ public final class ClientSettings {
                         + "own or the one another mod picks.")
                 .define("packMainMenu", true);
         CONTINUE = builder
-                .comment("The main menu has a Continue button that goes back to the server or the world played last, and "
-                        + "names it. A server is asked whether it is online and how many players are on it.")
+                .comment("The main menu has a Continue button that goes back to the server or the world played last.")
                 .define("continueButton", true);
         builder.pop();
         builder.comment("The pause menu.").push("pauseMenu");

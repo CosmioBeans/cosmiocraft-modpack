@@ -1,14 +1,11 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.cosmiobeans.cosmiocraft.client.menu.LastGame.Answer;
 import io.github.cosmiobeans.cosmiocraft.client.menu.LastGame.Game;
 import io.github.cosmiobeans.cosmiocraft.client.menu.LastGame.Kind;
 import java.io.IOException;
-import java.net.ConnectException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -48,28 +45,5 @@ class LastGameTest {
         assertTrue(Files.isRegularFile(folder.resolve(LastGame.FILE)));
         Files.writeString(folder.resolve(LastGame.FILE), "not a record");
         assertTrue(LastGame.read(folder).isEmpty());
-    }
-
-    @Test
-    void aServerIsCheckedUntilItAnswersOrTheQuestionFails() {
-        assertEquals(Answer.CHECKING, LastGame.answer(false, false, true, false));
-        assertEquals(Answer.ONLINE, LastGame.answer(false, true, true, false));
-        assertEquals(Answer.OTHER_VERSION, LastGame.answer(false, true, false, false));
-        assertEquals(Answer.OFFLINE, LastGame.answer(true, false, true, false));
-        // A server from before 1.7 hangs up on the question and answers the older one.
-        assertEquals(Answer.OTHER_VERSION, LastGame.answer(true, false, true, true));
-    }
-
-    @Test
-    void aQuestionThatFailsOnTheWayOutIsNotSentWhateverItFailsWith() {
-        assertTrue(LastGame.sent(() -> {
-        }));
-        // What the game throws for a server that refuses the connection, which its method does not declare.
-        assertFalse(LastGame.sent(() -> {
-            throw new ConnectException("Connection refused");
-        }));
-        assertFalse(LastGame.sent(() -> {
-            throw new IllegalStateException();
-        }));
     }
 }

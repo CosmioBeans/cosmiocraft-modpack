@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -83,12 +82,11 @@ final class MenuLook {
 
     /**
      * The song that plays now, as a line above the band on the left, over the {@code rows} lines of text already
-     * there. Draws nothing while no music plays. Returns the line's width.
+     * there. Draws nothing while no music plays.
      */
-    static int music(GuiGraphics graphics, Font font, int height, int rows) {
-        Optional<MenuWords> line = MusicPlayer.song().map(MenuLook::song);
-        line.ifPresent(parts -> parts.draw(graphics, font, TEXT_SIDE, lineTop(font, height, rows) - 1));
-        return line.map(parts -> parts.width(font)).orElse(0);
+    static void music(GuiGraphics graphics, Font font, int height, int rows) {
+        MusicPlayer.song().map(MenuLook::song)
+                .ifPresent(parts -> parts.draw(graphics, font, TEXT_SIDE, lineTop(font, height, rows) - 1));
     }
 
     /** A song as a line of words: the title, and the artist where the song has one. */

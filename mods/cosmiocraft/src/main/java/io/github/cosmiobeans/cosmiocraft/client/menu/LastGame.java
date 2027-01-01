@@ -14,7 +14,7 @@ import java.util.Optional;
 
 /**
  * {@code cosmiocraft/last-game.json} in the game folder: the server or the world this game was in last, which the
- * main menu's Continue button goes back to and names. The record is written as the player enters a world, and holds
+ * main menu's Continue button goes back to. The record is written as the player enters a world, and holds
  * a server's address as the player's list of servers has it or a world's folder, with the name the player gave it.
  * Only a player's game has one, and it never leaves the computer.
  */
@@ -35,51 +35,7 @@ public final class LastGame {
     public record Game(Kind kind, String id, String name) {
     }
 
-    /** What the main menu knows of the last server, which it asks as it opens. */
-    public enum Answer {
-        CHECKING,
-        ONLINE,
-        /** It answered, as a server of another version of the game. */
-        OTHER_VERSION,
-        OFFLINE
-    }
-
     private LastGame() {
-    }
-
-    /**
-     * @param failed      whether the question could not be asked or got no answer
-     * @param answered    whether the server answered in full
-     * @param sameVersion whether its version of the game is this game's
-     * @param old         whether it answered as a server from before the game's current way of asking
-     */
-    public static Answer answer(boolean failed, boolean answered, boolean sameVersion, boolean old) {
-        if (answered) {
-            return sameVersion ? Answer.ONLINE : Answer.OTHER_VERSION;
-        }
-        return old ? Answer.OTHER_VERSION : failed ? Answer.OFFLINE : Answer.CHECKING;
-    }
-
-    /**
-     * A question to a server. The game's own fails with exceptions it does not declare, a refused connection for
-     * one.
-     */
-    @FunctionalInterface
-    public interface Question {
-        void send() throws Exception;
-    }
-
-    /**
-     * Sends a question. False when it failed on the way out, whatever it failed with: the server counts as
-     * offline.
-     */
-    public static boolean sent(Question question) {
-        try {
-            question.send();
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
     }
 
     /** The record in a file's text; empty for text of another shape. */
