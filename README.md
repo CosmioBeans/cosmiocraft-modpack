@@ -93,26 +93,21 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.14.0 (2026-12-31)
+### Pack 1.15.0 (2027-01-01)
 
-With the CosmioCraft mod 0.2.33.
+With the CosmioCraft mod 0.2.34.
 
-- **Added** (Players): A grindstone moves chosen enchantments from an item into a plain book. [1.14.0]
-- **Added** (Players): A small star marks new kinds of items in the inventory until they are looked at. [1.14.0]
-- **Added** (Players): Conductors, track switches, semaphores, more tracks and locomotive parts (Create: Steam 'n'
-  Rails). [1.14.0]
-- **Added** (Players): Liquid experience, and machines that enchant with it and copy books (Create: Enchantment
-  Industry). [1.14.0]
-- **Added** (Players): A depot that trades with villagers (Create: Trading Floor). [1.14.0]
-- **Added** (Players): Catwalks, hulls, doors, lamps, decals and coins in Create's metals (Create Deco). [1.14.0]
-- **Added** (Players): Sophisticated Storage and placed backpacks work on Create's contraptions. [1.14.0]
-- **Added** (Players): Twenty-one quests on the add-ons and the grindstone. [1.14.0]
-- **Changed** (Players): Carry On leaves the machines of Northstar and Slice & Dice in place. [1.14.0]
-- **Changed** (Players): The quest Lunar Sapphire names Silk Touch. [1.14.0]
-- **Fixed** (Players): The game could end while it loads, as Emojiful added an emoji to its list. [1.14.0]
-- **Added** (Servers): The six add-ons for Create run on the server too. [1.14.0]
-- **Added** (Contributors): Checks find recipes the game can't read and add-on machines that Carry On would lift.
-  [1.14.0]
+- **Added** (Players): A color for each player, on names, pings, maps, the experience bar and in the pause menu.
+  [1.15.0]
+- **Added** (Players): A list of the players in the pause menu, with health, position, Message, Map and Ping. [1.15.0]
+- **Added** (Players): Marks on the experience bar show where the other players are. [1.15.0]
+- **Added** (Players): Both maps show every player of the world, near or far. [1.15.0]
+- **Changed** (Players): The minimap's dots have a color per kind: monsters, animals, pets and items. [1.15.0]
+- **Changed** (Players): Buttons, sliders, tabs and lists have one look in every menu. [1.15.0]
+- **Removed** (Players): The main menu's line on the last game and its server's state. [1.15.0]
+- **Added** (Servers): The game rule `showPlayerPlaces` decides whether players see where the others are. [1.15.0]
+- **Added** (Contributors): The HUD check counts the marks of other players, and a test game can bring sample players.
+  [1.15.0]
 
 ### App 0.7.20 (2026-12-30)
 
@@ -121,7 +116,7 @@ With the CosmioCraft mod 0.2.33.
 - **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
 - **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
+[1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->

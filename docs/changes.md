@@ -11,6 +11,22 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.15.0 (2027-01-01)
+
+With the CosmioCraft mod 0.2.34.
+
+- **Added** (Players): A color for each player, on names, pings, maps, the experience bar and in the pause menu.
+  [1.15.0]
+- **Added** (Players): A list of the players in the pause menu, with health, position, Message, Map and Ping. [1.15.0]
+- **Added** (Players): Marks on the experience bar show where the other players are. [1.15.0]
+- **Added** (Players): Both maps show every player of the world, near or far. [1.15.0]
+- **Changed** (Players): The minimap's dots have a color per kind: monsters, animals, pets and items. [1.15.0]
+- **Changed** (Players): Buttons, sliders, tabs and lists have one look in every menu. [1.15.0]
+- **Removed** (Players): The main menu's line on the last game and its server's state. [1.15.0]
+- **Added** (Servers): The game rule `showPlayerPlaces` decides whether players see where the others are. [1.15.0]
+- **Added** (Contributors): The HUD check counts the marks of other players, and a test game can bring sample players.
+  [1.15.0]
+
 ### Pack 1.14.0 (2026-12-31)
 
 With the CosmioCraft mod 0.2.33.
@@ -554,6 +570,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0

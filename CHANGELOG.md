@@ -5,6 +5,47 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.15.0] - 2027-01-01
+
+A color for every player, a list of the players in the pause menu, the direction of the others on the experience bar,
+and one look for the game's buttons and sliders. With the CosmioCraft mod 0.2.34. The server and the games on it
+update together.
+
+### For Players
+
+- **Every player has a color.** It is on the name over the head, in the chat and in the list of players, on the player's
+  pings, on both maps, on the experience bar and in the pause menu. The server gives each player a different one and
+  keeps it; **Change Color**, in a player's own row of the pause menu's list, picks the next free one.
+- **The pause menu lists the players.** **Players**, at its top right, opens and closes with a click and scrolls. A row
+  shows a player's name, world and distance, and a click on it the health, the position and the connection, with three
+  buttons: **Message** starts a private message, **Map** opens the world map at the player, and **Ping** sends the
+  player a sound and a line in the chat. The setting **Players**, under Pause Menu in the CosmioCraft mod's settings,
+  leaves the list out.
+- **The experience bar shows where the others are.** Each player of the same world has a mark in their color: in the
+  middle when the view is on them, and at an end when they are to that side or behind. The setting **Player Marks**,
+  under HUD, turns the marks off.
+- **The maps show every player of the world**, near or far, as a face in a frame of the player's color. On the minimap a
+  player past its edge stands on the edge.
+- **The minimap's dots have a color per kind:** monsters red, animals and villagers green, the player's own pets purple,
+  items aqua, everything else dark gray. All living things but players were yellow before. Colors picked in the map's
+  own settings stay.
+- **Buttons and sliders have one look in every menu.** An option has its name on the left and its value on the right, a
+  slider's field is green up to its value, and a screen has one green button at most. Tabs, checkboxes, scroll bars and
+  the chosen row of a list match. The setting **Buttons and Sliders**, under Game Menus, brings the game's own back in
+  dark colors.
+- The main menu no longer names the last game and its server's state. The **Continue** button stays.
+
+### For Servers
+
+- The game rule `showPlayerPlaces`, on at first, decides whether players see where the others are. Off, the marks, the
+  maps and the list leave the places out. Spectators and invisible players are never shown.
+
+### For Contributors
+
+- `tools/check-hud.py` measures the HUD with three other players' marks on the experience bar.
+- The test game's steps can bring sample players (`player <name> <dx> <dy> <dz> [dimension]`) and turn the mouse wheel
+  (`wheel`).
+
 ## [1.14.0] - 2026-12-31
 
 Six add-ons for Create, a grindstone that saves enchantments in a book, and a mark on new items. With the CosmioCraft
@@ -2091,6 +2132,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1
 [1.13.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.0

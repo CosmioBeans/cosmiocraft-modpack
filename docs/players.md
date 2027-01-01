@@ -254,6 +254,11 @@ tracks, their licenses and the settings.
   open. Under it, **Milestones** lists the Common Works goals with their scores and the newest server firsts (who was
   first in a world, first to earn an advancement, the first party to complete a quest chapter), on a server whose
   operator shares them; on other servers the panel is not there.
+- **The other players.** Every player has a color, on the name, the pings, the maps and the experience bar, where a mark
+  shows the direction of each player of the same world: in the middle, the view is on them. **Players**, at the top
+  right of the pause menu, opens the list of everyone online with health, position and connection, and the buttons
+  **Message**, **Map** and **Ping**. **Change Color**, in a player's own row, picks the next free color. A server's
+  operator can turn the places off.
 - **This week's quests.** Every Monday the server picks three quests that can be done again: a boss rematch, a hunt and
   a delivery. The first time a party finishes one, each of its players online gets extra levels. The first join of a day
   names the ones that are left, and `/cosmiocraft week` does at any time.
