@@ -309,7 +309,7 @@
   "cosmiocraft.configuration.bands": "Menu Bands",
   "cosmiocraft.configuration.bands.tooltip": "Options, the lists of worlds and servers and the other menus with a title above and buttons below have the main menu's dark band behind both.",
   "cosmiocraft.configuration.controls": "Buttons and Sliders",
-  "cosmiocraft.configuration.controls.tooltip": "The game's buttons, sliders and chosen rows have the look of the pack's menus: an option's name on the left and its value on the right, a slider's line under its words, and green for the one button a screen is there for. Off, they are the game's own in dark colors.",
+  "cosmiocraft.configuration.controls.tooltip": "The game's buttons, sliders and chosen rows have the look of the pack's menus: an option's name on the left and its value on the right, a slider's field green up to its value, and green for the one button a screen is there for. Off, they are the game's own in dark colors.",
   "cosmiocraft.configuration.loadingScreen": "Loading Screen",
   "cosmiocraft.configuration.loadingScreen.tooltip": "The screen shown while the game starts and while it reloads its resources is the pack's, with its bar and the list of what loads. Off, it is the game's own.",
   "cosmiocraft.configuration.worldLoading": "World Loading Screens",

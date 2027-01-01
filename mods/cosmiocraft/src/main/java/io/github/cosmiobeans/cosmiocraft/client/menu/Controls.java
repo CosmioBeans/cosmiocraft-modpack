@@ -19,9 +19,9 @@ import net.minecraft.util.Mth;
 /**
  * The look of the game's own buttons and sliders, wherever a screen of the game or of a mod uses them: a cell with a
  * line around it that turns lighter under the pointer, by the one {@link Fade} all parts of the menus share. An option
- * has its name on the left and its value on the right, On in green and Off dim. A slider is such a cell with a line
- * along its bottom that fills up to its handle, so the handle never covers the words. The one button a screen is there
- * for ({@link #MAIN}) is green, as on the main menu and the pause menu.
+ * has its name on the left and its value on the right, On in green and Off dim. A slider is such a cell whose ground is
+ * dark green up to its value, where a bright edge stands behind the words. The one button a screen is there for
+ * ({@link #MAIN}) is green, as on the main menu and the pause menu.
  *
  * <p>The game's code calls this from {@code AbstractButtonMixin} and {@code SliderMixin}. A button that draws itself is
  * left alone, and one that only writes its own words keeps them. The lists' bars, the tabs, the checkboxes and the text
@@ -39,8 +39,11 @@ public final class Controls {
     private static final String NAME_AND_VALUE = "options.generic_value";
     private static final int SIDE = 6;
     private static final int LEAST_NAME = 30;
-    private static final int TRACK = 2;
-    private static final int HANDLE = 4;
+    /** How wide a slider's edge is. */
+    private static final int EDGE = 2;
+    /** How much of the green is in a slider's ground up to its value: dark enough for the words on it. */
+    private static final float FILL = 0.22F;
+    private static final float FILL_HOVER = 0.3F;
 
     /** A name and its value, as an option's label has them. */
     record Words(String name, Component value) {
@@ -108,19 +111,43 @@ public final class Controls {
         int bottom = y + slider.getHeight();
         Font font = Minecraft.getInstance().font;
         cell(graphics, x, y, right, bottom, slider.active ? light : 0, alpha);
-        // The game reads the pointer 4 pixels in from each side, so the handle's middle goes there.
-        int middle = x + 4 + (int) Math.round(Mth.clamp(value, 0, 1) * (slider.getWidth() - 8));
-        int track = bottom - 1 - TRACK;
-        graphics.fill(x + 1, track, right - 1, bottom - 1, faded(MenuLook.FIELD, alpha));
-        graphics.fill(x + 1, track, middle, bottom - 1, faded(slider.active ? MenuLook.ACCENT : MenuLook.STRONG, alpha));
-        graphics.fill(middle - HANDLE / 2, bottom - 1 - HANDLE, middle + HANDLE / 2, bottom - 1,
-                faded(!slider.active ? MenuLook.TEXT_DIM : held ? MenuLook.ACCENT_HOVER : MenuLook.TEXT, alpha));
-        int room = slider.getHeight() - TRACK;
+        int edge = x + 1 + edge(value, slider.getWidth() - 2);
+        if (slider.active) {
+            graphics.fill(x + 1, y + 1, edge, bottom - 1,
+                    faded(Fade.mix(MenuLook.SIDE, MenuLook.ACCENT, Mth.lerp(light, FILL, FILL_HOVER)), alpha));
+        }
+        graphics.fill(edge, y + 1, edge + EDGE, bottom - 1, faded(!slider.active ? MenuLook.STRONG
+                : held ? MenuLook.TEXT : Fade.mix(MenuLook.ACCENT, MenuLook.ACCENT_HOVER, light), alpha));
         Words words = words(slider.getMessage());
-        if (words == null || !write(graphics, font, words, x, y, slider.getWidth(), room, slider.active, light, alpha)) {
-            Scrolling.write(graphics, font, slider.getMessage(), x + SIDE, y, right - SIDE, y + room,
+        if (slider.active && isBehind(words, font, edge - x, slider.getWidth())) {
+            // Dark behind the letters, which a bright line would swallow.
+            int top = y + (slider.getHeight() - 8) / 2;
+            graphics.fill(edge, top - 1, edge + EDGE, top + 9, faded(MenuLook.ACCENT_EDGE, alpha));
+        }
+        if (words == null || !write(graphics, font, words, x, y, slider.getWidth(), slider.getHeight(), slider.active,
+                light, alpha)) {
+            Scrolling.write(graphics, font, slider.getMessage(), x + SIDE, y, right - SIDE, bottom,
                     color(slider.active, light, alpha));
         }
+    }
+
+    /**
+     * Where a slider's edge begins in a field that is {@code width} wide: at its left end for 0, and for 1 so that the
+     * edge ends with the field. The game takes 0 and 1 for a pointer 4 pixels in from the sides, so edge and pointer are
+     * at most 3 pixels apart while a slider is pulled.
+     */
+    static int edge(double value, int width) {
+        return (int) Math.round(Mth.clamp(value, 0, 1) * (width - EDGE));
+    }
+
+    /** Whether a slider's edge, counted from the slider's left side, stands behind its name or its value. */
+    private static boolean isBehind(@Nullable Words words, Font font, int edge, int width) {
+        if (words == null) {
+            return true;
+        }
+        int value = width - SIDE - font.width(words.value());
+        int nameEnd = Math.min(SIDE + font.width(words.name()), value - SIDE);
+        return edge + EDGE >= SIDE && edge <= nameEnd || edge + EDGE >= value && edge <= width - SIDE;
     }
 
     private static void cell(GuiGraphics graphics, int x, int y, int right, int bottom, float light, float alpha) {

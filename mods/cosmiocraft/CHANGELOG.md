@@ -21,7 +21,7 @@
 - Two optional channels, `cosmiocraft:players` and `cosmiocraft:player_action`. A server and a game of different
   versions still go together, without the colors.
 - Buttons and sliders have one look in every menu (`client/menu/Controls`): an option's name on the left and its value on
-  the right, a slider's line under its words, one green button per screen and one fade under the pointer. Tabs,
+  the right, a slider's field green up to its value, one green button per screen and one fade under the pointer. Tabs,
   checkboxes, the lists' bars and chosen rows match. The setting **Buttons and Sliders** under Game Menus
   (`gameMenus.controls`) turns it off.
 

@@ -37,6 +37,19 @@ class ControlsTest {
     }
 
     @Test
+    void aSlidersEdgeReachesBothEndsAndStaysAtThePointer() {
+        int width = 148;
+        assertEquals(0, Controls.edge(0, width));
+        assertEquals(width, Controls.edge(1, width) + 2, "full at 100%");
+        assertEquals(0, Controls.edge(-3, width));
+        for (int pixel = 3; pixel <= width - 3; pixel++) {
+            // The game's own reckoning, in a button that is one pixel wider on each side.
+            double value = (pixel + 1 - 4) / (double) (width + 2 - 8);
+            assertEquals(pixel, Controls.edge(value, width) + 1, 3);
+        }
+    }
+
+    @Test
     void theFadeTakesItsTimeBothWays() {
         Fade fade = new Fade();
         long start = 1_000_000_000L;

@@ -309,7 +309,7 @@
   "cosmiocraft.configuration.bands": "Franjas de los menús",
   "cosmiocraft.configuration.bands.tooltip": "Opciones, las listas de mundos y de servidores y los demás menús con un título arriba y botones abajo tienen detrás de ambos la franja oscura del menú principal.",
   "cosmiocraft.configuration.controls": "Botones y deslizadores",
-  "cosmiocraft.configuration.controls.tooltip": "Los botones, los deslizadores y las filas elegidas del juego tienen el aspecto de los menús del pack: el nombre de una opción a la izquierda y su valor a la derecha, la línea de un deslizador debajo de sus palabras, y verde para el botón principal de cada pantalla. Apagado, son los del juego en colores oscuros.",
+  "cosmiocraft.configuration.controls.tooltip": "Los botones, los deslizadores y las filas elegidas del juego tienen el aspecto de los menús del pack: el nombre de una opción a la izquierda y su valor a la derecha, el campo de un deslizador en verde hasta su valor, y verde para el botón principal de cada pantalla. Apagado, son los del juego en colores oscuros.",
   "cosmiocraft.configuration.loadingScreen": "Pantalla de carga",
   "cosmiocraft.configuration.loadingScreen.tooltip": "La pantalla que se ve mientras el juego inicia y mientras recarga sus recursos es la del pack, con su barra y la lista de lo que carga. Desactivada, es la del juego.",
   "cosmiocraft.configuration.worldLoading": "Pantallas de carga de mundos",

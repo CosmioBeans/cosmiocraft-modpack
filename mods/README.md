@@ -626,11 +626,12 @@ The game's buttons and sliders have one look wherever a screen of the game or of
 is a cell with a line around it that turns lighter under the pointer within 110 milliseconds, the time every part of the
 menus takes for it (`Fade`). An option has its name on the left and its value on the right, **On** in green and **Off**
 dim; the two are told apart by the game's own pattern for such a label, or at its first colon. A slider is the same cell
-with a line along its foot that fills up to the handle, so the handle never covers the words. A screen has one green
-button at most, the one it is there for, such as **Done**, **Play Selected World** or **Respawn**: the labels are listed
-in `Controls.MAIN`. A button that draws itself is left alone. The bars of the lists, the tabs, the checkboxes and the
-fields to type in have the same colors by their pictures, and a list's chosen row by `SelectionMixin`. `controls = false`
-under `gameMenus` (**Buttons and Sliders**) gives the game's own drawing back, in dark colors.
+with a dark green ground up to its value, where a bright edge stands, dark where it is behind a letter; at 100% the
+field is full. A screen has one green button at most, the one it is there for, such as **Done**, **Play Selected
+World** or **Respawn**: the labels are listed in `Controls.MAIN`. A button that draws itself is left alone. The bars
+of the lists, the tabs, the checkboxes and the fields to type in have the same colors by their pictures, and a list's
+chosen row by `SelectionMixin`. `controls = false` under `gameMenus` (**Buttons and Sliders**) gives the game's own
+drawing back, in dark colors.
 
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders, fields to type in, lists' bars,
 tabs, checkboxes, title panorama (the turning Moon behind every other menu) and the lines above and below a list are
