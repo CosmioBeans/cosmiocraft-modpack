@@ -114,12 +114,16 @@ final class PauseFacts {
         return new Columns((width - column * count - gutters) / 2, column, count);
     }
 
+    /** The deck as it was drawn: what the part under the mouse is named, and the deck's top. */
+    record Deck(List<Component> name, int top) {
+    }
+
     /**
      * Draws the deck; {@code facts} is whether the place and the visit are shown beside the music player, and
      * {@code rowWidth} the width of the row of buttons on the band. Returns what the part under the mouse, at
-     * {@code mouseX}, {@code mouseY} in the menu's units, is named, for {@link #name}.
+     * {@code mouseX}, {@code mouseY} in the menu's units, is named, for {@link #name}, and where the deck starts.
      */
-    static List<Component> draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height, boolean facts,
+    static Deck draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height, boolean facts,
             MusicPanel music, int rowWidth, int mouseX, int mouseY) {
         List<Instrument> sections = new ArrayList<>();
         if (facts) {
@@ -136,7 +140,7 @@ final class PauseFacts {
             sections.remove(sections.get(sections.size() - 1) == music ? 0 : sections.size() - 1);
         }
         if (sections.isEmpty()) {
-            return List.of();
+            return new Deck(List.of(), height - MenuLook.BAND);
         }
         int need = 0;
         int high = 0;
@@ -160,7 +164,7 @@ final class PauseFacts {
                 name = under;
             }
         }
-        return name;
+        return new Deck(name, top);
     }
 
     /** Draws what the part under the mouse is named, over the mouse and inside the window. */

@@ -141,6 +141,17 @@ public final class Look {
         return window ? LabelColor.lift(color) : color;
     }
 
+    /** Has {@code drawing} write its text in the colors it asks for: dark letters on a light ground stay dark. */
+    public static void asAsked(Runnable drawing) {
+        boolean before = window;
+        window = false;
+        try {
+            drawing.run();
+        } finally {
+            window = before;
+        }
+    }
+
     private static InputStream repainted(ResourceLocation location, IoSupplier<InputStream> stream,
             PictureList.Answer answer) throws IOException {
         byte[] file;

@@ -27,6 +27,7 @@ final class MenuButton extends AbstractButton {
 
     private final Style style;
     private final Consumer<MenuButton> action;
+    private final Fade fade = new Fade();
     @Nullable
     private final PixelPicture sign;
 
@@ -54,29 +55,30 @@ final class MenuButton extends AbstractButton {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         Font font = Minecraft.getInstance().font;
         boolean lit = active && isHoveredOrFocused();
+        float light = fade.step(lit);
         int x = getX();
         int y = getY();
         int right = x + getWidth();
         int bottom = y + getHeight();
         switch (style) {
             case GO -> {
-                graphics.fill(x, y, right, bottom - 2, lit ? MenuLook.ACCENT_HOVER : MenuLook.ACCENT);
+                graphics.fill(x, y, right, bottom - 2, Fade.mix(MenuLook.ACCENT, MenuLook.ACCENT_HOVER, light));
                 graphics.fill(x, bottom - 2, right, bottom, MenuLook.ACCENT_EDGE);
                 centered(graphics, font, x, y, getWidth(), getHeight() - 2, MenuLook.INK);
             }
             case PLAIN -> {
-                if (lit) {
-                    graphics.fill(x, y, right, bottom, MenuLook.CELL_HOVER);
-                }
-                int color = !active ? MenuLook.TEXT_DIM & 0x80FFFFFF : lit ? MenuLook.TEXT : MenuLook.TEXT_SOFT;
+                graphics.fill(x, y, right, bottom, Fade.mix(MenuLook.CELL_HOVER & 0xFFFFFF, MenuLook.CELL_HOVER, light));
+                int color = !active ? MenuLook.TEXT_DIM & 0x80FFFFFF
+                        : Fade.mix(MenuLook.TEXT_SOFT, MenuLook.TEXT, light);
                 centered(graphics, font, x, y, getWidth(), getHeight(), color);
             }
             case SMALL -> {
-                cell(graphics, x, y, right, bottom, lit);
-                centered(graphics, font, x, y, getWidth(), getHeight(), lit ? MenuLook.TEXT : MenuLook.TEXT_SOFT);
+                cell(graphics, x, y, right, bottom, light);
+                centered(graphics, font, x, y, getWidth(), getHeight(), !active ? MenuLook.TEXT_DIM
+                        : Fade.mix(MenuLook.TEXT_SOFT, MenuLook.TEXT, light));
             }
             case SIGN -> {
-                cell(graphics, x, y, right, bottom, lit);
+                cell(graphics, x, y, right, bottom, light);
                 if (sign != null) {
                     sign.draw(graphics, x + (getWidth() - sign.width()) / 2, y + (getHeight() - sign.height()) / 2);
                 }
@@ -91,9 +93,9 @@ final class MenuButton extends AbstractButton {
         }
     }
 
-    private static void cell(GuiGraphics graphics, int x, int y, int right, int bottom, boolean lit) {
-        graphics.fill(x, y, right, bottom, lit ? MenuLook.STRONG : MenuLook.LINE);
-        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, lit ? MenuLook.CELL_HOVER : MenuLook.SIDE);
+    private static void cell(GuiGraphics graphics, int x, int y, int right, int bottom, float light) {
+        graphics.fill(x, y, right, bottom, Fade.mix(MenuLook.LINE, MenuLook.STRONG, light));
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, Fade.mix(MenuLook.SIDE, MenuLook.CELL_HOVER, light));
     }
 
     private void centered(GuiGraphics graphics, Font font, int x, int y, int width, int height, int color) {

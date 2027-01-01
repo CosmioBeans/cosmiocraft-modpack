@@ -5,8 +5,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
  * CosmioCraft, Config): where the pack's music plays, whether the main menu, the pause menu and the loading screen are
- * the pack's and what they hold, where the chat and the oxygen display stand on the HUD and how far its parts keep
- * from the window's edge, what the pack adds to the chat, whether windows take the dark look and whether they mark new items. The music's volume is the game's own Music slider.
+ * the pack's and what they hold, where the chat and the oxygen display stand on the HUD, how far its parts keep
+ * from the window's edge and whether the experience bar shows the other players, what the pack adds to the chat, whether
+ * windows take the dark look and whether they mark new items. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -20,12 +21,15 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
     public static final ModConfigSpec.BooleanValue MUSIC_BUTTONS;
     public static final ModConfigSpec.BooleanValue PAUSE_TIPS;
+    public static final ModConfigSpec.BooleanValue PAUSE_PLAYERS;
     public static final ModConfigSpec.BooleanValue MENU_BANDS;
+    public static final ModConfigSpec.BooleanValue CONTROLS;
     public static final ModConfigSpec.BooleanValue LOADING_SCREEN;
     public static final ModConfigSpec.BooleanValue WORLD_LOADING;
     public static final ModConfigSpec.BooleanValue CHAT_ABOVE_BARS;
     public static final ModConfigSpec.BooleanValue OXYGEN_ROW;
     public static final ModConfigSpec.IntValue EDGE_MARGIN;
+    public static final ModConfigSpec.BooleanValue PLAYER_MARKS;
     public static final ModConfigSpec.BooleanValue ITEM_LINKS;
     public static final ModConfigSpec.BooleanValue UPDATE_NOTE;
     public static final ModConfigSpec.BooleanValue VOICE_CHAT_HINT;
@@ -84,12 +88,20 @@ public final class ClientSettings {
         PAUSE_TIPS = builder
                 .comment("The pause menu shows one of the pack's tips at its top, another one every few seconds.")
                 .define("tips", true);
+        PAUSE_PLAYERS = builder
+                .comment("The pause menu has the list of the players online at its top right, which opens with a click.")
+                .define("players", true);
         builder.pop();
         builder.comment("The game's other menus and its loading screens.").push("gameMenus");
         MENU_BANDS = builder
                 .comment("Options, the lists of worlds and servers and the other menus with a title above and buttons "
                         + "below have the main menu's dark band behind both.")
                 .define("bands", true);
+        CONTROLS = builder
+                .comment("The game's buttons, sliders and chosen rows have the look of the pack's menus: an option's name "
+                        + "on the left and its value on the right, a slider's line under its words, and green for the "
+                        + "one button a screen is there for. Off, they are the game's own in dark colors.")
+                .define("controls", true);
         LOADING_SCREEN = builder
                 .comment("The screen shown while the game starts and while it reloads its resources is the pack's, with "
                         + "its bar and the list of what loads. Off, it is the game's own.")
@@ -114,6 +126,11 @@ public final class ClientSettings {
                         + "room Xaero's minimap keeps, and a window of 1500 pixels or more in height gets more, as the "
                         + "minimap does. 0: each stands where its mod or the game puts it.")
                 .defineInRange("edgeMargin", 10, 0, 48);
+        PLAYER_MARKS = builder
+                .comment("The experience bar shows where the other players of the same world are: a mark in each "
+                        + "player's color, in the middle when looking at the player and at an end when the player is to "
+                        + "that side or behind.")
+                .define("playerMarks", true);
         builder.pop();
         builder.comment("What the pack adds to the chat.").push("chat");
         ITEM_LINKS = builder

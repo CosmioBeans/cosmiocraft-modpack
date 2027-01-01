@@ -22,7 +22,9 @@ import org.slf4j.Logger;
 /**
  * The colors of the dots on Xaero's Minimap, one per kind: monsters red, animals and villagers green, the
  * player's own pets purple, items aqua, everything else dark gray. The map itself comes with one yellow for every
- * living thing but players, which are white.
+ * living thing but players, which are white. The kind "tracked", the players a source tells of, isn't drawn as a dot or
+ * a face by the map's radar: {@link MapPlayers} is that source, and its faces have a frame in the player's color, which
+ * the radar's own would cover.
  *
  * <p>The map keeps its kinds in two files: the one a new profile of its settings starts from ({@link #DEFAULTS}) and
  * the one of the profile a player has ({@link #PROFILE}). As the game starts, before the map reads them
@@ -53,6 +55,8 @@ public final class MapColors {
             "friendly_tamed", new Change(NONE, 13),
             "items", new Change(12, 11),
             "other_entities", new Change(5, 8));
+    private static final String TRACKED = "tracked";
+    private static final String DISPLAYED = "displayed";
 
     private MapColors() {
     }
@@ -107,11 +111,15 @@ public final class MapColors {
         boolean changed = false;
         if (kind.get("name") instanceof JsonElement name && name.isJsonPrimitive()
                 && kind.get("settingOverrides") instanceof JsonObject settings) {
-            Change change = name.getAsString().startsWith(NAME)
-                    ? CHANGES.get(name.getAsString().substring(NAME.length())) : null;
+            String id = name.getAsString().startsWith(NAME) ? name.getAsString().substring(NAME.length()) : "";
+            Change change = CHANGES.get(id);
             JsonElement color = settings.get("color");
             if (change != null && (color == null ? NONE : color.getAsInt()) == change.before()) {
                 settings.addProperty("color", (double) change.after());
+                changed = true;
+            }
+            if (id.equals(TRACKED) && !settings.has(DISPLAYED)) {
+                settings.addProperty(DISPLAYED, false);
                 changed = true;
             }
         }

@@ -686,6 +686,14 @@
       "why": "Xaero's maps don't check for updates or supporter perks online at start."
     },
     {
+      "format": "lines",
+      "file": "config/xaero/minimap/profiles/default.cfg",
+      "key": "tracked_players_in_world",
+      "separator": " = ",
+      "value": "false",
+      "why": "The experience bar shows where the other players are (the CosmioCraft mod), so the minimap doesn't draw their faces over the world as well; on the maps they stay."
+    },
+    {
       "format": "json",
       "file": "config/enhancedcelestials2core/translations.json",
       "path": [

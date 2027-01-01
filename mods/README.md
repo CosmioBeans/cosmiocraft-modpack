@@ -30,8 +30,11 @@ the server, since a refused player's game has none of its files.
   that explains a refused join;
 - the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
   band with the pack's name and the buttons, the turning Moon behind the other menus with the same band behind their
-  titles and their buttons, the waits between worlds as the loading screen, dark buttons and sliders everywhere
-  ([The Menus](#the-menus));
+  titles and their buttons, the waits between worlds as the loading screen, one look for the buttons and sliders of
+  every menu ([The Menus](#the-menus));
+- a color for every player: on the name over the head, in the chat and in the list of players, on pings, on both maps
+  and on the experience bar, which shows where the others are; and a list of the players online at the top right of the
+  pause menu, with a few things to do for each ([The Players](#the-players));
 - the dark look of the windows of the game and its mods: the night sky under a rim of grass, painted onto their
   pictures as the game reads them ([The Dark Look](#the-dark-look));
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
@@ -59,8 +62,8 @@ the server, since a refused player's game has none of its files.
   map, or where that fails, the click copies the numbers. `deathPlace = false` under `chat` (**Place of Death**) leaves
   the line out;
 - the colors of the dots on Xaero's Minimap, one per kind (`client/map/MapColors`): monsters red, animals and villagers
-  green, the player's own pets purple, items aqua, everything else dark gray, and players white. The map itself has one
-  yellow for all living things but players. It keeps its kinds in `config/xaero/minimap`, in the file a new profile
+  green, the player's own pets purple, items aqua, everything else dark gray, and players each in their own color
+  ([The Players](#the-players)). The map itself has one yellow for all living things but players. It keeps its kinds in `config/xaero/minimap`, in the file a new profile
   starts from and in the player's profile, and reads them as it starts: the mod loads before the map and changes both
   files once, and only the colors that are still the map's own. A color a player picks in the map's Entity Radar
   Settings stays;
@@ -619,9 +622,19 @@ builds its own way stay as they are. The two lines the game draws above and belo
 pixels, so a list meets the band without a seam. `bands = false` under `gameMenus` (**Menu Bands**) leaves the bands
 out.
 
-The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders, fields to type in, title panorama
-(the turning Moon behind every other menu) and the lines above and below a list are replaced in
-`assets/minecraft/textures/gui`, below the player's resource packs.
+The game's buttons and sliders have one look wherever a screen of the game or of a mod uses them (`Controls`). A button
+is a cell with a line around it that turns lighter under the pointer within 110 milliseconds, the time every part of the
+menus takes for it (`Fade`). An option has its name on the left and its value on the right, **On** in green and **Off**
+dim; the two are told apart by the game's own pattern for such a label, or at its first colon. A slider is the same cell
+with a line along its foot that fills up to the handle, so the handle never covers the words. A screen has one green
+button at most, the one it is there for, such as **Done**, **Play Selected World** or **Respawn**: the labels are listed
+in `Controls.MAIN`. A button that draws itself is left alone. The bars of the lists, the tabs, the checkboxes and the
+fields to type in have the same colors by their pictures, and a list's chosen row by `SelectionMixin`. `controls = false`
+under `gameMenus` (**Buttons and Sliders**) gives the game's own drawing back, in dark colors.
+
+The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders, fields to type in, lists' bars,
+tabs, checkboxes, title panorama (the turning Moon behind every other menu) and the lines above and below a list are
+replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
 
 Each of the three screens has its switch in `config/cosmiocraft-client.toml` and on the mod's settings screen.
 `packMainMenu = false` under `mainMenu` (**Pack's Main Menu**) leaves the main menu to the game or to the mod that picks
@@ -653,6 +666,48 @@ python scripts\make-panorama.py cosmiocraft\run\pack-client\screenshots --name p
 ```
 
 `--check` measures the faces in the mod and changes nothing.
+
+## The Players
+
+Every player has a color, and everything that stands for a player shows it. The server gives it out (`PlayerColors`):
+twelve colors that keep clear of those the map uses for other kinds, each new player getting the one the fewest have, so
+twelve players have twelve. It is kept in the world's file `data/cosmiocraft_player_colors.dat` and stays until the
+player picks the next free one with **Change Color** in the pause menu's list. Among up to six players a color is free
+when nobody has it, so that a friend who is away keeps theirs; among more, when nobody online has it. The color is on
+
+- the name over the head, in the chat, in messages and in the list of players (Tab), by NeoForge's events for a
+  player's name, so a team's own color gives way to it;
+- a ping of Ping Wheel, its mark and its distance (`PingColorMixin`);
+- the frame around the player's face on Xaero's maps. The maps know only who is near, so the mod tells them where
+  everyone is, by the interface both have for such sources (`MapPlayers`): on the minimap a player past its edge stands
+  on the edge, and the world map shows all of a dimension, with the name in the color under the mouse
+  (`MapFarPlayerMixin`, `MapFrames`, `WorldMapPlayerMixin`). The map's radar, which draws who is near in a black frame,
+  leaves these players out (the kind "tracked" in `MapColors`), and the minimap's own rule against faces within ten
+  blocks holds only over the world. The minimap would draw the faces over the world as well; the pack's settings turn
+  that off (`tracked_players_in_world`). A player whose place isn't told is a dot in their color while near
+  (`MapPlayerColorMixin`), unless another color than white is picked for players in the map's Entity Radar Settings;
+- the experience bar (`PlayerMarks`): a mark for each player in the same dimension, in the middle when the view is on
+  them and toward an end the further it has to turn, up to 60 degrees to each side. Who is further aside or behind
+  stands at the nearer end, half faded. A mark is larger within 200 blocks, and there a dark point in it says that the
+  player is well above or below. `playerMarks = false` under `hud` (**Player Marks**) leaves the marks out.
+
+The pause menu has the list of the players at its top right (`PlayersPanel`). It is one field, **Players** with their
+number, that a click opens and closes, and it stays as it was left until the game is closed. Open, it has a row for each
+player with the face in a frame of their color, the name, the dimension and the distance; the player's own row comes
+first, and the list scrolls where it is longer than the room above the deck. A click on a row opens it, one at a time:
+health, position and connection, and under them **Message**, which opens the chat with `/msg` and the name, **Map**,
+which opens Xaero's World Map at the player, and **Ping**, which rings a bell in the other player's game and writes
+"Alex pinged you." in their chat, at most once every three seconds. In a world of one's own that is not open to others
+there is no list. `players = false` under `pauseMenu` (**Players**) leaves it out.
+
+The server sends the colors, the health and the places once a second over the optional channel `cosmiocraft:players`
+(`PlayersPayload`), and the game moves a mark evenly between two of them. The two buttons that need the server send
+`cosmiocraft:player_action` (`PlayerActionPayload`). On a server without them the names stay as they are, and the list
+shows names and connection only.
+
+**The switch** for the places is the game rule `showPlayerPlaces`, on at first: `gamerule showPlayerPlaces false` keeps
+every player's position off the experience bar and the maps and out of the list, which then reads **Place Not
+Shown**. A spectator's place and an invisible player's are never sent.
 
 ## The Dark Look
 
@@ -1067,6 +1122,9 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   screen's own or one in a list it holds,
   `text Team One` types that text into the open screen's text field (the one that has the focus, or its first one),
   `close` closes the open screen, and `message Saving world` opens the game's screen of one line with those words.
+- `player Alex 30 0 -20` has a player of that name without a game of their own join the open singleplayer world, that
+  far from the real one, and a dimension after the numbers puts them there (`MockPlayers`). `wheel -2` turns the mouse
+  wheel where the mouse is.
 - `music` logs the song the game's music player holds, what the pause menu's music player shows, and every sound channel
   the game holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's
   next one. A change to the pack's sound mods is tried without `music next` first: only then does the log show whether

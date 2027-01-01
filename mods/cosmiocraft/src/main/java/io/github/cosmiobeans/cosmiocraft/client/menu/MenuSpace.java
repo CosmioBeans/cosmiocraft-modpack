@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -74,6 +75,23 @@ public final class MenuSpace {
     public void begin(GuiGraphics graphics) {
         graphics.pose().pushPose();
         graphics.pose().scale((float) factor, (float) factor, 1);
+    }
+
+    /**
+     * Cuts what is drawn from here to {@link #uncut} to that part of the window, in units. The game's own way to cut
+     * counts in its GUI's units and would miss the edge by a part of one. Cuts don't nest.
+     */
+    public void cut(GuiGraphics graphics, int left, int top, int right, int bottom) {
+        graphics.flush();
+        int windowHeight = Minecraft.getInstance().getWindow().getHeight();
+        RenderSystem.enableScissor(left * pixels, windowHeight - bottom * pixels, Math.max(0, right - left) * pixels,
+                Math.max(0, bottom - top) * pixels);
+    }
+
+    /** Ends what {@link #cut} started. */
+    public void uncut(GuiGraphics graphics) {
+        graphics.flush();
+        RenderSystem.disableScissor();
     }
 
     /** Ends what {@link #begin} started. */

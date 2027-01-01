@@ -4,6 +4,7 @@
   "package": "io.github.cosmiobeans.cosmiocraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractButtonMixin",
     "AbstractContainerScreenAccessor",
     "AetherAccessoriesKeyMixin",
     "AetherStarsMixin",
@@ -32,6 +33,8 @@
     "LevelRendererSkyMixin",
     "LevelWeatherMixin",
     "LoadingOverlayMixin",
+    "MapFarPlayerMixin",
+    "MapPlayerColorMixin",
     "MusicManagerAccessor",
     "NeoForgeLoadingOverlayMixin",
     "NorthstarAirMixin",
@@ -40,6 +43,7 @@
     "NorthstarStarsMixin",
     "NorthstarSunMixin",
     "PauseMusicMixin",
+    "PingColorMixin",
     "PinnedQuestsEdgeMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
@@ -47,7 +51,9 @@
     "QuiverKeyMixin",
     "ReceivingLevelScreenAccessor",
     "RecipeBookPageMixin",
+    "SelectionMixin",
     "SimpleReloadInstanceMixin",
+    "SliderMixin",
     "SlotAccessor",
     "SlotHighlightMixin",
     "SoundEngineAccessor",
@@ -56,7 +62,10 @@
     "ToastEdgeMixin",
     "ToastTextMixin",
     "TrashSlotKeysMixin",
-    "WindowIconMixin"
+    "WindowIconMixin",
+    "WorldMapFaceMixin",
+    "WorldMapFrameMixin",
+    "WorldMapPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

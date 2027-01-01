@@ -5,6 +5,9 @@ import io.github.cosmiobeans.cosmiocraft.integration.VoiceChatServerPort;
 import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
 import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import io.github.cosmiobeans.cosmiocraft.players.PlayerActionPayload;
+import io.github.cosmiobeans.cosmiocraft.players.Players;
+import io.github.cosmiobeans.cosmiocraft.players.PlayersPayload;
 import io.github.cosmiobeans.cosmiocraft.sorting.SortPayload;
 import io.github.cosmiobeans.cosmiocraft.sorting.Sorting;
 import java.util.function.Supplier;
@@ -22,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The mod's four channels, and the server's side of them. The server's tick message carries what the pack's server
+ * The mod's six channels, and the server's side of them. The server's tick message carries what the pack's server
  * tools tell of the server's schedule ({@link Schedule}).
  */
 public final class Networking {
@@ -67,6 +70,12 @@ public final class Networking {
         event.registrar(SortPayload.VERSION)
                 .optional()
                 .playToServer(SortPayload.TYPE, SortPayload.CODEC, Sorting::received);
+        event.registrar(PlayersPayload.VERSION)
+                .optional()
+                .playToClient(PlayersPayload.TYPE, PlayersPayload.CODEC, (payload, context) -> receiver.onPlayers(payload));
+        event.registrar(PlayerActionPayload.VERSION)
+                .optional()
+                .playToServer(PlayerActionPayload.TYPE, PlayerActionPayload.CODEC, Players::received);
     }
 
     /** Another mod's messages to this one: the pack's server tools hand over the way to ask for the schedule. */

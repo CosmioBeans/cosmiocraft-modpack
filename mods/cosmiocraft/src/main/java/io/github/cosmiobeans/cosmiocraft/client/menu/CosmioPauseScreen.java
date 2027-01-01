@@ -6,6 +6,7 @@ import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -29,7 +30,8 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  * sections side by side: the place with a picture of the sky on the left, the music player in the middle
  * ({@link MusicPanel}: the cover and the name of what plays with the buttons to the next song and stop, or play, and
  * in the Overworld the button for the mix), and the visit and the server on the right. In the middle at the top is
- * the pack's name in its own letters, and under it a tip that changes, {@link PauseTip}. It is the game's pause
+ * the pack's name in its own letters, and under it a tip that changes, {@link PauseTip}; at the top right is the list of
+ * the players online, {@link PlayersPanel}. It is the game's pause
  * screen with its own parts, so whatever looks for the pause screen still finds it;
  * the feedback, bug report, server links and player reporting buttons are left out. The pause without a menu (F3 and
  * Esc) stays the game's own.
@@ -45,6 +47,8 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
     private final List<AbstractWidget> own = new ArrayList<>();
     private final PauseTip tip = new PauseTip();
     private MusicPanel music;
+    @Nullable
+    private PlayersPanel players;
     private int rowWidth;
 
     public CosmioPauseScreen() {
@@ -100,6 +104,11 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             add(button);
         }
         music = new MusicPanel(this::add);
+        players = ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_PLAYERS.get() && PlayersPanel.there(minecraft)
+                ? new PlayersPanel() : null;
+        if (players != null) {
+            own.add(addRenderableWidget(players));
+        }
     }
 
     private MenuButton button(Component label, Consumer<MenuButton> action) {
@@ -145,20 +154,26 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         renderBackground(graphics, mouseX, mouseY, partialTick);
         space.begin(graphics);
         int height = space.height();
+        int playersWidth = PlayersPanel.width(space.width(), MenuLook.BRAND_WIDTH);
         MenuLook.band(graphics, space.width(), height);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
-        List<Component> name = PauseFacts.draw(graphics, font, minecraft, space.width(), height,
+        PauseFacts.Deck deck = PauseFacts.draw(graphics, font, minecraft, space.width(), height,
                 ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get(), music, rowWidth, x, y);
         MenuLook.picture(graphics, MenuLook.BRAND, (space.width() - MenuLook.BRAND_WIDTH) / 2, BRAND_TOP,
                 MenuLook.BRAND_WIDTH, MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
         if (ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_TIPS.get()) {
-            tip.draw(graphics, font, space.width(), BRAND_TOP + MenuLook.BRAND_HEIGHT + TIP_GAP);
+            // The same on both sides, whether the list is open or not, so that the tip doesn't move with it.
+            tip.draw(graphics, font, space.width(), BRAND_TOP + MenuLook.BRAND_HEIGHT + TIP_GAP,
+                    players == null ? PauseTip.SIDE : playersWidth + 2 * PlayersPanel.SIDE);
         }
         for (AbstractWidget widget : own) {
             widget.render(graphics, x, y, partialTick);
         }
-        PauseFacts.name(graphics, font, name, space.width(), x, y);
+        if (players != null) {
+            players.draw(graphics, font, space, playersWidth, deck.top(), x, y, partialTick);
+        }
+        PauseFacts.name(graphics, font, deck.name(), space.width(), x, y);
         space.end(graphics);
     }
 

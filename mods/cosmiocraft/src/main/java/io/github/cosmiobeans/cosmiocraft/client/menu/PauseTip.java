@@ -17,7 +17,7 @@ final class PauseTip {
     static final long FADE_NANOS = 400_000_000L;
     private static final int MAX_WIDTH = 340;
     private static final int MIN_WIDTH = 120;
-    private static final int SIDE = 24;
+    static final int SIDE = 24;
     /** Text fainter than this is left out: the game's font takes a color with next to no opacity for a solid one. */
     private static final int FAINTEST = 8;
 
@@ -41,16 +41,17 @@ final class PauseTip {
         return (int) Math.max(0, Math.min(255, 255 * edge / FADE_NANOS));
     }
 
-    void draw(GuiGraphics graphics, Font font, int width, int top) {
+    /** Draws the tip in the middle of a window of that width, {@code side} units or more from each of its sides. */
+    void draw(GuiGraphics graphics, Font font, int width, int top, int side) {
         if (System.nanoTime() - since >= SHOWN_NANOS) {
             next();
         }
         int opacity = opacity(System.nanoTime() - since);
-        if (tip == null || opacity < FAINTEST || width < MIN_WIDTH + 2 * SIDE) {
+        if (tip == null || opacity < FAINTEST || width < MIN_WIDTH + 2 * side) {
             return;
         }
         int color = opacity << 24 | MenuLook.TEXT_SOFT & 0xFFFFFF;
-        List<FormattedCharSequence> lines = font.split(tip, Math.min(MAX_WIDTH, width - 2 * SIDE));
+        List<FormattedCharSequence> lines = font.split(tip, Math.min(MAX_WIDTH, width - 2 * side));
         for (int row = 0; row < lines.size(); row++) {
             FormattedCharSequence line = lines.get(row);
             graphics.drawString(font, line, (width - font.width(line)) / 2, top + row * (font.lineHeight + 2), color, true);

@@ -28,6 +28,9 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundSource;
@@ -162,6 +165,10 @@ import org.slf4j.Logger;
  * mouse 12                             moves the mouse over that slot of the open container screen, the same way
  * mouse 0.5 0.95                       moves it to that part of the window's width and height
  * click                                presses and lets go the left mouse button where the mouse is
+ * wheel -2                             turns the mouse wheel by that many notches where the mouse is, down when
+ *                                      negative
+ * player Alex 30 0 -20                 has a player of that name without a game join the open singleplayer world, that
+ *                                      far from the real one; a dimension after the numbers puts them there
  * keystate                             logs whether text is being typed, the zoom key and voice chat's two keys
  * held                                 logs the key bindings that count as held down now, to see which of two
  *                                      bindings on one key a press reaches
@@ -741,6 +748,14 @@ public final class DevSteps {
                 post(minecraft, up, 0, mouseAt);
                 yield true;
             }
+            case "wheel" -> {
+                post(minecraft, User32.WM_MOUSEWHEEL, (long) Integer.parseInt(step[1]) * 120 << 16, mouseAt);
+                yield true;
+            }
+            case "player" -> {
+                player(minecraft, step);
+                yield true;
+            }
             case "keystate" -> {
                 keyState(minecraft);
                 yield true;
@@ -1002,6 +1017,22 @@ public final class DevSteps {
         });
         key(minecraft, "j", true);
         key(minecraft, "j", false);
+    }
+
+    /** Has a player without a game join the open singleplayer world, at a place counted from the real one. */
+    private static void player(Minecraft minecraft, String[] step) {
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server == null || minecraft.player == null) {
+            LOGGER.error("DevSteps: player needs an open singleplayer world");
+            return;
+        }
+        Vec3 at = minecraft.player.position().add(Double.parseDouble(step[2]), Double.parseDouble(step[3]),
+                Double.parseDouble(step[4]));
+        ResourceKey<Level> dimension = step.length > 5
+                ? ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(step[5])) : minecraft.player.level().dimension();
+        UUID id = minecraft.player.getUUID();
+        server.execute(() -> MockPlayers.join(server, server.getPlayerList().getPlayer(id), step[1],
+                server.getLevel(dimension), at));
     }
 
     /** Logs the mobs within {@code radius} blocks of the player, counted by category and kind, on the server thread. */

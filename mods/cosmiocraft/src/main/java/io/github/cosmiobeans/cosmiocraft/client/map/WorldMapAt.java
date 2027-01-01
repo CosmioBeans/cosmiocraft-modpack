@@ -21,7 +21,7 @@ import org.slf4j.Logger;
  * map goes on showing a picked dimension after it is closed; one picked here is put back then. Everything is reached by
  * reflection, so the mod builds and runs without the map. Render thread only.
  */
-final class WorldMapAt {
+public final class WorldMapAt {
     static final String MOD_ID = "xaeroworldmap";
     static final String SESSION = "xaero.map.WorldMapSession";
     static final String PROCESSOR = "xaero.map.MapProcessor";
@@ -68,12 +68,12 @@ final class WorldMapAt {
     }
 
     /** Whether the map is in this game. */
-    static boolean there() {
+    public static boolean there() {
         return ModList.get().isLoaded(MOD_ID);
     }
 
     /** Opens the map at a place. False where it can't, and then nothing has changed. */
-    static boolean open(GlobalPos place) {
+    public static boolean open(GlobalPos place) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!there() || minecraft.level == null || minecraft.player == null) {
             return false;

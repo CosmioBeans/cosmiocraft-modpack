@@ -22,7 +22,8 @@ class MapColorsTest {
     private static final String OWN = """
             {"name": "gui.xaero_entity_category_root", "settingOverrides": {"color": 13.0}, "subCategories": [
               {"name": "gui.xaero_entity_category_living", "settingOverrides": {"color": 14.0}, "subCategories": [
-                {"name": "gui.xaero_entity_category_players", "settingOverrides": {"color": 15.0}, "subCategories": []},
+                {"name": "gui.xaero_entity_category_players", "settingOverrides": {"color": 15.0}, "subCategories": [
+                  {"name": "gui.xaero_entity_category_tracked", "settingOverrides": {"icons": 2.0}, "subCategories": []}]},
                 {"name": "gui.xaero_entity_category_hostile", "settingOverrides": {}, "subCategories": [
                   {"name": "gui.xaero_entity_category_hostile_tamed", "settingOverrides": {}, "subCategories": []}]},
                 {"name": "gui.xaero_entity_category_friendly", "settingOverrides": {}, "subCategories": [
@@ -58,6 +59,29 @@ class MapColorsTest {
         assertEquals(PACK, colors(MapColors.recolored(OWN).orElseThrow()));
         assertEquals(PACK, colors(shipped()));
         assertTrue(MapColors.recolored(shipped()).isEmpty());
+    }
+
+    @Test
+    void theRadarLeavesThePlayersOfASourceOut() throws IOException {
+        for (String text : new String[] {MapColors.recolored(OWN).orElseThrow(), shipped()}) {
+            JsonObject tracked = kind(JsonParser.parseString(text).getAsJsonObject(), "gui.xaero_entity_category_tracked");
+            assertFalse(tracked.getAsJsonObject("settingOverrides").get("displayed").getAsBoolean());
+        }
+        String shown = MapColors.recolored(OWN).orElseThrow().replace("\"displayed\": false", "\"displayed\": true");
+        assertTrue(MapColors.recolored(shown).isEmpty(), "a player who shows them keeps them");
+    }
+
+    private static JsonObject kind(JsonObject from, String name) {
+        if (from.get("name").getAsString().equals(name)) {
+            return from;
+        }
+        for (JsonElement child : from.getAsJsonArray("subCategories")) {
+            JsonObject found = kind(child.getAsJsonObject(), name);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     @Test

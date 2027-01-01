@@ -5,9 +5,25 @@
 - The main menu's line that named the last game and its server's state is gone, and the menu no longer asks the server.
   The Continue button stays (`client/menu/Continue`).
 - The dots on Xaero's Minimap have a color per kind: monsters red, animals and villagers green, the player's own pets
-  purple, items aqua, everything else dark gray; players stay white. Every living thing but players was yellow. The colors are
-  set once, in the map's own files, and a color a player picked stays (`client/map/MapColors`). The mod loads before the
-  map for this.
+  purple, items aqua, everything else dark gray. Every living thing but players was yellow. The colors are set once, in
+  the map's own files, and a color a player picked stays (`client/map/MapColors`). The mod loads before the map for this.
+- Every player has a color, given by the server and kept with the world (`players/PlayerColors`). It is on the name over
+  the head, in the chat and in the list of players, on Ping Wheel's pings and on Xaero's maps.
+- Xaero's maps show every player of the dimension, near or far, as a face in a frame of the player's color, from the
+  places the server tells (`client/map/MapPlayers`, `client/map/MapFrames`).
+- The experience bar shows where the other players of the same dimension are, a mark in each one's color
+  (`client/players/PlayerMarks`). The setting **Player Marks** under HUD (`hud.playerMarks`) turns it off.
+- The pause menu has a list of the players at its top right that opens and closes with a click and scrolls
+  (`client/menu/PlayersPanel`): health, position and connection, and the buttons Message, Map, Ping and, for oneself,
+  Change Color. The setting **Players** under Pause Menu (`pauseMenu.players`) leaves it out.
+- The game rule `showPlayerPlaces`, on at first, decides whether the server tells where players are. Spectators and
+  invisible players are never shown.
+- Two optional channels, `cosmiocraft:players` and `cosmiocraft:player_action`. A server and a game of different
+  versions still go together, without the colors.
+- Buttons and sliders have one look in every menu (`client/menu/Controls`): an option's name on the left and its value on
+  the right, a slider's line under its words, one green button per screen and one fade under the pointer. Tabs,
+  checkboxes, the lists' bars and chosen rows match. The setting **Buttons and Sliders** under Game Menus
+  (`gameMenus.controls`) turns it off.
 
 ## 0.2.33
 

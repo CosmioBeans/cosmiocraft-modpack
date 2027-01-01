@@ -16,6 +16,7 @@ import io.github.cosmiobeans.cosmiocraft.music.MusicDiscs;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
+import io.github.cosmiobeans.cosmiocraft.players.Players;
 import io.github.cosmiobeans.cosmiocraft.sorting.HeldWindows;
 import io.github.cosmiobeans.cosmiocraft.spawn.OwnDimensions;
 import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
@@ -51,6 +52,7 @@ public final class CosmioCraft {
         VeinminerDownloads.remove(FMLPaths.CONFIGDIR.get());
         Networking.register(modBus);
         HeldWindows.register();
+        Players.register(modBus);
         ItemLinks.register();
         WebLinks.register(modBus);
         Triggers.register(modBus);

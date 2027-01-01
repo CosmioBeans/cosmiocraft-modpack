@@ -53,6 +53,9 @@
     "command weather clear",
     "command execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ 0 30",
     "wait 1",
+    "player Alex 6 40 30",
+    "player Noor 0 -40 30",
+    "player Steve 0 0 -300",
     "command fill ~-1 ~ ~1 ~1 ~2 ~3 minecraft:air",
     "command setblock ~ ~ ~2 minecraft:waxed_weathered_cut_copper_stairs",
     "command item replace entity @s hotbar.1 with minecraft:iron_pickaxe",
@@ -92,7 +95,7 @@
   "scenes": [
     {
       "name": "play",
-      "what": "A sword in hand and armor on, eight status effects, a boss bar, the minimap, Jade's tooltip for a block with a long name, a line of chat and the notes of four picked-up items.",
+      "what": "A sword in hand and armor on, eight status effects, a boss bar, the minimap, the marks of three other players on the experience bar, Jade's tooltip for a block with a long name, a line of chat and the notes of four picked-up items.",
       "steps": [
         "command item replace entity @s hotbar.0 with minecraft:diamond_sword",
         "wait 10"
@@ -103,6 +106,7 @@
         "minecraft:armor_level",
         "minecraft:food_level",
         "minecraft:experience_bar",
+        "cosmiocraft:player_marks",
         "minecraft:effects",
         "minecraft:boss_overlay",
         "minecraft:chat",
@@ -120,6 +124,7 @@
       ],
       "shows": [
         "minecraft:armor_level",
+        "cosmiocraft:player_marks",
         "minecraft:chat",
         "tacz:tac_gun_hud_overlay",
         "after-the-layers/top",
@@ -192,6 +197,20 @@
         "minecraft:experience_level"
       ],
       "why": "The game's own layout: the level stands on the experience bar."
+    },
+    {
+      "parts": [
+        "minecraft:experience_bar",
+        "cosmiocraft:player_marks"
+      ],
+      "why": "The marks show on the experience bar where the other players are."
+    },
+    {
+      "parts": [
+        "minecraft:experience_level",
+        "cosmiocraft:player_marks"
+      ],
+      "why": "A mark for a player straight ahead stands in the middle of the experience bar, where the level's digits reach down to it."
     },
     {
       "parts": [
