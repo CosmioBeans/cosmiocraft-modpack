@@ -5,9 +5,10 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.15.1] - 2027-01-01
 
-With the CosmioCraft mod 0.2.35. The server and the games on it update together.
+Coordinates in the chat as links to the map, a real ping in the list of players, and a world map that shows the other
+players clearly. With the CosmioCraft mod 0.2.35. The server and the games on it update together.
 
 ### For Players
 
@@ -19,6 +20,10 @@ With the CosmioCraft mod 0.2.35. The server and the games on it update together.
   sound, as the ping key does, and no longer writes into the chat. It reaches players who are far away.
 - **The world map shows the other players clearly.** Their faces have the size of the interface and the name under them.
   A player outside the map's view stands at its edge with the distance, and a click there moves the view to the player.
+
+### For Contributors
+
+- A test game's steps can ping a place as the list of players does (`ping`), to try pings over a connection.
 
 ## [1.15.0] - 2027-01-01
 
@@ -2147,6 +2152,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
 [1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1

@@ -11,6 +11,16 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.15.1 (2027-01-01)
+
+With the CosmioCraft mod 0.2.35.
+
+- **Added** (Players): Coordinates in the chat, written after `{`, are a link that opens the world map there. [1.15.1]
+- **Changed** (Players): Ping in the list of players marks the player in the world, as the ping key does. [1.15.1]
+- **Changed** (Players): The world map shows the other players larger, with names, and at its edge when they are outside
+  the view. [1.15.1]
+- **Added** (Contributors): A test game's steps can ping a place, to try pings over a connection. [1.15.1]
+
 ### Pack 1.15.0 (2027-01-01)
 
 With the CosmioCraft mod 0.2.34.
@@ -570,6 +580,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
 [1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
 [1.13.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.13.1

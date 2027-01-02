@@ -93,21 +93,15 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.15.0 (2027-01-01)
+### Pack 1.15.1 (2027-01-01)
 
-With the CosmioCraft mod 0.2.34.
+With the CosmioCraft mod 0.2.35.
 
-- **Added** (Players): A color for each player, on names, pings, maps, the experience bar and in the pause menu.
-  [1.15.0]
-- **Added** (Players): A list of the players in the pause menu, with health, position, Message, Map and Ping. [1.15.0]
-- **Added** (Players): Marks on the experience bar show where the other players are. [1.15.0]
-- **Added** (Players): Both maps show every player of the world, near or far. [1.15.0]
-- **Changed** (Players): The minimap's dots have a color per kind: monsters, animals, pets and items. [1.15.0]
-- **Changed** (Players): Buttons, sliders, tabs and lists have one look in every menu. [1.15.0]
-- **Removed** (Players): The main menu's line on the last game and its server's state. [1.15.0]
-- **Added** (Servers): The game rule `showPlayerPlaces` decides whether players see where the others are. [1.15.0]
-- **Added** (Contributors): The HUD check counts the marks of other players, and a test game can bring sample players.
-  [1.15.0]
+- **Added** (Players): Coordinates in the chat, written after `{`, are a link that opens the world map there. [1.15.1]
+- **Changed** (Players): Ping in the list of players marks the player in the world, as the ping key does. [1.15.1]
+- **Changed** (Players): The world map shows the other players larger, with names, and at its edge when they are outside
+  the view. [1.15.1]
+- **Added** (Contributors): A test game's steps can ping a place, to try pings over a connection. [1.15.1]
 
 ### App 0.7.20 (2026-12-30)
 
@@ -116,7 +110,7 @@ With the CosmioCraft mod 0.2.34.
 - **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
 - **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
+[1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
 [app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->
