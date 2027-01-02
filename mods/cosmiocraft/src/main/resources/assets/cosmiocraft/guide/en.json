@@ -304,7 +304,7 @@
     ["complementary-unbound", "Complementary Shaders - Unbound", "Complementary's more dramatic style, with richer colors and light.", "https://modrinth.com/shader/complementary-unbound"],
     ["cooking-for-blockheads", "Cooking for Blockheads", "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters.", "https://mods.twelveiterations.com/minecraft/cooking-for-blockheads"],
     ["cool-rain-reforged", "Cool Rain Reforged", "Rain sounds different on metal, glass, leaves, fabric, water and lava, and makes amethyst and note blocks chime.", "https://modrinth.com/mod/cool-rain-reforged"],
-    ["cosmiocraft", "CosmioCraft", "The pack's own additions: the mission log of space milestones, loading screen tips, the server's status on the title screen, and fixes for other mods.", "https://github.com/CosmioBeans/cosmiocraft-modpack"],
+    ["cosmiocraft", "CosmioCraft", "The pack's own additions: the Guide, the menus and the loading screen, the skies, the mission log of space milestones, and fixes for other mods.", "https://github.com/CosmioBeans/cosmiocraft-modpack"],
     ["cosmiocraft-music", "CosmioCraft Music", "The pack's own music: six space ambient tracks by Stellardrone, in the menus, the Overworld and space.", "https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/music.md"],
     ["create", "Create", "Machines, gears and moving contraptions that automate building, farming and crafting.", "https://wiki.createmod.net"],
     ["createaddition", "Create Crafts & Additions", "Electricity for Create: alternators, electric motors, wires, accumulators and a rolling mill.", "https://modrinth.com/mod/createaddition"],
