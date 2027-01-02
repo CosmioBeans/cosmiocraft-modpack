@@ -88,6 +88,21 @@ check = "I looked up a recipe"
 give = "minecraft:book*3"
 
 [[quest]]
+key = "guide"
+x = -3.25
+y = -0.75
+title = "Asking the Guide"
+icon = "minecraft:writable_book"
+needs = "look_it_up"
+text = [
+  "F7 opens the Guide, which searches this book, the items, the mobs, the manuals and the keys at once.",
+  "It takes whole questions, such as where certus quartz is found or why crops do not grow.",
+  "With the cursor over an item in a window, F7 opens that item's page.",
+]
+check = "I asked the Guide"
+give = "minecraft:lantern*2"
+
+[[quest]]
 key = "talk"
 x = -2
 y = 0.75

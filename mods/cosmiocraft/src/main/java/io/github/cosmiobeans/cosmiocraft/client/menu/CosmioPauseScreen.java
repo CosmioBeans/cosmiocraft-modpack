@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
+import io.github.cosmiobeans.cosmiocraft.client.guide.Guide;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +66,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.mouseHandler.grabMouse();
         });
         List<MenuButton> row = new ArrayList<>();
+        row.add(button(Guide.title(), b -> Guide.open(this)));
         row.add(button(Component.translatable("gui.advancements"),
                 b -> minecraft.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this))));
         row.add(button(Component.translatable("gui.stats"),

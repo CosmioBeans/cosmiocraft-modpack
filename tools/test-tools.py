@@ -43,6 +43,7 @@ check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
 words = load_module("words", "words.py")
 build_sources = load_module("build_sources", "build-sources.py")
+build_guide = load_module("build_guide", "build-guide.py")
 build_music = load_module("build_music", "build-music.py")
 check_crash_rules = load_module("check_crash_rules", "check-crash-rules.py")
 changes = load_module("changes", "changes.py")
@@ -2836,6 +2837,37 @@ class Music(unittest.TestCase):
         self.assertEqual((0x2f, 0xa3, 0xb8, 255), picture.getpixel((9, 9)))
         self.assertEqual((0x8f, 0xe3, 0xee, 255), picture.getpixel((6, 6)))
         self.assertEqual(164, sum(1 for x in range(16) for y in range(16) if picture.getpixel((x, y))[3]))
+
+
+class GuideNotes(unittest.TestCase):
+    """tools/build-guide.py: the rules of the Guide's notes."""
+
+    def problems(self, **changes):
+        note = {"key": "lamp", "title": "Lighting a Room", "text": ["{key:key.use} lights it."], "items": ["minecraft:lantern"],
+                "quest": "welcome.welcome", **changes}
+        found = []
+        build_guide.check_note("here", note, {"key.use": {}}, {"welcome.welcome"}, found)
+        return [problem.removeprefix("here: ") for problem in found]
+
+    def test_a_good_note_passes(self):
+        self.assertEqual([], self.problems())
+
+    def test_what_a_note_names_exists(self):
+        self.assertEqual(["pack/keybinds.json has no key 'key.gone'"], self.problems(text=["{key:key.gone} lights it."]))
+        self.assertEqual(["the quest book has no quest 'welcome.gone' (chapter.key)"], self.problems(quest="welcome.gone"))
+        self.assertEqual(["'Lantern' is no id"], self.problems(items=["Lantern"]))
+        self.assertEqual(["nothing reads 'item'"], self.problems(item="minecraft:lantern"))
+
+    def test_the_wording_of_the_quest_book(self):
+        self.assertEqual(1, len(self.problems(text=["Then you light it."])))
+        self.assertEqual(1, len(self.problems(text=["A lantern \u2013 or a torch."])))
+        self.assertEqual(1, len(self.problems(text=["A lantern"])))
+        self.assertEqual(1, len(self.problems(title="Lighting a room")))
+        self.assertEqual(1, len(self.problems(text=["Light. " * 200])))
+
+    def test_a_translation_names_the_same_keys(self):
+        self.assertEqual([], build_guide.zip_keys({"text": ["{key:a} and {key:b}."]}, {"text": ["{key:b} y {key:a}."]}))
+        self.assertEqual(1, len(build_guide.zip_keys({"text": ["{key:a} sorts."]}, {"text": ["Ordena."]})))
 
 
 class CrashRules(unittest.TestCase):

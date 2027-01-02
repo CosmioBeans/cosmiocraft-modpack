@@ -18,6 +18,7 @@ python tools/build-dashboard.py --texts  # dashboard language files; texts still
 python tools/make-docs.py                # regenerates docs/keys.md, docs/mods.md and docs/music.md
 python tools/build-music.py --check      # the music list, and the mod's disc files against it
 python tools/build-sources.py            # regenerates where items come from, for the recipe viewer's pages
+python tools/build-guide.py              # regenerates the Guide's texts; --check --ids also holds its items to the jars
 python tools/check-docs.py               # the guides: every link, path, command and option they name exists
 python tools/draw-brand.py --check       # the pack's icon and name, and the quest book's night, as drawn
 python tools/test-tools.py               # the tools' own tests
@@ -80,7 +81,9 @@ What has gone wrong, and what catches it now:
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
 | A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |
-| A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check`, `tools/build-music.py --check` |
+| A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check`, `tools/build-music.py --check`, `tools/build-guide.py --check` |
+| A note of the Guide that names an item, a mob, a quest or a key the pack does not have, or breaks the quest book's wording rules | `tools/build-guide.py --check --ids` |
+| A question of a player that the Guide answers with the wrong page | the mod's unit tests `GuideTextsTest` and `GuideIndexTest`, where the question goes with its page |
 | A track without a license that lets the pack ship it, or a disc without its song | `tools/build-music.py --check`; the mod's GameTest `everyMusicDiscHasItsSong` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
@@ -270,6 +273,21 @@ game and on a server ([Testing a Build](#testing-a-build)) before the change goe
 than a recipe into the CosmioCraft mod's source (`assets/cosmiocraft/emi/sources.json`), which the mod shows as pages
 in EMI ([mods/README.md](mods/README.md#where-items-come-from)). A mod's new file can change it; the changed file
 reaches players with the mod's next release.
+
+## The Guide's Notes
+
+The Guide, the window that F7 opens in the game, searches the quest book, the items, the mobs, the manuals and the keys
+by itself ([mods/README.md](mods/README.md#the-guide)). What none of them says is in its notes, in
+[`pack/guide/notes`](pack/guide/notes): one short answer to one question, such as why crops do not grow or how a storage
+cell is upgraded with its items inside. [`tools/build-guide.py`](tools/build-guide.py) explains the format at its top,
+checks the notes and writes them into the CosmioCraft mod, together with the words of `pack/guide/words.toml`, the keys
+of `pack/keybinds.json` and the mods of `pack/mods.json`. A change to one of these files is written out in the same
+commit, and it reaches players with the mod's next release.
+
+- A note says what is true in this pack, and was seen in the game or read in the mod's own files.
+- Its `words` are words players ask with that its text does not use.
+- The Spanish text goes into `pack/guide/lang/es.toml`.
+- A question that finds the wrong page gets a note or a word, and goes into the mod's test `GuideTextsTest`.
 
 ## Keys and Settings
 

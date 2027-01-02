@@ -173,7 +173,7 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
      */
     static final List<String> OWN_TEXT = List.of("sign.edit", "hanging_sign.edit", "AbstractSignEditScreen",
             "BookViewScreen", "BookEditScreen", "LoreBookScreen", "chat_screen.title", "narrator.screen.title",
-            "menu.game");
+            "menu.game", "GuideScreen");
 
     private static final String FIRST_FILE = """
             {

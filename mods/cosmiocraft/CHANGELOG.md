@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.36
+
+- The Guide: a window that answers questions about the pack, with F7 or from the pause menu. It searches the quest book,
+  the items, the mobs, Create's scenes, the manual of Applied Energistics, the keys, the mods and the pack's own notes,
+  all in the game itself, and shows the page with its picture, its items and buttons to the recipe, the quest, the scene
+  or the manual (`client/guide`, `guide`). Over an item in a window, F7 opens that item's page.
+- The server tells the game where each mob lives, for the Guide's pages, over the optional channels
+  `cosmiocraft:ask_homes` and `cosmiocraft:homes`.
+
 ## 0.2.35
 
 - Coordinates in braces in a chat message are a link that opens Xaero's World Map there, with a pin on the place

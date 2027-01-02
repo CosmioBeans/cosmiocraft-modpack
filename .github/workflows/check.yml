@@ -41,6 +41,9 @@ jobs:
       - name: The music list, and the CosmioCraft mod's disc files made from it
         run: python tools/build-music.py --check
 
+      - name: The Guide's texts (its notes, words, keys and mods), and the CosmioCraft mod's files made from them
+        run: python tools/build-guide.py --check
+
       - name: The guides name files, headings, commands and options that exist
         run: python tools/check-docs.py
 

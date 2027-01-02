@@ -2735,6 +2735,17 @@
       "note_es": "Solo en ventanas con espacios; sobre un horno o una cuadrícula de fabricación, ordena las filas del inventario"
     },
     {
+      "name": "key.cosmiocraft.guide",
+      "key": "key.keyboard.f7",
+      "modifier": "",
+      "group": "Screens & Info",
+      "label": "Guide",
+      "label_es": "Guía",
+      "about": "Opens the Guide, which searches the quests, items, mobs, manuals and keys of the pack. With the cursor over an item in a window, opens that item's page.",
+      "about_es": "Abre la Guía, que busca en las misiones, los objetos, las criaturas, los manuales y las teclas del pack. Con el cursor sobre un objeto en una ventana, abre la página de ese objeto.",
+      "note": ""
+    },
+    {
       "name": "key.cosmiocraft.link_item",
       "key": "key.keyboard.t",
       "modifier": "SHIFT",

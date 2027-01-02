@@ -1,6 +1,9 @@
 package io.github.cosmiobeans.cosmiocraft.network;
 
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.guide.AskHomesPayload;
+import io.github.cosmiobeans.cosmiocraft.guide.HomesPayload;
+import io.github.cosmiobeans.cosmiocraft.guide.MobHomes;
 import io.github.cosmiobeans.cosmiocraft.integration.VoiceChatServerPort;
 import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
 import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
@@ -25,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The mod's six channels, and the server's side of them. The server's tick message carries what the pack's server
+ * The mod's eight channels, and the server's side of them. The server's tick message carries what the pack's server
  * tools tell of the server's schedule ({@link Schedule}).
  */
 public final class Networking {
@@ -76,6 +79,12 @@ public final class Networking {
         event.registrar(PlayerActionPayload.VERSION)
                 .optional()
                 .playToServer(PlayerActionPayload.TYPE, PlayerActionPayload.CODEC, Players::received);
+        event.registrar(AskHomesPayload.VERSION)
+                .optional()
+                .playToServer(AskHomesPayload.TYPE, AskHomesPayload.CODEC, MobHomes::asked);
+        event.registrar(HomesPayload.VERSION)
+                .optional()
+                .playToClient(HomesPayload.TYPE, HomesPayload.CODEC, (payload, context) -> receiver.onHomes(payload));
     }
 
     /** Another mod's messages to this one: the pack's server tools hand over the way to ask for the schedule. */

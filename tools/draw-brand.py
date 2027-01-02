@@ -250,6 +250,7 @@ def social():
 MENU = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/menu/'
 ICONS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/icons/'
 QUEST_BOOK = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/quest_book/'
+GUIDE = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/guide/'
 WINDOWS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/container/'
 WINDOW_PARTS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/sprites/container/'
 SPRITES = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/gui/sprites/'
@@ -283,6 +284,8 @@ def outputs():
         (QUEST_BOOK + 'sky.png', quest_sky()),
         (QUEST_BOOK + 'panel.png', quest_panel()),
         (QUEST_BOOK + 'frame.png', quest_frame()),
+        # the ground of the Guide's window (GuideLook in the mod)
+        (GUIDE + 'night.png', guide_night()),
         # the grindstone's window with the list of an item's enchantments (GrindstoneWindow in the mod)
         (WINDOWS + 'grindstone.png', grindstone_window()),
         *[(WINDOW_PARTS + f'grindstone/{name}.png', gray_picture(rows)) for name, rows in GRINDSTONE_PARTS.items()],
@@ -336,6 +339,12 @@ def quest_sky():
     lines between them are a chart of the sky. FTB Quests repeats it; a smaller square would show its stars in rows."""
     return night_field(256, NIGHT['deep'], NIGHT['deep_light'], NIGHT['deep_dark'], 0.0008, 0.004,
                        NIGHT['deep_star'], NIGHT['deep_dim'])
+
+
+def guide_night():
+    """The ground behind the Guide's text, 256 by 256: the sky behind the quests to the pixel, without its stars, which
+    stay behind a page's picture."""
+    return night_field(256, NIGHT['deep'], NIGHT['deep_light'], NIGHT['deep_dark'])
 
 
 def quest_panel():

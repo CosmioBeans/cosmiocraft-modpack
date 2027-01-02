@@ -206,6 +206,11 @@ Each install or update sets the pack's keys and its few settings in mods' config
 setting changed in the game or on **Controls**. **Reset All Keys to the Pack Layout** on **Controls** restores the
 keys. The app copies every file it changes in the game folder to its `backups` folder first.
 
+F7 opens the Guide, which answers questions about the pack: where something is found, what a mob drops or eats, which
+key does something, how a machine is built. It searches the quests, the items, the mobs, the manuals, the keys and the
+pack's own notes as the question is typed, and needs no internet. With the cursor over an item in a window, F7 opens that
+item's page. The pause menu has it under **Guide**.
+
 F10 opens the settings of the footstep sounds: the volume of the player's own steps, of other players', and of animals'
 and monsters', and which of them have the sounds at all. Rain follows the game's **Weather** slider, and drops that
 fall from a ceiling its **Ambient/Environment** slider.

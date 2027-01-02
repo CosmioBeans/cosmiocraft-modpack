@@ -1,5 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft.network;
 
+import io.github.cosmiobeans.cosmiocraft.guide.HomesPayload;
 import io.github.cosmiobeans.cosmiocraft.players.PlayersPayload;
 
 /**
@@ -17,5 +18,8 @@ public interface ClientReceiver {
     }
 
     default void onPlayers(PlayersPayload payload) {
+    }
+
+    default void onHomes(HomesPayload payload) {
     }
 }

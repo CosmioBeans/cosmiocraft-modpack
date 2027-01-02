@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.found.NewItemMarks;
 import io.github.cosmiobeans.cosmiocraft.client.grindstone.GrindstoneWindow;
+import io.github.cosmiobeans.cosmiocraft.client.guide.Guide;
 import io.github.cosmiobeans.cosmiocraft.client.hud.HudPlaces;
 import io.github.cosmiobeans.cosmiocraft.client.keys.SortKey;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
@@ -27,6 +28,7 @@ import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import io.github.cosmiobeans.cosmiocraft.client.sky.Skies;
 import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
+import io.github.cosmiobeans.cosmiocraft.guide.HomesPayload;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import io.github.cosmiobeans.cosmiocraft.network.ClientReceiver;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
@@ -74,6 +76,11 @@ public final class CosmioCraftClient {
             public void onPlayers(PlayersPayload payload) {
                 OtherPlayers.onPlayers(payload);
             }
+
+            @Override
+            public void onHomes(HomesPayload payload) {
+                Guide.onHomes(payload);
+            }
         });
         RefusalScreens.register();
         Menus.register();
@@ -97,6 +104,7 @@ public final class CosmioCraftClient {
         Skies.register();
         ClientLinks.register(modBus);
         SortKey.register(modBus);
+        Guide.register(modBus);
         GrindstoneWindow.register();
         NewItemMarks.register();
         // The mod's settings for the player, with NeoForge's screen for them behind Config in the mod list.

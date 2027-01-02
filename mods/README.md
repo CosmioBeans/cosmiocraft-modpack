@@ -50,6 +50,8 @@ the server, since a refused player's game has none of its files.
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
   fishing, brushing, and for an item without a recipe the blocks that drop it and the mods whose structures hold it
   in their chests ([Where Items Come From](#where-items-come-from));
+- the Guide, a window that answers questions about the pack from what the game knows: quests, items, mobs, manuals,
+  keys and the pack's own notes ([The Guide](#the-guide));
 - one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What Changed]**, which
   opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside the session
   files. A new install's first join gets "The quest book opens with Y." in its place, with the key as it is set; a game
@@ -1020,6 +1022,31 @@ tables: a page can lack a source, and never names a wrong one. `ItemSources` rea
 `client/emi/SourcePages` is the EMI plugin, which EMI loads by its `@EmiEntrypoint` annotation: a game without EMI
 never loads it.
 
+## The Guide
+
+F7 opens the Guide, in the world and in a window, there at the page of the item under the mouse. The pause menu has a
+button for it. A question or a few words in its field list the pages that fit, and the first one is open beside them
+with its picture, its text, the items it names and buttons to what it is about: the recipe, the quest, the scene, the
+manual, the key. Nothing leaves the game, and no service answers.
+
+- **The pages** (`client/guide/GuideBook`) are made for each world when the Guide is first opened in it. The notes, the
+  keys, the mods and the quests are there at once. `GuideReader` takes the items with their descriptions, the mobs with
+  what they drop and eat, the effects, the enchantments and Create's scenes in slices of 4 ms of a frame, so the game
+  goes on, and the rest on a thread of its own. The manual of Applied Energistics is read from GuideME's files
+  (`ManualPages`).
+- **Where a mob lives** is known to the server alone. The Guide asks for it once in a world over the optional channels
+  `cosmiocraft:ask_homes` and `cosmiocraft:homes`: each mob's biomes and structures (`MobHomes`), from the lists the
+  game spawns mobs by. Without the mod on the server the pages lack that line.
+- **The search** (`guide/GuideIndex`, `guide/GuideWords`) needs no game and is tested without one. It weighs a page by
+  how rare the question's words are and where they stand, title before text; takes a word in its other forms, half
+  written or with a wrong letter; and lets a question's own words choose a kind, as "which key" does. The words that say
+  nothing and those that stand for each other are in `pack/guide/words.toml`.
+- **The texts of the pack's own** come from `tools/build-guide.py`, one file for each language in
+  `assets/cosmiocraft/guide` ([CONTRIBUTING.md](../CONTRIBUTING.md#the-guides-notes)). They are never edited by hand.
+- **Windows of other mods** that a button opens (EMI, Ponder, GuideME, the quest book) come back to the Guide when they
+  close (`Guide.leave`). EMI opens only over the world or a window with slots, so the Guide steps aside first. Over a
+  chest's window the quest book takes its place for good, since the chest closes.
+
 ## Requirements
 
 - Temurin JDK 21 ([adoptium.net](https://adoptium.net/)), with `JAVA_HOME` pointing at it while Gradle runs. The
@@ -1151,6 +1178,12 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
+- `guide` opens the Guide, `guide MOB minecraft:cow` opens it at a page by kind and id, and `guide ready` waits until
+  every item and mob is read. `guide dump` writes all pages to `guide-pages.json`, `guide ask questions.txt` asks every
+  line of a file and logs the first pages and the time, and `guide mobs` opens the page of every mob and logs those
+  whose picture can't be drawn. `guide time` logs how long each window took to draw since the last `guide time`, apart
+  from the blurred world behind it; the first one starts it.
+- `language es_mx` switches the game's language and waits until the game has read its files again.
 - `press cosmiocraft.music.skip` presses the button whose label is that text of the language files, one of the open
   screen's own or one in a list it holds,
   `text Team One` types that text into the open screen's text field (the one that has the focus, or its first one),
@@ -1247,6 +1280,11 @@ adds JVM arguments, here the memory an 8 GB computer gives it. It also gets `-Do
 on in a development game, opens a handshake channel that a real server lacks, so the server would refuse the game. And
 it gets `-Drailways.dev.skipLoggerRestoration=true`: Steam 'n' Rails loads the log's settings again in a development
 game only, and a Windows path in them stops the game.
+
+At times a development game stops while it starts, with "Found unused register callbacks" in the log and "Invalid
+shaders/core/particle.json" as the crash. The cause is the count Create's library Registrate keeps of its callbacks,
+which comes out wrong when mods load side by side. The library stops the game for it in development only, where the
+next start goes through; a player's game clears the count and goes on.
 
 ## Releasing
 

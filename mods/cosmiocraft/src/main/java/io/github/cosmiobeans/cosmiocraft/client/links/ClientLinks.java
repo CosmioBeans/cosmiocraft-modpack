@@ -186,7 +186,7 @@ public final class ClientLinks {
     }
 
     /** The item under the mouse: the one whose description is showing, or the one in the slot, or a recipe viewer's. */
-    private static ItemStack underMouse(Screen screen) {
+    public static ItemStack underMouse(Screen screen) {
         if (!shown.isEmpty() && shownIn.get() == screen && System.nanoTime() - shownAt < SHOWN_NANOS) {
             return shown;
         }

@@ -1,0 +1,340 @@
+# The Guide's own notes on everyday play: what the game and the pack do that no quest says in full.
+# tools/build-guide.py explains the format and checks every note.
+
+[[note]]
+key = "recipes"
+title = "Seeing How an Item Is Made"
+words = ["recipe", "recipes", "craft", "crafting", "emi", "jei", "bookmark", "favorite"]
+items = ["minecraft:crafting_table"]
+quest = "welcome.look_it_up"
+text = [
+  "The list beside an open inventory holds every item of the pack. With the mouse over an item, there or in any slot, R shows how it is made and U what it is used for. A keeps it as a favorite, at the other side of the window.",
+  "The plus sign on a recipe puts the ingredients into the grid. A search that begins with @ finds the items of one mod, such as @create.",
+]
+
+[[note]]
+key = "death"
+title = "Getting Items Back After Death"
+words = ["died", "die", "dead", "lost", "grave", "tombstone", "corpse", "stuff", "things", "drop"]
+items = ["minecraft:recovery_compass"]
+text = [
+  "Everything carried drops where the player died and lies there for five minutes of play near it. The chat names the place, and a click on it opens the map there. While nobody is near, the time stands still.",
+  "Lava and the void destroy items, apart from netherite ones in lava. Each death leaves a part of the experience beside the items.",
+  "An ender chest keeps what it holds, and a totem of undying, held in a hand, stops one death.",
+]
+
+[[note]]
+key = "ores"
+title = "Where Each Ore Lies"
+words = ["ore", "ores", "mine", "mining", "height", "level", "deep", "depth", "layer", "iron", "gold", "redstone", "lapis", "coal", "copper", "emerald", "zinc", "diamond"]
+items = ["minecraft:iron_pickaxe", "minecraft:diamond", "minecraft:raw_iron", "minecraft:raw_gold", "create:raw_zinc", "minecraft:emerald"]
+text = [
+  "Diamond and redstone grow more common the deeper it gets: height -59 is best, just above the lowest bedrock.",
+  "Iron is best at height 15 and high up in mountains, gold at -16 and everywhere in badlands, copper at 48, lapis at 0, coal from 95 up. Emeralds lie only under mountains.",
+  "Zinc, for Create's brass, lies below 70. The F3 screen shows the height as the middle number of XYZ.",
+]
+
+[[note]]
+key = "netherite"
+title = "Finding Ancient Debris for Netherite"
+words = ["netherite", "scrap", "upgrade", "template", "get netherite"]
+items = ["minecraft:ancient_debris", "minecraft:netherite_ingot", "minecraft:netherite_upgrade_smithing_template"]
+text = [
+  "Ancient debris lies in the Nether, most of it around height 15, always hidden inside other blocks. It takes a diamond pickaxe and survives explosions, so beds and TNT clear the rock around it.",
+  "Four scraps and four gold ingots make an ingot. The smithing table also wants an upgrade template, from the chests of bastions; seven diamonds and netherrack copy one.",
+]
+
+[[note]]
+key = "crops"
+title = "Why Crops Do Not Grow"
+words = ["farm", "farmland", "wheat", "plant", "seeds", "slow", "growing", "grow"]
+items = ["minecraft:wheat", "minecraft:water_bucket", "minecraft:bone_meal", "farmersdelight:rich_soil"]
+text = [
+  "A crop needs light, and grows only while a player is near enough to load its land. Farmland with water within four blocks grows it about twice as fast, and so do rows of different crops side by side.",
+  "Jumping on farmland ruins it. Bone meal, bees that carry pollen and rich soil from Farmer's Delight speed a crop up. Rice stands in shallow water instead.",
+]
+
+[[note]]
+key = "monsters"
+title = "Keeping Monsters Away From a Base"
+words = ["mobs", "spawn", "spawning", "light", "torch", "torches", "creeper", "zombie", "stop"]
+items = ["minecraft:torch", "minecraft:lantern"]
+text = [
+  "Monsters appear only in complete darkness, at light level 0, and at least 24 blocks from every player. One torch lights enough for a room of about 12 blocks across.",
+  "Roofs, hills and caves under the base count as well. Slabs in the lower half of a block, glass, leaves and carpets are never a place to appear. Cats and ocelots keep creepers at a distance.",
+]
+
+[[note]]
+key = "mob_farm"
+title = "How a Mob Farm Works"
+words = ["mobfarm", "grinder", "farm", "monsters", "xp", "experience", "automatic", "spawner", "drops", "loot"]
+items = ["minecraft:bone", "minecraft:string", "minecraft:gunpowder", "create:mechanical_saw"]
+text = [
+  "Monsters appear on dark floors 24 to 128 blocks from the player and vanish beyond that. A closed dark tower high over the ground works best, since the caves below then hold none of the allowed number.",
+  "Water pushes them into a shaft; a fall of 22 blocks leaves most of them with one hit. Hoppers or belts take the items away.",
+  "Experience comes only from monsters a player has hit. Create's mechanical saws kill on their own, without experience.",
+]
+
+[[note]]
+key = "sleep"
+title = "Why Nobody Can Sleep"
+words = ["bed", "night", "skip", "blood moon", "insomnia", "phantom", "phantoms", "morning"]
+items = ["minecraft:red_bed", "comforts:sleeping_bag_white"]
+text = [
+  "During a blood moon nobody can sleep. On other nights everyone in the Overworld has to lie in a bed, no monster may be near it, and it has to be dark or to thunder.",
+  "A sleeping bag works like a bed and leaves the spawn point where it is. Phantoms come after three nights without sleep.",
+]
+
+[[note]]
+key = "biome_search"
+title = "Finding a Biome"
+words = ["compass", "desert", "jungle", "swamp", "find", "locate", "where"]
+items = ["naturescompass:naturescompass"]
+quest = "biomes.natures_compass"
+text = [
+  "Nature's Compass finds the nearest biome of a kind: a compass, four logs and four saplings. Used, it lists every biome with a search; a chosen one is shown with its direction and distance.",
+]
+
+[[note]]
+key = "structure_search"
+title = "Finding a Structure"
+words = ["compass", "village", "fortress", "stronghold", "mansion", "dungeon", "temple", "ancient city", "bastion", "find", "locate", "where"]
+items = ["explorerscompass:explorerscompass"]
+quest = "structures.explorers_compass"
+text = [
+  "Explorer's Compass finds the nearest structure of a kind, also those of the mods: a compass, four cobwebs and four cracked stone bricks. Used, it lists every structure with a search, and then points to the chosen one.",
+]
+
+[[note]]
+key = "slime"
+title = "Where Slimes Appear"
+words = ["slime", "slimeball", "slimeballs", "slime ball", "slime chunk"]
+items = ["minecraft:slime_ball"]
+mob = "minecraft:slime"
+text = [
+  "Slimes appear at night in swamps, more of them the fuller the moon, and below height 40 in one out of ten chunks, by day and in any light. Under a super moon they are everywhere.",
+  "Dough, mixed from flour and water, and lime dye make a slimeball without any slime.",
+]
+
+[[note]]
+key = "lava_source"
+title = "Lava Without End"
+words = ["infinite", "endless", "unlimited", "lava", "farm", "dripstone", "fuel"]
+items = ["minecraft:lava_bucket", "minecraft:pointed_dripstone", "minecraft:cauldron", "create:hose_pulley"]
+text = [
+  "Lava over a block with pointed dripstone under it drips into a cauldron below. One fills in about 20 minutes, so a row of them gives a bucket every few minutes.",
+  "Create's hose pulley, let down into a lake of 10,000 blocks of lava or more, such as an ocean of the Nether, pumps without ever emptying it.",
+]
+
+[[note]]
+key = "experience"
+title = "Collecting Experience Fast"
+words = ["xp", "levels", "level up", "quickly", "farm"]
+items = ["minecraft:experience_bottle"]
+text = [
+  "Smelting pays experience when the items are taken out of the furnace by hand. Breeding, trading, fishing, mining ore and quests pay it too, and a blue moon doubles it.",
+]
+
+[[note]]
+key = "experience_store"
+title = "Storing Experience for Later"
+words = ["xp", "store", "save", "keep", "tank", "liquid", "levels", "transfer", "put into", "item", "bottle", "backpack"]
+items = ["create_enchantment_industry:experience_hatch", "create:fluid_tank", "sophisticatedbackpacks:xp_pump_upgrade"]
+quest = "create.liquid_experience"
+text = [
+  "An experience hatch on Create's fluid tank takes experience in as a liquid: a right-click stores it, and a right-click while sneaking takes it back.",
+  "A backpack does the same on the way: a tank upgrade holds the liquid, and an experience pump upgrade moves it in and out.",
+]
+
+[[note]]
+key = "villagers"
+title = "Choosing What a Villager Sells"
+words = ["trade", "trading", "librarian", "workstation", "job", "profession", "mending", "lectern", "reroll", "buy", "sell", "shop", "emerald"]
+items = ["minecraft:emerald", "minecraft:lectern", "minecraft:composter"]
+mob = "minecraft:villager"
+text = [
+  "A villager without a job takes the one of a free workstation near it: a lectern makes a librarian, a composter a farmer, a grindstone a weaponsmith.",
+  "Until the first trade, breaking the workstation and placing it again gives new offers. The first trade settles them for good. Villagers restock twice a day at their workstation, and a healed zombie villager sells for less.",
+]
+
+[[note]]
+key = "villager_breeding"
+title = "Getting More Villagers"
+words = ["breed", "breeding", "baby", "village", "beds"]
+items = ["minecraft:bread", "minecraft:carrot", "minecraft:red_bed"]
+mob = "minecraft:villager"
+text = [
+  "Two villagers have a child when there is a free bed with room above it and both carry enough food: three loaves of bread, or twelve carrots, potatoes or beetroots. Thrown to them, they pick it up.",
+]
+
+[[note]]
+key = "nether_portal_link"
+title = "Linking Two Nether Portals"
+words = ["nether", "portal", "coordinates", "wrong", "other", "travel", "fast"]
+items = ["minecraft:obsidian", "minecraft:flint_and_steel"]
+text = [
+  "One block in the Nether is eight in the Overworld. A portal leads to the one nearest to its own position divided, or multiplied, by eight; the height does not change.",
+  "For a fixed pair, the second portal is built by hand at exactly that place instead of leaving it to the first trip.",
+]
+
+[[note]]
+key = "other_worlds"
+title = "The Ways Into Other Worlds"
+words = ["dimension", "dimensions", "portal", "portals", "planet", "aether", "twilight forest", "undergarden", "bumblezone", "otherside", "end", "nether", "get to", "go to"]
+items = ["minecraft:glowstone", "minecraft:diamond", "undergarden:catalyst", "minecraft:ender_pearl", "deeperdarker:heart_of_the_deep", "northstar:rocket_station"]
+text = [
+  "Aether: a portal frame of glowstone, with water poured into it. Twilight Forest: a pool two by two in grass, with plants around it, and a diamond thrown in. Undergarden: a frame of stone bricks, lit with the catalyst.",
+  "Bumblezone: an ender pearl thrown at a bee nest. Otherside: the warden's heart, used on the frame in an ancient city. The Moon, Mars, Venus and Mercury: a rocket.",
+]
+
+[[note]]
+key = "repair"
+title = "Repairing Without High Costs"
+words = ["fix", "repair", "broken", "durability", "expensive", "mending", "anvil", "tools", "armor"]
+items = ["minecraft:anvil", "minecraft:grindstone", "minecraft:experience_bottle"]
+quest = "gear_combat.anvil"
+text = [
+  "An anvil repairs a quarter of an item for each ingot, diamond or plank of its material. Every use raises the price of the next, up to 39 levels in this pack; \"Too Expensive\" never comes.",
+  "With Mending, collected experience repairs the item in hand or worn. A grindstone joins two worn ones of a kind, but takes the enchantments off.",
+]
+
+[[note]]
+key = "anvil_levels"
+title = "Raising an Enchantment's Level"
+words = ["sharpness", "efficiency", "combine", "merge", "add", "anvil", "book", "books", "max", "maximum", "level", "levels", "cap", "x", "10", "ten"]
+items = ["minecraft:anvil", "minecraft:enchanted_book"]
+quest = "gear_combat.anvil"
+text = [
+  "Two items or books with the same enchantment at the same level make the next level: II and II make III. Different levels do not add up, so I and II stay II.",
+  "In this pack most enchantments go up to level X at an anvil, past the usual end, and the price stops at 39 levels. The description of an enchantment says what it does.",
+]
+
+[[note]]
+key = "grindstone_book"
+title = "Moving Enchantments Into a Book"
+words = ["grindstone", "enchantment", "enchantments", "take off", "remove", "transfer", "save", "keep", "sword", "extract", "disenchant"]
+items = ["minecraft:grindstone", "minecraft:book", "minecraft:enchanted_book"]
+quest = "gear_combat.grindstone_book"
+text = [
+  "In a grindstone, the enchanted item goes into one slot and a plain book into the other. The list between them says which enchantments go into the book; the rest stay on the item.",
+  "Curses stay on the item, and no experience is paid for what the book keeps. Without a book, the grindstone takes the enchantments off and pays a little experience for them.",
+]
+
+[[note]]
+key = "enchant_best"
+title = "Getting Level 30 Enchantments"
+words = ["enchanting table", "bookshelves", "bookshelf", "best", "enchant"]
+items = ["minecraft:enchanting_table", "minecraft:bookshelf", "minecraft:lapis_lazuli"]
+quest = "gear_combat.bookshelves"
+text = [
+  "Fifteen bookshelves, one block away from the table with only air between, bring it to its full strength. Level 30 and three lapis lazuli are needed for the best offers.",
+  "Mending, Frost Walker and the curses never come from a table, only from loot, fishing and librarians.",
+]
+
+[[note]]
+key = "saddle"
+title = "Getting a Saddle"
+words = ["horse", "ride", "riding", "mount", "pig", "strider", "camel"]
+items = ["minecraft:saddle"]
+quest = "storage_travel.saddle"
+text = [
+  "A saddle cannot be crafted. It lies in the chests of dungeons, villages, Nether fortresses and desert temples, comes up now and then when fishing, and leatherworkers sell it at their highest level. A ravager always drops one.",
+  "A horse is tamed by getting on with an empty hand again and again until hearts show.",
+]
+
+[[note]]
+key = "elytra"
+title = "Flying With an Elytra"
+words = ["fly", "flying", "wings", "glide", "firework", "fireworks", "rocket", "rockets", "boost"]
+items = ["minecraft:elytra", "minecraft:firework_rocket", "minecraft:phantom_membrane"]
+quest = "the_end.elytra"
+text = [
+  "Elytra hang in the ships of End cities. Worn in the chestplate's place, they open with a second press of the jump key in the air.",
+  "A firework rocket used while gliding gives speed: one paper and one to three gunpowder, without a star, which would hurt. Looking up slightly and then down keeps the height. Phantom membranes repair them at an anvil.",
+]
+
+[[note]]
+key = "bees"
+title = "Moving Bees to a Hive at Home"
+words = ["bee", "bees", "hive", "beehive", "nest", "honey", "silk touch", "sting", "stung", "angry", "campfire"]
+items = ["minecraft:beehive", "minecraft:campfire", "minecraft:shears", "minecraft:glass_bottle"]
+mob = "minecraft:bee"
+quest = "farming_food.honey"
+text = [
+  "A tool with Silk Touch takes a bee nest with the bees inside, best at night or in rain. Bees also follow a flower in the hand, and go into an empty hive near flowers.",
+  "A campfire under the hive keeps them calm while shears take honeycomb or a glass bottle takes honey. The hive is full when honey drips from it.",
+]
+
+[[note]]
+key = "veinmine"
+title = "Mining a Whole Vein at Once"
+words = ["veinminer", "vein", "ore", "ores", "whole", "all", "excavate"]
+items = ["minecraft:diamond_pickaxe", "minecraft:enchanted_book"]
+quest = "welcome.veinmine"
+text = [
+  "The Veinmine enchantment on a pickaxe breaks a whole vein with its first block. It comes from the enchanting table, from librarians and from loot.",
+  "Trees need no enchantment: a tree falls whole when its lowest log is cut with an axe. Sneaking while cutting takes one log.",
+]
+
+[[note]]
+key = "item_frame_picture"
+title = "Hanging a Picture on a Wall"
+words = ["picture", "painting", "photo", "photograph", "image", "draw", "drawing", "wall", "art"]
+items = ["xercapaint:item_canvas", "xercapaint:item_palette", "exposure:camera", "exposure:lightroom", "minecraft:painting"]
+text = [
+  "A picture of one's own is painted with Joy of Painting: a canvas, a palette with dyes, and a click on the wall to hang it.",
+  "A photograph takes Exposure's camera with film in it. The film is developed in the crafting grid and printed in the lightroom; the print hangs on a wall as it is.",
+]
+
+[[note]]
+key = "music_disc"
+title = "Music That Comes Along"
+words = ["jukebox", "disc", "record", "portable", "everywhere", "play", "song", "songs", "boombox"]
+items = ["minecraft:jukebox", "etched:boombox", "etched:etching_table"]
+text = [
+  "A jukebox is heard for about 64 blocks. Etched's boombox takes a disc and plays it while it is carried.",
+  "The etching table makes discs of one's own from a link to a song.",
+]
+
+[[note]]
+key = "food"
+title = "Food That Lasts"
+words = ["eat", "hunger", "hungry", "saturation", "nourishment", "meal", "meals", "best", "cook"]
+items = ["farmersdelight:cooking_pot", "farmersdelight:beef_stew", "minecraft:golden_carrot", "minecraft:cooked_beef"]
+quest = "farming_food.nourishing"
+text = [
+  "A food's description shows the hunger it fills and, as a golden edge, its saturation: how long it holds. Steak and golden carrots hold long.",
+  "The full meals of a cooking pot, such as beef stew, also give Nourishment, which keeps hunger still for minutes. The feeding upgrade of a backpack feeds its wearer on its own.",
+]
+
+[[note]]
+key = "crystals"
+title = "Crystals That Can Be Grown"
+words = ["crystal", "crystals", "amethyst", "certus", "corundum", "sapphire", "grow", "growing", "room", "geode", "budding"]
+items = ["minecraft:budding_amethyst", "ae2:growth_accelerator", "ae2:certus_quartz_crystal", "quark:red_corundum_cluster"]
+text = [
+  "Amethyst grows on budding amethyst, which Silk Touch takes home in this pack. Certus quartz grows on the budding blocks of meteorites, and lunar sapphire on those in the caves of the Moon.",
+  "Corundum grows by itself below height 24. Applied Energistics' growth accelerator, set against a budding block and powered, makes the first three grow many times faster.",
+]
+
+[[note]]
+key = "gold_piglins"
+title = "Trading With Piglins"
+words = ["barter", "bartering", "gold", "piglin", "attack", "peaceful"]
+items = ["minecraft:gold_ingot", "minecraft:golden_helmet"]
+mob = "minecraft:piglin"
+text = [
+  "Piglins leave a player alone who wears at least one piece of golden armor, and get angry when a chest is opened or gold is mined near them.",
+  "A gold ingot thrown to one is traded for something at random, such as ender pearls, obsidian, string or a potion of fire resistance.",
+]
+
+[[note]]
+key = "ender_pearls"
+title = "Collecting Ender Pearls"
+words = ["pearl", "pearls", "enderman", "endermen", "eye of ender"]
+items = ["minecraft:ender_pearl"]
+mob = "minecraft:enderman"
+text = [
+  "Endermen drop them, and most endermen stand in the End and in the warped forest of the Nether. Under a ceiling two blocks high an enderman cannot reach the player.",
+  "Piglins trade pearls for gold, and clerics sell them from their fourth level on.",
+]

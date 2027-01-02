@@ -13,4 +13,5 @@ dependencies {
     compileOnly("maven.modrinth:iris:${iris_version}") { transitive = false }
     compileOnly("maven.modrinth:emi:${emi_version}") { transitive = false }
     compileOnly("maven.modrinth:jade:${jade_version}") { transitive = false }
+    compileOnly("maven.modrinth:guideme:${guideme_version}") { transitive = false }
 }

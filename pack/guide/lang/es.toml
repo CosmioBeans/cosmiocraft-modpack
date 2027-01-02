@@ -1,0 +1,634 @@
+# The Guide's notes in Spanish, for every Spanish game locale. Neutral Spanish that never addresses the reader, with the
+# terms of the quest book (pack/quests/lang/es.toml): misión, grupo, jefe, criatura, botín.
+
+[note.recipes]
+title = "Ver cómo se hace un objeto"
+words = ["receta", "recetas", "fabricar", "crafteo", "craftear", "emi", "favorito"]
+text = [
+  "La lista junto a un inventario abierto tiene todos los objetos del pack. Con el ratón sobre un objeto, ahí o en cualquier espacio, R muestra cómo se hace y U para qué sirve. A lo guarda como favorito, al otro lado de la ventana.",
+  "El signo más de una receta pone los ingredientes en la cuadrícula. Una búsqueda que empieza con @ encuentra los objetos de un mod, como @create.",
+]
+
+[note.death]
+title = "Recuperar los objetos tras morir"
+words = ["muerte", "morir", "muerto", "perdido", "tumba", "cosas", "recuperar"]
+text = [
+  "Todo lo que se lleva cae donde murió el jugador y queda ahí cinco minutos de juego cerca. El chat nombra el lugar, y un clic en él abre el mapa ahí. Mientras no hay nadie cerca, el tiempo no corre.",
+  "La lava y el vacío destruyen los objetos, salvo los de netherita en la lava. Cada muerte deja una parte de la experiencia junto a los objetos.",
+  "Un cofre de ender conserva lo que guarda, y un tótem de la inmortalidad en la mano evita una muerte.",
+]
+
+[note.ores]
+title = "Dónde está cada mineral"
+words = ["mineral", "minerales", "mena", "menas", "minar", "altura", "nivel", "capa", "profundidad", "hierro", "oro", "redstone", "lapislázuli", "carbón", "cobre", "esmeralda", "zinc", "diamante"]
+text = [
+  "El diamante y la redstone abundan más cuanto más abajo: la altura -59 es la mejor, justo sobre la última piedra base.",
+  "El hierro abunda a la altura 15 y en lo alto de las montañas, el oro a -16 y en todas partes en las mesetas, el cobre a 48, el lapislázuli a 0 y el carbón desde 95 hacia arriba. Las esmeraldas están solo bajo las montañas.",
+  "El zinc, para el latón de Create, está por debajo de 70. La pantalla de F3 muestra la altura como el número del medio de XYZ.",
+]
+
+[note.netherite]
+title = "Encontrar escombros ancestrales"
+words = ["netherita", "fragmentos", "mejora", "plantilla"]
+text = [
+  "Los escombros ancestrales están en el Nether, casi todos cerca de la altura 15 y siempre ocultos dentro de otros bloques. Piden un pico de diamante y resisten las explosiones, así que camas y TNT limpian la roca de alrededor.",
+  "Cuatro fragmentos y cuatro lingotes de oro hacen un lingote. La mesa de herrería pide además una plantilla de mejora, de los cofres de los bastiones; siete diamantes y netherrack copian una.",
+]
+
+[note.crops]
+title = "Por qué no crecen los cultivos"
+words = ["cultivo", "cultivos", "granja", "trigo", "plantar", "semillas", "crecer", "lento", "huerta"]
+text = [
+  "Un cultivo necesita luz, y crece solo mientras un jugador está lo bastante cerca para cargar su terreno. La tierra de cultivo con agua a cuatro bloques o menos lo hace crecer casi el doble de rápido, y también las filas de cultivos distintos una junto a otra.",
+  "Saltar sobre la tierra de cultivo la arruina. El polvo de hueso, las abejas con polen y la tierra rica de Farmer's Delight aceleran un cultivo. El arroz, en cambio, crece en agua poco profunda.",
+]
+
+[note.monsters]
+title = "Mantener lejos a los monstruos"
+words = ["criaturas", "aparecer", "aparecen", "luz", "antorcha", "antorchas", "creeper", "zombi", "base", "evitar"]
+text = [
+  "Los monstruos aparecen solo en oscuridad total, con nivel de luz 0, y a 24 bloques o más de todos los jugadores. Una antorcha alcanza para un cuarto de unos 12 bloques de lado.",
+  "Los techos, las colinas y las cuevas bajo la base también cuentan. Sobre losas en la mitad baja de un bloque, vidrio, hojas y alfombras no aparece nada. Gatos y ocelotes mantienen lejos a los creepers.",
+]
+
+[note.mob_farm]
+title = "Cómo funciona una granja de criaturas"
+words = ["granja", "mobs", "monstruos", "xp", "experiencia", "automática", "generador", "botín"]
+text = [
+  "Los monstruos aparecen en suelos oscuros a entre 24 y 128 bloques del jugador, y más allá desaparecen. Lo mejor es una torre oscura y cerrada muy por encima del suelo, porque las cuevas de abajo no ocupan entonces nada de la cantidad permitida.",
+  "El agua los empuja a un pozo; una caída de 22 bloques deja a la mayoría a un golpe de morir. Tolvas o cintas se llevan los objetos.",
+  "Solo dan experiencia los monstruos que un jugador golpeó. Las sierras mecánicas de Create matan solas, sin experiencia.",
+]
+
+[note.sleep]
+title = "Por qué nadie puede dormir"
+words = ["cama", "noche", "dormir", "saltar", "luna de sangre", "insomnio", "phantom", "fantasma"]
+text = [
+  "Durante una luna de sangre nadie puede dormir. Las demás noches, todos los que están en el mundo principal tienen que acostarse, no puede haber un monstruo cerca de la cama, y tiene que ser de noche o haber tormenta eléctrica.",
+  "Un saco de dormir funciona como una cama y no cambia el punto de aparición. Los phantoms llegan tras tres noches sin dormir.",
+]
+
+[note.biome_search]
+title = "Encontrar un bioma"
+words = ["brújula", "desierto", "jungla", "pantano", "buscar", "localizar"]
+text = [
+  "La brújula de la naturaleza encuentra el bioma más cercano de un tipo: una brújula, cuatro troncos y cuatro brotes. Al usarla, lista todos los biomas con una búsqueda; del elegido muestra la dirección y la distancia.",
+]
+
+[note.structure_search]
+title = "Encontrar una estructura"
+words = ["brújula", "aldea", "fortaleza", "bastión", "mansión", "mazmorra", "templo", "ciudad antigua", "buscar", "localizar"]
+text = [
+  "La brújula del explorador encuentra la estructura más cercana de un tipo, también las de los mods: una brújula, cuatro telarañas y cuatro ladrillos de piedra agrietados. Al usarla, lista todas las estructuras con una búsqueda y después apunta a la elegida.",
+]
+
+[note.slime]
+title = "Dónde aparecen los slimes"
+words = ["slime", "slimes", "bola de slime", "limo"]
+text = [
+  "Los slimes aparecen de noche en los pantanos, más cuanto más llena está la luna, y por debajo de la altura 40 en uno de cada diez chunks, de día y con cualquier luz. Con una superluna están en todas partes.",
+  "Masa, hecha con harina y agua, y tinte lima dan una bola de slime sin ningún slime.",
+]
+
+[note.lava_source]
+title = "Lava sin fin"
+words = ["infinita", "infinito", "ilimitada", "espeleotema", "estalactita", "combustible", "granja"]
+text = [
+  "La lava sobre un bloque con una espeleotema puntiaguda debajo gotea en un caldero. Uno se llena en unos 20 minutos, así que una fila de ellos da un cubo cada pocos minutos.",
+  "La polea de manguera de Create, bajada a un lago de 10.000 bloques de lava o más, como un océano del Nether, bombea sin vaciarlo nunca.",
+]
+
+[note.experience]
+title = "Juntar experiencia rápido"
+words = ["xp", "niveles", "subir de nivel", "rápido"]
+text = [
+  "Fundir da experiencia al sacar los objetos del horno a mano. También la dan criar animales, comerciar, pescar, minar y las misiones, y una luna azul la duplica.",
+]
+
+[note.experience_store]
+title = "Guardar experiencia para después"
+words = ["xp", "guardar", "tanque", "líquido", "niveles", "pasar", "objeto", "botella", "mochila"]
+text = [
+  "Una escotilla de experiencia en un tanque de fluidos de Create recibe la experiencia como líquido: el clic derecho la guarda, y el clic derecho al agacharse la saca.",
+  "Una mochila hace lo mismo en el camino: una mejora de tanque guarda el líquido, y una mejora de bomba de experiencia lo mete y lo saca.",
+]
+
+[note.villagers]
+title = "Elegir lo que vende un aldeano"
+words = ["aldeano", "comercio", "comerciar", "bibliotecario", "atril", "oficio", "trabajo", "reparación"]
+text = [
+  "Un aldeano sin oficio toma el de un puesto de trabajo libre cercano: un atril hace un bibliotecario, un compostador un granjero, una piedra de afilar un herrero de armas.",
+  "Hasta el primer intercambio, romper el puesto y volver a ponerlo da ofertas nuevas. El primer intercambio las fija para siempre. Los aldeanos reponen dos veces al día en su puesto, y un aldeano zombi curado vende más barato.",
+]
+
+[note.villager_breeding]
+title = "Conseguir más aldeanos"
+words = ["aldeano", "criar", "bebé", "aldea", "camas"]
+text = [
+  "Dos aldeanos tienen un hijo cuando hay una cama libre con espacio encima y ambos llevan comida suficiente: tres panes, o doce zanahorias, patatas o remolachas. Si se les lanza, la recogen.",
+]
+
+[note.nether_portal_link]
+title = "Unir dos portales del Nether"
+words = ["nether", "portal", "coordenadas", "otro", "equivocado", "viajar"]
+text = [
+  "Un bloque en el Nether son ocho en el mundo principal. Un portal lleva al más cercano a su propia posición dividida, o multiplicada, por ocho; la altura no cambia.",
+  "Para una pareja fija, el segundo portal se construye a mano justo en ese lugar, en vez de dejarlo al primer viaje.",
+]
+
+[note.other_worlds]
+title = "Los caminos a otros mundos"
+words = ["dimensión", "dimensiones", "portal", "portales", "planeta", "aether", "bosque crepuscular", "undergarden", "bumblezone", "nether", "end", "llegar", "ir"]
+text = [
+  "Aether: un marco de portal de piedra luminosa, con agua vertida dentro. Twilight Forest: un estanque de dos por dos en la hierba, con plantas alrededor, y un diamante lanzado dentro. Undergarden: un marco de ladrillos de piedra, encendido con el catalizador.",
+  "Bumblezone: una perla de ender lanzada a un nido de abejas. Otherside: el corazón del warden, usado en el marco de una ciudad antigua. La Luna, Marte, Venus y Mercurio: un cohete.",
+]
+
+[note.repair]
+title = "Reparar sin grandes costos"
+words = ["arreglar", "reparar", "roto", "durabilidad", "caro", "yunque", "herramientas", "armadura"]
+text = [
+  "Un yunque repara un cuarto de un objeto por cada lingote, diamante o tablón de su material. Cada uso sube el precio del siguiente, hasta 39 niveles en este pack; \"Demasiado caro\" no aparece nunca.",
+  "Con Reparación, la experiencia recogida repara el objeto en la mano o puesto. Una piedra de afilar une dos gastados del mismo tipo, pero les quita los encantamientos.",
+]
+
+[note.anvil_levels]
+title = "Subir el nivel de un encantamiento"
+words = ["filo", "eficiencia", "combinar", "unir", "sumar", "yunque", "libro", "libros", "máximo", "nivel", "niveles", "límite", "diez"]
+text = [
+  "Dos objetos o libros con el mismo encantamiento del mismo nivel dan el nivel siguiente: II y II hacen III. Los niveles distintos no se suman, así que I y II quedan en II.",
+  "En este pack la mayoría de los encantamientos llega hasta el nivel X en un yunque, más allá del final habitual, y el precio se detiene en 39 niveles. La descripción de un encantamiento dice qué hace.",
+]
+
+[note.grindstone_book]
+title = "Pasar encantamientos a un libro"
+words = ["piedra de afilar", "encantamiento", "encantamientos", "quitar", "sacar", "pasar", "guardar", "espada", "desencantar"]
+text = [
+  "En una piedra de afilar, el objeto encantado va en una casilla y un libro común en la otra. La lista entre ambas dice qué encantamientos pasan al libro; los demás quedan en el objeto.",
+  "Las maldiciones quedan en el objeto, y lo que guarda el libro no da experiencia. Sin libro, la piedra de afilar quita los encantamientos y da un poco de experiencia por ellos.",
+]
+
+[note.enchant_best]
+title = "Encantamientos de nivel 30"
+words = ["mesa de encantamientos", "librería", "librerías", "estantería", "mejor", "encantar"]
+text = [
+  "Quince librerías, a un bloque de la mesa y con solo aire en medio, le dan toda su fuerza. Las mejores ofertas piden nivel 30 y tres de lapislázuli.",
+  "Reparación, Paso helado y las maldiciones nunca salen de una mesa, solo del botín, de la pesca y de los bibliotecarios.",
+]
+
+[note.saddle]
+title = "Conseguir una silla de montar"
+words = ["silla", "montura", "caballo", "montar", "cerdo", "camello"]
+text = [
+  "Una silla de montar no se fabrica. Está en cofres de mazmorras, aldeas, fortalezas del Nether y templos del desierto, sale a veces al pescar, y los peleteros la venden en su nivel más alto. Un devastador siempre suelta una.",
+  "Un caballo se doma montándolo con la mano vacía una y otra vez hasta que aparecen corazones.",
+]
+
+[note.elytra]
+title = "Volar con élitros"
+words = ["volar", "vuelo", "alas", "planear", "cohete", "cohetes", "fuegos artificiales", "impulso"]
+text = [
+  "Los élitros cuelgan en los barcos de las ciudades del End. Puestos en el lugar del peto, se abren con una segunda pulsación de la tecla de salto en el aire.",
+  "Un cohete usado al planear da velocidad: un papel y de una a tres pólvoras, sin estrella, que haría daño. Mirar un poco hacia arriba y después hacia abajo mantiene la altura. Las membranas de phantom los reparan en un yunque.",
+]
+
+[note.bees]
+title = "Llevar abejas a una colmena en casa"
+words = ["abeja", "abejas", "colmena", "nido", "miel", "toque de seda", "picadura", "hoguera", "enojadas"]
+text = [
+  "Una herramienta con Toque de seda se lleva un nido con las abejas dentro, mejor de noche o con lluvia. Las abejas también siguen a una flor en la mano, y entran en una colmena vacía cerca de flores.",
+  "Una hoguera bajo la colmena las mantiene tranquilas mientras unas tijeras sacan panal o un frasco de vidrio saca miel. La colmena está llena cuando gotea miel.",
+]
+
+[note.veinmine]
+title = "Minar una veta entera de una vez"
+words = ["veta", "veinminer", "mineral", "entera", "todo"]
+text = [
+  "El encantamiento Veinmine en un pico rompe toda la veta con su primer bloque. Sale de la mesa de encantamientos, de los bibliotecarios y del botín.",
+  "Los árboles no piden encantamiento: un árbol cae entero al cortar su tronco más bajo con un hacha. Agacharse al cortar saca un solo tronco.",
+]
+
+[note.item_frame_picture]
+title = "Colgar una imagen en la pared"
+words = ["imagen", "cuadro", "pintura", "foto", "fotografía", "dibujar", "pared", "arte"]
+text = [
+  "Un cuadro propio se pinta con Joy of Painting: un lienzo, una paleta con tintes, y un clic en la pared para colgarlo.",
+  "Una fotografía pide la cámara de Exposure con película dentro. La película se revela en la cuadrícula de fabricación y se imprime en el cuarto de revelado; la copia se cuelga en la pared tal cual.",
+]
+
+[note.music_disc]
+title = "Música para llevar"
+words = ["tocadiscos", "disco", "portátil", "canción", "canciones", "en todas partes"]
+text = [
+  "Un tocadiscos se oye a unos 64 bloques. El boombox de Etched toma un disco y lo toca mientras se lleva encima.",
+  "La mesa de grabado hace discos propios a partir del enlace a una canción.",
+]
+
+[note.food]
+title = "Comida que dura"
+words = ["comer", "hambre", "saturación", "nutrición", "plato", "platos", "mejor", "cocinar"]
+text = [
+  "La descripción de una comida muestra el hambre que quita y, con un borde dorado, su saturación: cuánto dura. El filete y las zanahorias doradas duran mucho.",
+  "Los platos completos de una olla, como el estofado de ternera, dan además Nutrición, que frena el hambre durante minutos. La mejora de alimentación de una mochila alimenta sola a quien la lleva.",
+]
+
+[note.crystals]
+title = "Cristales que se pueden cultivar"
+words = ["cristal", "cristales", "amatista", "certus", "corindón", "zafiro", "crecer", "geoda", "brotes"]
+text = [
+  "La amatista crece en la amatista naciente, que en este pack se lleva a casa con Toque de seda. El cuarzo certus crece en los bloques nacientes de los meteoritos, y el zafiro lunar en los de las cuevas de la Luna.",
+  "El corindón crece solo por debajo de la altura 24. El acelerador de crecimiento de Applied Energistics, junto a un bloque naciente y con energía, hace crecer los tres primeros mucho más rápido.",
+]
+
+[note.gold_piglins]
+title = "Comerciar con piglins"
+words = ["trueque", "oro", "piglin", "atacan", "pacífico"]
+text = [
+  "Los piglins dejan en paz a quien lleva puesta al menos una pieza de armadura de oro, y se enojan cuando se abre un cofre o se mina oro cerca de ellos.",
+  "Un lingote de oro lanzado a uno se cambia por algo al azar, como perlas de ender, obsidiana, hilo o una poción de resistencia al fuego.",
+]
+
+[note.ender_pearls]
+title = "Juntar perlas de ender"
+words = ["perla", "perlas", "enderman", "ojo de ender"]
+text = [
+  "Las sueltan los endermans, y la mayoría está en el End y en el bosque distorsionado del Nether. Bajo un techo de dos bloques de alto un enderman no alcanza al jugador.",
+  "Los piglins cambian perlas por oro, y los clérigos las venden desde su cuarto nivel.",
+]
+
+[note.guide]
+title = "En qué busca la Guía"
+words = ["ayuda", "guía", "buscar", "búsqueda", "pregunta"]
+text = [
+  "{key:key.cosmiocraft.guide} abre la Guía. Busca en el libro de misiones, en todos los objetos y criaturas, en el manual de Applied Energistics, en las escenas de Ponder de Create, en las teclas, en los mods y en notas propias como esta.",
+  "Con el ratón sobre un objeto en una ventana, la misma tecla abre la página de ese objeto. Sirven tanto palabras como preguntas enteras, y una letra equivocada no importa.",
+]
+
+[note.claim_land]
+title = "Proteger una base de otros"
+words = ["reclamar", "reclamo", "proteger", "protección", "terreno", "chunk", "robar", "romper"]
+text = [
+  "{key:gui.xaero_pac_key_open_menu} abre el menú de reclamos. En el mapa del mundo ({key:gui.xaero_open_map}), un clic derecho en un chunk, o en un área marcada con el botón derecho, lo reclama.",
+  "En terreno reclamado solo su dueño y su grupo construyen y abren cofres. {key:gui.xaero_pac_key_open_party_screen} abre la pantalla del grupo, donde se invita a otros.",
+]
+
+[note.party]
+title = "Jugar en grupo"
+words = ["equipo", "grupo", "amigo", "amigos", "invitar", "unirse", "compartir", "juntos", "misiones"]
+text = [
+  "Un grupo comparte el avance de las misiones y los terrenos reclamados. El botón Mi equipo del inventario crea uno e invita a otros, y también {key:gui.xaero_pac_key_open_party_screen}.",
+  "Cada jugador reclama sus propias recompensas. En el chat, /ftbteams party create y /ftbteams party invite hacen lo mismo.",
+]
+
+[note.waypoints]
+title = "Marcar un lugar en el mapa"
+words = ["punto", "puntos", "marcar", "guardar", "ubicación", "posición", "recordar", "minimapa", "base"]
+text = [
+  "{key:gui.xaero_new_waypoint} crea un punto en la posición del jugador, y {key:gui.xaero_waypoints_key} los lista todos. En el mapa del mundo ({key:gui.xaero_open_map}), un clic derecho crea uno en cualquier lugar.",
+  "El botón Compartir de la lista publica un punto en el chat, y los demás lo agregan a su mapa con un clic.",
+]
+
+[note.coordinates]
+title = "Enviar coordenadas por el chat"
+words = ["coordenadas", "posición", "ubicación", "chat", "compartir", "enviar", "enlace"]
+text = [
+  "Una { en la línea del chat abre una lista con la posición actual, el lugar de la última muerte y los demás jugadores; lo elegido se escribe como coordenadas.",
+  "También sirven escritas a mano: {120 64 -340}, o {120 -340} sin altura. En el mensaje son un enlace, y un clic en él abre el mapa en ese lugar para todos.",
+]
+
+[note.link_item]
+title = "Mostrar un objeto en el chat"
+words = ["enlace", "compartir", "mostrar", "objeto", "chat", "corchete"]
+text = [
+  "Con el ratón sobre un objeto, {key:key.cosmiocraft.link_item} envía un enlace a él. En la línea del chat, un [ lista los objetos por nombre.",
+  "Los demás ven el objeto con el ratón sobre el enlace. Un clic abre sus recetas.",
+]
+
+[note.ping]
+title = "Señalar algo a los demás"
+words = ["ping", "marcar", "mostrar", "señalar", "aviso"]
+text = [
+  "{key:key.pingwheel.ping_location} marca para todos el lugar, la criatura o el objeto a la vista, en el color de quien lo envía. Mantenida, abre una rueda con tipos de avisos.",
+  "Jugadores, arriba a la derecha del menú de pausa, tiene un botón Ping para cada jugador.",
+]
+
+[note.voice]
+title = "Cuando nadie oye la voz"
+words = ["voz", "hablar", "micrófono", "oír", "escuchar", "chat", "silencio", "sonido"]
+text = [
+  "{key:key.push_to_talk} se mantiene al hablar, y la voz llega a 48 bloques. {key:key.whisper} susurra.",
+  "{key:key.voice_chat} abre el menú: sus ajustes eligen el micrófono y el volumen, y sus grupos hablan a cualquier distancia. {key:key.mute_microphone} silencia el micrófono.",
+  "Si el menú dice que el chat de voz no está conectado, el puerto de voz del servidor no responde. Solo su operador puede abrirlo.",
+]
+
+[note.player_color]
+title = "Cambiar el color de un jugador"
+words = ["nombre", "color", "cambiar", "etiqueta"]
+text = [
+  "Cada jugador tiene un color: en el nombre, los avisos, los mapas y las marcas de la barra de experiencia. En el menú de pausa, Jugadores, arriba a la derecha, abre la lista de los conectados, y Cambiar color, en la fila propia, toma el siguiente color libre.",
+]
+
+[note.find_player]
+title = "Encontrar a otro jugador"
+words = ["dónde", "amigo", "jugador", "jugadores", "mapa", "barra", "marca", "dirección"]
+text = [
+  "Una marca del color de un jugador en la barra de experiencia muestra la dirección: en el medio, la vista apunta a ese jugador. El mapa del mundo ({key:gui.xaero_open_map}) muestra a todos los del mismo mundo.",
+  "En el menú de pausa, Jugadores lista la salud, la posición y la conexión de cada uno, y su botón Mapa abre el mapa donde está.",
+]
+
+[note.sort_items]
+title = "Ordenar cofres y el inventario"
+words = ["ordenar", "organizar", "acomodar", "botón del medio", "rueda"]
+text = [
+  "{key:key.cosmiocraft.sort_inventory} ordena lo que está bajo el ratón: un cofre, una mochila, el inventario o la barra rápida.",
+  "Con Mayús, un clic pasa una pila entera al otro lado; arrastrar con la tecla pulsada pasa muchas.",
+]
+
+[note.delete_items]
+title = "Tirar objetos para siempre"
+words = ["basura", "borrar", "eliminar", "tirar", "destruir", "papelera"]
+text = [
+  "{key:key.trashslot.toggle} muestra el espacio de basura en un inventario. Lo que entra se pierde con el objeto siguiente; el último todavía se puede sacar.",
+  "{key:key.trashslot.delete} elimina el objeto bajo el ratón. Las mejoras de imán y de recogida también pueden dejar en paz los objetos elegidos, con un filtro.",
+]
+
+[note.accessories]
+title = "Llevar anillos, cinturones y amuletos"
+words = ["curios", "anillo", "cinturón", "amuleto", "collar", "espacio", "espacios", "ponerse", "artefacto", "artefactos", "accesorio"]
+text = [
+  "Los hallazgos que se llevan puestos tienen espacios propios: {key:key.curios.open.desc} abre los de artefactos y amuletos, {key:accessories.key.open_accessories_screen} los accesorios, y {key:key.aether.open_accessories.desc} los guantes, anillos y capas del Aether.",
+  "La descripción de un objeto dice en qué espacio va. Un clic derecho con él en la mano lo pone.",
+]
+
+[note.shaders]
+title = "Activar o desactivar los shaders"
+words = ["shader", "shaders", "iris", "gráficos", "luz", "sombras"]
+text = [
+  "{key:iris.keybind.toggleShaders} activa o desactiva el paquete de shaders, y {key:iris.keybind.shaderPackSelection} abre la lista de paquetes. Son lo que más cuesta de todos los ajustes gráficos.",
+  "La app CosmioCraft muestra un mismo lugar con cada paquete, en su página Extras y gráficos.",
+]
+
+[note.low_fps]
+title = "Cuando el juego va lento"
+words = ["lag", "fps", "lento", "trabado", "rendimiento", "congelado", "gráficos", "cuadros"]
+text = [
+  "Lo que más ayuda es apagar los shaders ({key:iris.keybind.toggleShaders}), y después una distancia de renderizado menor en los ajustes de video.",
+  "En la app CosmioCraft, Rendimiento mide unos minutos de juego y dice qué frena al juego, como la tarjeta gráfica o la memoria. Extras y gráficos baja el nivel gráfico de todo a la vez.",
+  "Muchos objetos en el suelo, granjas de criaturas grandes y filas largas de tolvas hacen lenta una base para todos los que están en ella.",
+]
+
+[note.crash]
+title = "Después de un cierre inesperado"
+words = ["crash", "error", "cerró", "falla", "roto", "informe", "iniciar"]
+text = [
+  "La app CosmioCraft nombra la causa en su página Ayuda y, para los cierres conocidos, ofrece el arreglo con una vuelta atrás. Comprobar archivos encuentra archivos del pack dañados o que faltan.",
+  "Crear informe guarda los registros en un archivo, sin nombres ni datos de la cuenta, para quien mire el problema.",
+]
+
+[note.weekly]
+title = "Las misiones de la semana"
+words = ["semanal", "semana", "repetir", "diaria", "otra vez", "niveles"]
+text = [
+  "Cada lunes el servidor elige tres misiones que se pueden hacer de nuevo: la revancha de un jefe, una cacería y una entrega. La primera vez que un grupo termina una, cada uno de sus jugadores conectados recibe niveles extra.",
+  "/cosmiocraft week en el chat nombra las que quedan.",
+]
+
+[note.quest_rewards]
+title = "Reclamar las recompensas"
+words = ["misión", "misiones", "recompensa", "recompensas", "reclamar", "libro", "entregar", "completar"]
+text = [
+  "{key:key.ftbquests.quests} abre el libro de misiones. La mayoría de las misiones nota sola que está hecha; sus recompensas esperan hasta hacer clic en cada una.",
+  "Una misión que pide entregar objetos tiene un botón Enviar: esos se gastan. Todas las demás solo miran lo que se lleva encima.",
+]
+
+[note.controls]
+title = "Encontrar y cambiar teclas"
+words = ["controles", "tecla", "teclas", "atajo", "configurar", "asignar"]
+text = [
+  "La Guía conoce todas las teclas: buscar lo que hace una, como \"zoom\" o \"voz\", la muestra con la tecla en la que está ahora.",
+  "Las teclas se cambian en Opciones, Controles, Asignar teclas, o fuera del juego en la página Controles de la app CosmioCraft, que también las imprime en una hoja.",
+]
+
+[note.dark_look]
+title = "El aspecto de las ventanas"
+words = ["oscuro", "interfaz", "tema", "ventana", "ventanas", "claro", "azul"]
+text = [
+  "Las ventanas oscuras son el aspecto propio del pack. En Mods, CosmioCraft, Config, Ventanas, el ajuste del aspecto oscuro devuelve las grises desde el siguiente inicio del juego.",
+  "La misma pantalla activa o desactiva los menús, los cielos, las líneas del chat y las marcas del pack, cada cosa por separado.",
+]
+
+[note.carry]
+title = "Cargar cofres y animales"
+words = ["levantar", "cargar", "mover", "cofre", "animal", "carry on"]
+text = [
+  "Con las dos manos vacías, un clic derecho agachado levanta un cofre con todo lo que guarda, casi cualquier otro bloque con contenido, o un animal. Otro clic derecho lo deja.",
+  "Correr y usar otros objetos tiene que esperar hasta entonces.",
+]
+
+[note.skin]
+title = "Cambiar la skin en el servidor"
+words = ["skin", "aspecto", "cuenta", "registrar", "contraseña"]
+text = [
+  "Con una cuenta de Microsoft, la skin es la de la cuenta. Sin una, /skin set mojang y un nombre copia la skin de un jugador, y /skin set web classic con la dirección de una imagen entre comillas usa esa imagen.",
+  "Quien juega sin cuenta pone una contraseña con /register en la primera visita y la da con /login después.",
+]
+
+[note.loot_own]
+title = "Cofres que otros ya abrieron"
+words = ["botín", "cofre", "vacío", "saqueado", "mazmorra", "ya"]
+text = [
+  "Todo cofre que vino con una estructura tiene un botín propio para cada jugador, así que nadie llega tarde. Cambia de color cuando el jugador lo abrió.",
+  "Lo que se guarda en un cofre así lo ve solo quien lo puso.",
+]
+
+[note.barrel_memory]
+title = "Reservar un espacio para un objeto"
+words = ["barril", "cofre", "memoria", "recordar", "filtro", "espacio", "siempre", "mismo", "bloquear", "mochila"]
+text = [
+  "El engranaje al costado de un cofre, barril o mochila de Sophisticated abre sus ajustes. En Memoria, un clic o arrastrar marca espacios, que desde entonces aceptan solo el objeto que tienen, aun cuando quedan vacíos.",
+  "Sin ordenar, al lado, deja fuera del orden los espacios marcados.",
+]
+
+[note.barrel_display]
+title = "El objeto al frente de un barril"
+words = ["barril", "mostrar", "frente", "icono", "etiqueta", "cara"]
+text = [
+  "En los ajustes de un barril o cofre de Sophisticated, el engranaje a su costado, la vista de objeto elige el espacio cuyo objeto se muestra al frente.",
+  "Un barril limitado muestra sus objetos solo: guarda de uno a cuatro tipos, grandes al frente, y un clic mete o saca sin abrirlo.",
+]
+
+[note.backpack_bigger]
+title = "Agrandar una mochila"
+words = ["mochila", "mejora", "grande", "espacio", "espacios", "tamaño", "pila", "bolsa"]
+text = [
+  "Una mochila crece en la cuadrícula de fabricación y conserva lo que guarda: con lingotes alrededor, de cuero a cobre, hierro, oro y diamante, y en una mesa de herrería a netherita. Cada paso tiene más espacios y más lugares para mejoras.",
+  "Una mejora de pila en sus espacios de mejora hace que cada espacio guarde más.",
+]
+
+[note.move_items]
+title = "Mover objetos automáticamente"
+words = ["tubo", "tubos", "tolva", "transportar", "automático", "automatizar", "cinta", "cofre", "otro", "logística"]
+text = [
+  "Una tolva mueve objetos hacia abajo o a un lado. Los tubos de Quark los llevan más lejos sin energía: un tubo con señal de redstone junto a un cofre saca de él, y los demás llevan al siguiente.",
+  "Los embudos de Create ponen los objetos de un cofre en una cinta y los vuelven a sacar. Los paquetes en transportadores de cadena o en trenes unen bases enteras, y en una red de almacenamiento lo hacen los buses de importación y exportación.",
+]
+
+[note.auto_smelter]
+title = "Una fundición que trabaja sola"
+words = ["fundir", "fundición", "horno", "automático", "automatizar", "mineral"]
+text = [
+  "Chica: una tolva sobre un horno con el mineral, una al costado con el combustible y una debajo para los lingotes. Un horno de hierro en el medio la hace más rápida.",
+  "Grande: el ventilador encapsulado de Create sopla a través de lava sobre una cinta o un depósito y funde pilas enteras a la vez, sin combustible.",
+  "En un cofre: una mejora de fundición automática en un cofre de Sophisticated funde lo que se le pone.",
+]
+
+[note.elevator]
+title = "Construir un ascensor"
+words = ["ascensor", "elevador", "polea", "subir", "bajar", "piso", "pisos", "cabina"]
+text = [
+  "La polea de ascensor de Create va sobre el hueco y necesita rotación. Debajo cuelga la cabina, pegada entre sí, con un contacto de redstone al costado y un bloque de controles dentro.",
+  "En cada piso, un contacto de redstone en la misma columna mira al de la cabina y se vuelve un contacto de ascensor. Una señal ahí, como la de un botón, llama a la cabina; dentro, los controles eligen un piso. Mantener W sobre la polea lo muestra paso a paso.",
+]
+
+[note.stress]
+title = "Cuando las máquinas de Create se paran"
+words = ["estrés", "sobrecargado", "su", "rpm", "rotación", "capacidad", "potencia", "velocidad", "no gira", "parado"]
+text = [
+  "Cada máquina pide estrés, más cuanto más rápido gira, y cada fuente da una cantidad fija. Cuando las máquinas piden más de lo que dan las fuentes, toda la red se detiene.",
+  "Las gafas de ingeniero puestas muestran los dos números. Más ruedas hidráulicas, un molino con más velas o una máquina de vapor en los mismos ejes suman; las máquinas más lentas piden menos. Dos fuentes que giran una contra otra rompen un eje.",
+]
+
+[note.heat_basin]
+title = "Calentar una cuenca"
+words = ["calor", "calentar", "supercalentado", "blaze", "quemador", "cuenca", "latón", "mezcladora", "combustible"]
+text = [
+  "Un quemador de blaze justo debajo de la cuenca la calienta mientras quema combustible, como carbón o madera, que se le da con un clic. Las recetas marcadas como supercalentadas piden en cambio un pastel de blaze.",
+  "El quemador guarda un blaze de verdad: un quemador vacío, usado sobre uno en una fortaleza del Nether, lo atrapa. Brazos mecánicos y desplegadores lo alimentan solos.",
+]
+
+[note.chunk_loading]
+title = "Máquinas que siguen lejos de casa"
+words = ["chunk", "chunks", "cargar", "cargado", "cargador", "lejos", "desconectado", "seguir"]
+text = [
+  "El mundo se detiene donde no hay nadie cerca: máquinas, hornos y cultivos esperan ahí. Un cargador de chunks, girado por un eje, mantiene activo su propio chunk, y el de latón hasta cinco por cinco.",
+  "Los trenes siguen viajando por terreno sin cargar.",
+]
+
+[note.ae2_start]
+title = "El camino más corto a una red ME"
+words = ["ae2", "applied energistics", "almacenamiento", "red", "terminal", "unidad", "me", "empezar", "primero"]
+text = [
+  "Un cargador hace una brújula de meteoritos, y la brújula lleva a un meteorito con cuarzo certus y las cuatro prensas. El inscriptor hace después los procesadores que pide casi cada pieza.",
+  "La red más chica es una unidad ME con una celda de almacenamiento, un terminal y una fuente de energía, unidos por cable. Hasta ocho dispositivos funcionan sin controlador.",
+]
+
+[note.ae2_cell_upgrade]
+title = "Convertir una celda de 1k en una de 4k"
+words = ["1k", "4k", "16k", "64k", "256k", "mejorar", "celda", "celdas", "unidad", "componente", "contenido", "vaciar"]
+text = [
+  "La celda llena y un componente de almacenamiento mayor, uno junto al otro en una cuadrícula de fabricación, hacen la celda mayor. Lo que guarda queda dentro, y el componente viejo vuelve.",
+  "Sirve para cada paso, también de 1k directo a 64k. Tres componentes de 1k y un procesador de cálculo, entre otras cosas, hacen el componente de 4k: la lista de recetas los muestra todos.",
+]
+
+[note.ae2_move]
+title = "Mover una unidad ME con sus objetos"
+words = ["mover", "romper", "unidad", "celdas", "guardado", "perder", "recoger"]
+text = [
+  "Los objetos están en las celdas de almacenamiento, no en la unidad. Una celda los conserva al sacarla, llevarla o ponerla en otra unidad. Una unidad rota suelta sus celdas tal como están.",
+  "El orden de las celdas no importa, así que una unidad se puede volver a armar en otro lugar.",
+]
+
+[note.ae2_cells_count]
+title = "Cuánto entra en una unidad ME"
+words = ["cuánto", "cuántas", "celdas", "tipos", "63", "bytes", "capacidad", "lleno", "unidad", "límite"]
+text = [
+  "Una unidad toma diez celdas. Cada celda guarda hasta 63 tipos de objeto, sea cual sea su tamaño; el tamaño dice cuántos objetos en total: unos 8.000 en una de 1k, y cuatro veces más en cada paso.",
+  "Muchos objetos distintos piden más celdas, y mucha cantidad de pocos pide celdas mayores. La luz de una celda en la unidad es verde si está vacía, azul con lugar, naranja si no entra otro tipo y roja si está llena.",
+]
+
+[note.ae2_wireless]
+title = "Llegar al almacenamiento desde lejos"
+words = ["inalámbrico", "remoto", "lejos", "acceso", "distancia", "portátil", "terminal", "alcance"]
+text = [
+  "Un terminal inalámbrico, cargado y después vinculado en el espacio de arriba a la derecha de un punto de acceso inalámbrico, abre el almacenamiento de la red dentro del alcance de ese punto. Amplificadores en el punto lo extienden.",
+  "El terminal gasta energía mientras está abierto, más cuanto más lejos está.",
+]
+
+[note.certus_finding]
+title = "Encontrar cuarzo certus"
+words = ["certus", "cuarzo", "encontrar", "encuentra", "dónde", "meteorito", "cráter", "cristal", "conseguir"]
+text = [
+  "El cuarzo certus crece dentro de los meteoritos, en los bloques nacientes de la bola de piedra del cielo que está en el fondo de un cráter. La piedra del cielo pide un pico de hierro o mejor.",
+  "Una brújula dejada en el cargador se vuelve una brújula de meteoritos, que apunta al más cercano. Los meteoritos están solo en terreno creado después de que Applied Energistics se sumó al pack.",
+]
+
+[note.certus_growing]
+title = "Cultivar cuarzo certus en casa"
+words = ["certus", "cuarzo", "naciente", "perfecto", "crecer", "bloque", "toque de seda", "granja"]
+text = [
+  "Los cristales crecen en el cuarzo naciente, no en el bloque común. Los bloques imperfectos, astillados y dañados se pueden llevar a casa con Toque de seda; el perfecto se queda donde está y nunca se gasta.",
+  "Los demás se gastan a medida que crecen cristales. Un bloque común o gastado, lanzado al agua con un cristal cargado, mejora un paso, hasta imperfecto. Solo los racimos del todo crecidos dan cuatro cristales.",
+]
+
+[note.meteorites]
+title = "Cuando la brújula solo gira"
+words = ["meteorito", "brújula", "gira", "vueltas", "encontrar", "prensa", "prensas"]
+text = [
+  "Una brújula de meteoritos que gira no tiene ningún meteorito a su alcance. Están solo en terreno creado después de que Applied Energistics se sumó al pack, así que primero hay que explorar terreno nuevo, y entonces la brújula vuelve a apuntar.",
+  "Una brújula común gira en el Nether y en el End, y una piedra magnetita le da ahí un lugar al que apuntar.",
+]
+
+[note.dog_ride]
+title = "Montar un perro"
+words = ["perro", "lobo", "montar", "talento", "talentos", "nivel", "fuerte", "entrenar"]
+text = [
+  "Un perro entrenado aprende el talento Wolf Mount, y entonces se monta: dos clics derechos rápidos con la mano vacía. Cada nivel le permite saltar más alto, y un perro con hambre no lleva a nadie.",
+  "Las golosinas suben el nivel del perro, y cada nivel da un punto para un talento, en la pantalla del perro: un clic derecho con un palo la abre. Otros talentos lo hacen más fuerte en una pelea, cargan objetos o encuentran camas.",
+]
+
+[note.dragonfly]
+title = "Domesticar una libélula"
+words = ["libélula", "domesticar", "domar", "ojo de araña", "mascota", "armadura"]
+text = [
+  "Un ojo de araña domestica la libélula de Critters and Companions: un clic derecho con uno funciona una vez de cada diez. Una domesticada puede llevar armadura de libélula, de hierro a netherita.",
+]
+
+[note.first_gun]
+title = "El camino a una primera arma de fuego"
+words = ["arma", "armas", "pistola", "rifle", "munición", "bala", "balas", "disparar"]
+text = [
+  "Tres troncos, cuatro lingotes de hierro y un bloque de hierro hacen la mesa de armero, donde se hace cada arma; su lista muestra lo que pide cada una. La munición sale de la mesa de munición.",
+  "{key:key.tacz.reload.desc} recarga, {key:key.tacz.fire_select.desc} cambia el modo de disparo y {key:key.tacz.refit.desc} pone accesorios. Las armas no dañan los bloques.",
+]
+
+[note.moons]
+title = "Qué hacen los eventos de la luna"
+words = ["luna", "luna de sangre", "luna de cosecha", "luna azul", "superluna", "evento", "eventos", "roja", "noche"]
+text = [
+  "Algunas noches la luna cambia, y el chat lo dice cuando sale. Luna de sangre: muchos más muertos vivientes, y nadie puede dormir. Luna de cosecha: los cultivos dan más.",
+  "Luna azul: hay más suerte, los yunques cuestan la mitad y la experiencia cuenta doble. Superluna: slimes en todas partes. Nadie puede llamar a una; el tipo y la noche son azar.",
+]
+
+[note.first_rocket]
+title = "Un primer cohete a la Luna"
+words = ["cohete", "luna", "espacio", "volar", "planeta", "despegar", "marte", "venus", "mercurio", "motor"]
+text = [
+  "Las lecturas de un telescopio de noche llenan el atlas espacial: dos para la Luna, cinco para Marte, seis para Venus y Mercurio. Al llegar hay que llevar puesto un traje espacial con oxígeno.",
+  "El cohete es un casco con los controles, propulsores y tanques de combustible, todo unido con superpegamento. La estación de cohetes lo arma, recibe el atlas y muestra el combustible que pide el viaje, que crece con el peso.",
+  "Las piezas para la vuelta, y el combustible, tienen que ir a bordo.",
+]
+
+[note.bounties]
+title = "Ganar con los tablones de encargos"
+words = ["encargo", "encargos", "tablón", "decreto", "dinero", "recompensa", "ganar", "trabajo"]
+text = [
+  "Los tablones de encargos están en las aldeas. Un encargo tomado de uno nombra objetos que entregar o criaturas que derrotar, un plazo y su recompensa; se entrega en cualquier tablón.",
+  "Un decreto en el tablón decide qué tipos de encargos ofrece, y cada uno cumplido sube su reputación, que trae otros mejores.",
+]
+
+[note.ectoplasm]
+title = "Espíritus y restos etéreos"
+words = ["etéreo", "espíritu", "fantasma", "born in chaos", "calabaza"]
+text = [
+  "Los espíritus etéreos los sueltan los fantasmas de Born in Chaos, como el espíritu calabaza y el espíritu infernal, que aparecen de noche. La página de un objeto nombra cada criatura que lo suelta.",
+]

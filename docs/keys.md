@@ -112,6 +112,41 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Trash Slot: Lock Its Position | Locks or unlocks where the trash slot sits on the screen. | Rarely needed |
 | Alt+. (period) | Traveller's Belt: Swap Hotbar | Swaps the hotbar with the one stored in a worn Traveller's Belt (The Twilight Forest). | Default V, which the layout already uses |
 
+## Screens & Info
+
+| Key | Action | What It Does | Note |
+|---|---|---|---|
+| F7 | Guide | Opens the Guide, which searches the quests, items, mobs, manuals and keys of the pack. With the cursor over an item in a window, opens that item's page. |  |
+| Tab | Next Tooltip Tab (In Item Tooltips) | Shows the next tab of an item's tooltip. |  |
+| *not bound* | Capture Tooltip GIF | Records the item tooltip on screen as a GIF. | Debug |
+| *not bound* | Dynamic FPS: Force Unfocused Mode | Makes the game run as if its window were in the background, at a low frame rate. | Automatic |
+| *not bound* | Dynamic FPS: Off | Turns Dynamic FPS off, so the game runs at full speed in the background too. | Automatic |
+| *not bound* | ModernFix Config | Opens ModernFix's settings. | Mods menu |
+| *not bound* | Entity Culling Debug Toggle | Turns Entity Culling on or off, to compare frame rates. | Debug |
+| *not bound* | Quark Narrator Readout | Has the narrator read out what is under the pointer. | Reads the screen aloud; for narrator users |
+| *not bound* | Quark Narrator Full Readout | Has the narrator read out everything about what is under the pointer. | Reads the screen aloud; for narrator users |
+| *not bound* | Camera Controls (Exposure) | Opens the controls of the camera in hand. | Sneak opens them while holding a camera |
+| Left Shift | Jade: More Details (Hold) | Shows more details in Jade's tooltip while held. | Jade's default; shared with sneak on purpose |
+| Keypad 1 | Jade: Show or Hide the Tooltip | Hides or shows Jade's tooltip for the block in view. | Jade's default |
+| Keypad 2 | Jade: Show Liquids | Makes Jade describe liquids too, or stop describing them. | Jade's default |
+| Keypad 3 | Jade: Recipes for the Block in View | Shows the recipes for the block in view, in EMI. | Jade's default |
+| Keypad 4 | Jade: Uses of the Block in View | Shows what the block in view is used for, in EMI. | Jade's default |
+| G | Applied Energistics: Guide Page for the Item (Hold) | Held with the mouse over an item of Applied Energistics 2 in a window, opens the page of its guide about that item. | GuideME's default; works in windows only, so G stays free for abilities in the world |
+| Keypad 5 | Jade: Read the Tooltip Aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
+| Keypad 0 | Jade: Settings | Opens Jade's settings. | Jade's default |
+| F12 | Quark Camera Mode (For Screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |
+| . (period) | Traveller's Goggles: Zoom (Hold) | Zooms in while held, with Traveller's Goggles on (The Twilight Forest). | Default Z, which the layout already uses |
+| , (comma) | Traveller's Goggles: Next Map | Shows the next map stored in Traveller's Goggles that have the item display modifier (The Twilight Forest). | Default C, which the layout already uses |
+| ; (semicolon) | Traveller's Goggles: See Red Thread | Turns red thread vision on or off, which makes placed red thread stand out, with Traveller's Goggles that have that modifier (The Twilight Forest). | No key by default, and no other way to turn it on |
+| C | Zoom (Hold; Ok Zoomer, Optional) | Zooms in while held. Only with Ok Zoomer, an optional extra. |  |
+| *not bound* | Zoom: Closer | While zooming, zooms in one more step. | Rarely needed |
+| *not bound* | Zoom: Farther | While zooming, zooms out one step. | Rarely needed |
+| *not bound* | Zoom: Back to the Usual Step | While zooming, goes back to the usual zoom. | Rarely needed |
+| *not bound* | Atmospherics Editor | Opens the editor for each biome's fog, sky, haze and stars. | For preset makers; frees B for backpacks |
+| *not bound* | Almanac: Settings | Opens the settings of Almanac and Let Me Despawn. The Mods list on the title screen opens the same settings. | Almanac's default is Ctrl+K; K alone is the shader switch, and the settings are rarely needed |
+| F10 | The Sound of Walking: Settings | Opens the settings of the footstep sounds, such as their volume. | The Sound of Walking's default; its settings have no other way in |
+| *not bound* | The Sound of Walking: On or Off | Turns the footstep sounds off, so the game's own are heard, or back on. | The Sound of Walking's own default: no key; its settings do the same |
+
 ## Combat & Abilities
 
 | Key | Action | What It Does | Note |
@@ -191,40 +226,6 @@ back. Alt+X means hold Alt and press X.
 | O | Shader Pack Screen | Opens the screen for choosing a shader pack. |  |
 | *not bound* | Reload Shaders | Reloads the shader pack after its files change. | For shader authors |
 | *not bound* | Wireframe | Draws the world as lines, in single-player only. | Single-player debug |
-
-## Screens & Info
-
-| Key | Action | What It Does | Note |
-|---|---|---|---|
-| Tab | Next Tooltip Tab (In Item Tooltips) | Shows the next tab of an item's tooltip. |  |
-| *not bound* | Capture Tooltip GIF | Records the item tooltip on screen as a GIF. | Debug |
-| *not bound* | Dynamic FPS: Force Unfocused Mode | Makes the game run as if its window were in the background, at a low frame rate. | Automatic |
-| *not bound* | Dynamic FPS: Off | Turns Dynamic FPS off, so the game runs at full speed in the background too. | Automatic |
-| *not bound* | ModernFix Config | Opens ModernFix's settings. | Mods menu |
-| *not bound* | Entity Culling Debug Toggle | Turns Entity Culling on or off, to compare frame rates. | Debug |
-| *not bound* | Quark Narrator Readout | Has the narrator read out what is under the pointer. | Reads the screen aloud; for narrator users |
-| *not bound* | Quark Narrator Full Readout | Has the narrator read out everything about what is under the pointer. | Reads the screen aloud; for narrator users |
-| *not bound* | Camera Controls (Exposure) | Opens the controls of the camera in hand. | Sneak opens them while holding a camera |
-| Left Shift | Jade: More Details (Hold) | Shows more details in Jade's tooltip while held. | Jade's default; shared with sneak on purpose |
-| Keypad 1 | Jade: Show or Hide the Tooltip | Hides or shows Jade's tooltip for the block in view. | Jade's default |
-| Keypad 2 | Jade: Show Liquids | Makes Jade describe liquids too, or stop describing them. | Jade's default |
-| Keypad 3 | Jade: Recipes for the Block in View | Shows the recipes for the block in view, in EMI. | Jade's default |
-| Keypad 4 | Jade: Uses of the Block in View | Shows what the block in view is used for, in EMI. | Jade's default |
-| G | Applied Energistics: Guide Page for the Item (Hold) | Held with the mouse over an item of Applied Energistics 2 in a window, opens the page of its guide about that item. | GuideME's default; works in windows only, so G stays free for abilities in the world |
-| Keypad 5 | Jade: Read the Tooltip Aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
-| Keypad 0 | Jade: Settings | Opens Jade's settings. | Jade's default |
-| F12 | Quark Camera Mode (For Screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |
-| . (period) | Traveller's Goggles: Zoom (Hold) | Zooms in while held, with Traveller's Goggles on (The Twilight Forest). | Default Z, which the layout already uses |
-| , (comma) | Traveller's Goggles: Next Map | Shows the next map stored in Traveller's Goggles that have the item display modifier (The Twilight Forest). | Default C, which the layout already uses |
-| ; (semicolon) | Traveller's Goggles: See Red Thread | Turns red thread vision on or off, which makes placed red thread stand out, with Traveller's Goggles that have that modifier (The Twilight Forest). | No key by default, and no other way to turn it on |
-| C | Zoom (Hold; Ok Zoomer, Optional) | Zooms in while held. Only with Ok Zoomer, an optional extra. |  |
-| *not bound* | Zoom: Closer | While zooming, zooms in one more step. | Rarely needed |
-| *not bound* | Zoom: Farther | While zooming, zooms out one step. | Rarely needed |
-| *not bound* | Zoom: Back to the Usual Step | While zooming, goes back to the usual zoom. | Rarely needed |
-| *not bound* | Atmospherics Editor | Opens the editor for each biome's fog, sky, haze and stars. | For preset makers; frees B for backpacks |
-| *not bound* | Almanac: Settings | Opens the settings of Almanac and Let Me Despawn. The Mods list on the title screen opens the same settings. | Almanac's default is Ctrl+K; K alone is the shader switch, and the settings are rarely needed |
-| F10 | The Sound of Walking: Settings | Opens the settings of the footstep sounds, such as their volume. | The Sound of Walking's default; its settings have no other way in |
-| *not bound* | The Sound of Walking: On or Off | Turns the footstep sounds off, so the game's own are heard, or back on. | The Sound of Walking's own default: no key; its settings do the same |
 
 ## Emotes
 

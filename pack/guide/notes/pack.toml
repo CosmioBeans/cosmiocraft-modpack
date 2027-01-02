@@ -1,0 +1,242 @@
+# The Guide's own notes on what the pack itself adds or changes: keys, windows, the map, the server.
+
+[[note]]
+key = "guide"
+title = "What the Guide Searches"
+words = ["help", "guide", "search", "question", "ask"]
+items = ["minecraft:knowledge_book"]
+text = [
+  "{key:key.cosmiocraft.guide} opens the Guide. It searches the quest book, every item and mob, the manual of Applied Energistics, Create's Ponder scenes, the keys, the mods and notes of its own such as this one.",
+  "With the mouse over an item in a window, the same key opens the page of that item. Words work as well as whole questions, and a wrong letter is forgiven.",
+]
+
+[[note]]
+key = "claim_land"
+title = "Keeping Others Out of a Base"
+words = ["claim", "claiming", "protect", "protection", "grief", "land", "chunk", "nobody breaks", "steal"]
+items = ["minecraft:iron_door"]
+quest = "welcome.claim"
+text = [
+  "{key:gui.xaero_pac_key_open_menu} opens the claims menu. On the world map ({key:gui.xaero_open_map}), a right-click on a chunk, or on an area drawn with the right button, claims it.",
+  "In claimed land only its owner and their party build and open chests. {key:gui.xaero_pac_key_open_party_screen} opens the party screen, where others are invited.",
+]
+
+[[note]]
+key = "party"
+title = "Playing in a Party"
+words = ["team", "teams", "friend", "friends", "invite", "join", "share", "together", "quests"]
+items = ["minecraft:cake"]
+quest = "welcome.party"
+text = [
+  "A party shares quest progress and land claims. The My Team button in the inventory makes one and invites others, and so does {key:gui.xaero_pac_key_open_party_screen}.",
+  "Rewards are claimed by each player for themselves. In the chat, /ftbteams party create and /ftbteams party invite do the same.",
+]
+
+[[note]]
+key = "waypoints"
+title = "Marking a Place on the Map"
+words = ["waypoint", "waypoints", "mark", "save", "location", "position", "remember", "minimap", "base"]
+items = ["minecraft:filled_map"]
+quest = "welcome.map"
+text = [
+  "{key:gui.xaero_new_waypoint} makes a waypoint at the player's position, and {key:gui.xaero_waypoints_key} lists them all. On the world map ({key:gui.xaero_open_map}), a right-click makes one at any place.",
+  "The Share button in the list posts a waypoint in the chat, and others add it to their own map with a click.",
+]
+
+[[note]]
+key = "coordinates"
+title = "Sending Coordinates in Chat"
+words = ["coordinates", "coords", "position", "location", "chat", "share", "send", "link"]
+items = ["minecraft:compass"]
+quest = "neighbors.waypoint"
+text = [
+  "A { in the chat line opens a list with the current position, the place of the last death and the other players; the chosen one is written as coordinates.",
+  "Typed ones work as well: {120 64 -340}, or {120 -340} without a height. In the message they are a link, and a click on it opens the map at that place for everyone.",
+]
+
+[[note]]
+key = "link_item"
+title = "Showing an Item in Chat"
+words = ["link", "share", "show", "item", "chat", "bracket"]
+items = ["minecraft:writable_book"]
+quest = "welcome.talk"
+text = [
+  "With the mouse over an item, {key:key.cosmiocraft.link_item} sends a link to it. In the chat line, a [ lists items by name.",
+  "The others see the item with the mouse over the link. A click opens its recipes.",
+]
+
+[[note]]
+key = "ping"
+title = "Pointing Something Out to Others"
+words = ["ping", "mark", "show", "point"]
+items = ["minecraft:spyglass"]
+quest = "welcome.talk"
+text = [
+  "{key:key.pingwheel.ping_location} marks the spot, mob or item in view for everyone, in the color of the player who sends it. Held, it opens a wheel with kinds of pings.",
+  "Players, at the top right of the pause menu, has a Ping button for each player.",
+]
+
+[[note]]
+key = "voice"
+title = "When Nobody Hears the Voice"
+words = ["voice", "talk", "speak", "microphone", "mic", "hear", "chat", "push to talk", "mute", "sound"]
+items = ["minecraft:goat_horn"]
+quest = "neighbors.voice_group"
+text = [
+  "{key:key.push_to_talk} is held while talking, and the voice carries 48 blocks. {key:key.whisper} whispers.",
+  "{key:key.voice_chat} opens the menu: its settings choose the microphone and the loudness, and its groups talk over any distance. {key:key.mute_microphone} mutes the microphone.",
+  "When the menu says that the voice chat is not connected, the server's voice port does not answer. Only its operator can open it.",
+]
+
+[[note]]
+key = "player_color"
+title = "Changing a Player's Color"
+words = ["name", "color", "colour", "change", "nametag", "tag"]
+items = ["minecraft:name_tag"]
+text = [
+  "Every player has a color: on the name, the pings, the maps and the marks on the experience bar. In the pause menu, Players at the top right opens the list of everyone online, and Change Color in the own row takes the next free color.",
+]
+
+[[note]]
+key = "find_player"
+title = "Finding Another Player"
+words = ["where", "friend", "player", "players", "map", "bar", "marker", "direction", "teleport"]
+items = ["minecraft:player_head"]
+text = [
+  "A mark in a player's color on the experience bar shows the direction: in its middle, the view is on them. The world map ({key:gui.xaero_open_map}) shows everyone in the same world.",
+  "In the pause menu, Players lists health, position and connection of each, and its Map button opens the map at the player.",
+]
+
+[[note]]
+key = "sort_items"
+title = "Sorting Chests and the Inventory"
+words = ["sort", "sorting", "organize", "tidy", "middle", "mouse", "clean", "order"]
+items = ["minecraft:chest"]
+text = [
+  "{key:key.cosmiocraft.sort_inventory} sorts what the mouse is over: a chest, a backpack, the inventory or the hotbar.",
+  "With Shift, a click moves a whole stack to the other side; dragging with the key held moves many.",
+]
+
+[[note]]
+key = "delete_items"
+title = "Throwing Items Away for Good"
+words = ["trash", "delete", "garbage", "bin", "remove", "destroy", "junk"]
+items = ["minecraft:lava_bucket"]
+text = [
+  "{key:key.trashslot.toggle} shows the trash slot in an inventory. What goes in is gone with the next item; the last one can still be taken out.",
+  "{key:key.trashslot.delete} deletes the item under the mouse. Magnet and pickup upgrades can also leave chosen items alone, with a filter.",
+]
+
+[[note]]
+key = "accessories"
+title = "Wearing Rings, Belts and Charms"
+words = ["curios", "trinket", "trinkets", "ring", "belt", "charm", "necklace", "slot", "slots", "wear", "artifact", "artifacts", "accessory"]
+items = ["artifacts:running_shoes", "artifacts:cloud_in_a_bottle", "artifacts:night_vision_goggles"]
+quest = "gear_combat.artifact"
+text = [
+  "Worn finds have slots of their own: {key:key.curios.open.desc} opens those for artifacts and charms, {key:accessories.key.open_accessories_screen} the accessories, and {key:key.aether.open_accessories.desc} the Aether's gloves, rings and capes.",
+  "An item's description says which slot it fits. A right-click with it in the hand puts it on.",
+]
+
+[[note]]
+key = "shaders"
+title = "Turning Shaders On or Off"
+words = ["shader", "shaders", "iris", "complementary", "graphics", "pretty", "light", "shadows"]
+items = ["minecraft:sunflower"]
+text = [
+  "{key:iris.keybind.toggleShaders} turns the shader pack on or off, and {key:iris.keybind.shaderPackSelection} opens the list of shader packs. They cost the most of all graphics settings.",
+  "The CosmioCraft app shows one place in every shader pack, on its page Extras & Graphics.",
+]
+
+[[note]]
+key = "low_fps"
+title = "When the Game Runs Slowly"
+words = ["lag", "laggy", "fps", "slow", "stutter", "performance", "freeze", "faster", "frames", "graphics"]
+items = ["minecraft:clock"]
+text = [
+  "Shaders off ({key:iris.keybind.toggleShaders}) gains the most, then a shorter render distance in the video settings.",
+  "In the CosmioCraft app, Performance measures a few minutes of play and names what holds the game back, such as the graphics card or the memory. Extras & Graphics sets a lower graphics level for everything at once.",
+  "Many items on the ground, large mob farms and long lines of hoppers slow a base down for everyone in it.",
+]
+
+[[note]]
+key = "crash"
+title = "After a Crash"
+words = ["crash", "crashed", "error", "broken", "stop", "report", "start", "launch"]
+items = ["minecraft:tnt"]
+text = [
+  "The CosmioCraft app names the cause on its page Help and, for known crashes, offers the fix with a way back. Check Files finds missing or damaged files of the pack.",
+  "Create Report saves the logs in one file, without names or sign-in data, for whoever looks into the problem.",
+]
+
+[[note]]
+key = "weekly"
+title = "This Week's Quests"
+words = ["weekly", "week", "repeat", "daily", "again", "levels"]
+items = ["ftbquests:book"]
+text = [
+  "Every Monday the server picks three quests that can be done again: a boss rematch, a hunt and a delivery. The first time a party finishes one, each of its players online gets extra levels.",
+  "/cosmiocraft week in the chat names the ones that are left.",
+]
+
+[[note]]
+key = "quest_rewards"
+title = "Claiming Quest Rewards"
+words = ["quest", "quests", "reward", "rewards", "claim", "book", "submit", "complete"]
+items = ["ftbquests:book"]
+quest = "welcome.welcome"
+text = [
+  "{key:key.ftbquests.quests} opens the quest book. Most quests notice by themselves that they are done; their rewards wait until each is clicked.",
+  "A quest that wants items handed in has a Submit button: these are used up. All others only look at what is carried.",
+]
+
+[[note]]
+key = "controls"
+title = "Finding and Changing Keys"
+words = ["controls", "keybind", "keybinds", "keybinding", "hotkey", "shortcut", "rebind", "which key", "layout"]
+items = ["minecraft:lever"]
+text = [
+  "The Guide knows every key: a search for what it does, such as \"zoom\" or \"voice\", shows it with the key it is on now.",
+  "Keys are changed under Options, Controls, Key Binds, or outside the game on the page Controls of the CosmioCraft app, which also prints them on one sheet.",
+]
+
+[[note]]
+key = "dark_look"
+title = "The Look of the Windows"
+words = ["dark", "interface", "gui", "theme", "window", "windows", "light", "ui", "blue"]
+items = ["minecraft:painting"]
+text = [
+  "The dark windows are the pack's own look. Under Mods, CosmioCraft, Config, Windows, the switch Dark Look brings the light gray ones back from the next start of the game.",
+  "The same screen switches the pack's menus, skies, chat lines and marks, each on its own.",
+]
+
+[[note]]
+key = "carry"
+title = "Carrying Chests and Animals"
+words = ["pick up", "lift", "move", "chest", "animal", "carry on"]
+items = ["minecraft:chest"]
+quest = "welcome.carry"
+text = [
+  "With both hands empty, a right-click while sneaking picks up a chest with all it holds, most other blocks with contents, or an animal. Another right-click sets it down.",
+  "Running, and using other items, has to wait until then.",
+]
+
+[[note]]
+key = "skin"
+title = "Changing a Skin on the Server"
+words = ["skin", "look", "account", "offline", "register", "login", "password"]
+items = ["minecraft:leather_chestplate"]
+text = [
+  "With a Microsoft account the skin is that of the account. Without one, /skin set mojang and a name copies a player's skin, and /skin set web classic with the address of a picture in quotation marks takes that picture.",
+  "Players without an account set a password with /register on their first visit and give it with /login afterwards.",
+]
+
+[[note]]
+key = "loot_own"
+title = "Chests Others Have Already Opened"
+words = ["loot", "lootr", "chest", "empty", "looted", "dungeon", "already"]
+items = ["lootr:lootr_chest"]
+text = [
+  "Every chest that came with a structure holds loot of its own for each player, so nobody comes too late. It changes its color once the player has opened it.",
+  "Items put into such a chest are seen only by the one who put them there.",
+]

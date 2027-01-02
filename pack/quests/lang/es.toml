@@ -70,6 +70,15 @@ text = [
 ]
 check = "Receta consultada"
 
+[quest.welcome.guide]
+title = "Preguntar a la Guía"
+text = [
+  "F7 abre la Guía, que busca a la vez en este libro, los objetos, las criaturas, los manuales y las teclas.",
+  "Entiende preguntas enteras, como dónde se encuentra el cuarzo certus o por qué no crecen los cultivos.",
+  "Con el cursor sobre un objeto en una ventana, F7 abre la página de ese objeto.",
+]
+check = "Guía consultada"
+
 [quest.welcome.talk]
 title = "Saludar"
 text = [

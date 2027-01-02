@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.gametest.client;
 
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.guide.GuideProbe;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.MusicManagerAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundEngineAccessor;
@@ -123,6 +124,7 @@ import org.slf4j.Logger;
  * screenshot title                     saves screenshots/title.png
  * loadshots load 4                     only as the first step: while the game's first loading screen shows, saves
  *                                      screenshots/load-1.png, load-2.png and so on, one every 4 s
+ * language es_mx                       switches the game's language, and waits until it has read its files again
  * reload                               reloads the game's resources, as F3+T does
  * refusal 1.2.3 r1-0123456789abcdef    shows the screen a refused join shows: NeoForge's own negotiation of
  *                                      cosmiocraft:pack between that fingerprint and this game's, and the
@@ -159,7 +161,7 @@ import org.slf4j.Logger;
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
  * key c down                           presses that key (a letter, a digit, one of ; , . [ \, "delete", "alt", "ctrl",
- *                                      "shift", "f5", "f6", "tab", "enter", "up", "down" or "escape") with Windows' own
+ *                                      "shift", "f5", "f6", "f7", "tab", "enter", "up", "down" or "escape") with Windows' own
  *                                      message to the game's window,
  *                                      so everything that reads the keyboard sees it, with or without the focus;
  *                                      "up" lets go.
@@ -198,6 +200,15 @@ import org.slf4j.Logger;
  * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
+ * guide                                opens the Guide over the screen that is open
+ * guide time                           logs how long each window took to draw, as the processor sees it, in the
+ *                                      frames since the last "guide time"; the first one starts it
+ * guide ready                          waits until the Guide of this world has read every item and mob
+ * guide MOB minecraft:cow              opens the Guide at that page, by its kind and id
+ * guide dump                           writes all of the Guide's pages to guide-pages.json
+ * guide ask questions.txt              asks every line of that file, and logs the first pages and the time
+ * guide mobs                           opens the page of every mob for three frames; the log names those that have
+ *                                      no picture
  * models base                          writes what every item and block looks like to models-base.txt, one line each,
  *                                      to compare two runs
  * more                                 waits for cosmiocraft-dev-more.txt in the game folder, plays its steps, deletes
@@ -229,6 +240,7 @@ public final class DevSteps {
     private HudMeter hudMeter;
     private WindowMeter windowMeter;
     private final Set<String> windowSkip = new HashSet<>();
+    private List<String> guideMobs;
     private final List<String> windowOnly = new ArrayList<>();
     private boolean focused;
     /** Whether the game's window shows (the first step "shown"); as it comes, the steps play in a hidden one. */
@@ -391,6 +403,46 @@ public final class DevSteps {
         } catch (IOException e) {
             LOGGER.error("DevSteps: can't read {}", file, e);
         }
+    }
+
+    /** The step "guide". */
+    private boolean guide(String[] step) {
+        String what = step.length > 1 ? step[1] : "";
+        switch (what) {
+            case "" -> GuideProbe.open();
+            case "ready" -> {
+                return GuideProbe.ready();
+            }
+            case "time" -> GuideProbe.time(LOGGER);
+            case "dump" -> GuideProbe.dump(FMLPaths.GAMEDIR.get().resolve("guide-pages.json"), LOGGER);
+            case "ask" -> GuideProbe.ask(FMLPaths.GAMEDIR.get().resolve(step[2]), LOGGER);
+            case "mobs" -> {
+                if (guideMobs == null) {
+                    guideMobs = new ArrayList<>(GuideProbe.mobs());
+                    guideMobs.replaceAll(id -> id + " 3");
+                }
+                if (guideMobs.isEmpty()) {
+                    guideMobs = null;
+                    return true;
+                }
+                // Each one stays for three ticks, so that it is drawn.
+                String[] last = guideMobs.remove(guideMobs.size() - 1).split(" ");
+                if (last[1].equals("3")) {
+                    GuideProbe.open("MOB", last[0]);
+                }
+                if (!last[1].equals("1")) {
+                    guideMobs.add(last[0] + " " + (Integer.parseInt(last[1]) - 1));
+                }
+                return false;
+            }
+            default -> {
+                String id = rest(step).substring(what.length() + 1);
+                if (!GuideProbe.open(what, id)) {
+                    LOGGER.error("DevSteps: the Guide has no page {} {}", what, id);
+                }
+            }
+        }
+        return true;
     }
 
     private static void widgets(Minecraft minecraft) {
@@ -569,6 +621,16 @@ public final class DevSteps {
             case "more" -> {
                 more();
                 yield false;
+            }
+            case "language" -> {
+                // As the game's own list of languages does it: chosen, then everything is read again.
+                if (!step[1].equals(minecraft.options.languageCode)) {
+                    minecraft.options.languageCode = step[1];
+                    minecraft.getLanguageManager().setSelected(step[1]);
+                    minecraft.reloadResourcePacks();
+                    yield false;
+                }
+                yield minecraft.getOverlay() == null;
             }
             case "reload" -> {
                 minecraft.reloadResourcePacks();
@@ -863,6 +925,9 @@ public final class DevSteps {
                 census(minecraft, step.length > 1 ? Integer.parseInt(step[1]) : 128);
                 yield true;
             }
+            case "guide" -> {
+                yield guide(step);
+            }
             case "models" -> {
                 ModelDump.write(minecraft, FMLPaths.GAMEDIR.get().resolve("models-" + step[1] + ".txt"));
                 yield true;
@@ -924,6 +989,10 @@ public final class DevSteps {
             case "f6" -> {
                 glfwKey = GLFW.GLFW_KEY_F6;
                 windowsKey = User32.VK_F6;
+            }
+            case "f7" -> {
+                glfwKey = GLFW.GLFW_KEY_F7;
+                windowsKey = User32.VK_F7;
             }
             case "tab" -> {
                 glfwKey = GLFW.GLFW_KEY_TAB;

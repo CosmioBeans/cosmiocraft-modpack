@@ -1,0 +1,123 @@
+# What the Guide's search knows of a language beside its words' endings (client/guide in the CosmioCraft mod).
+# tools/build-guide.py puts it into the mod; a language without a section here is searched by its words alone.
+#
+#   empty    words a question is made of that say nothing about what it asks
+#   same     a word, and the words a page may use for the same thing
+#   asks     a word that asks for a kind of page: key, mob, item, quest, mod, scene, manual, effect, note
+
+[en]
+empty = [
+  "a", "an", "the", "is", "are", "was", "be", "do", "does", "did", "i", "im", "ive", "my", "me", "we", "our", "us",
+  "you", "your", "it", "its", "to", "of", "in", "on", "at", "for", "and", "or", "so", "that", "this", "these", "those",
+  "with", "how", "what", "whats", "where", "which", "who", "why", "when", "can", "cant", "could", "would", "should",
+  "there", "isnt", "dont", "doesnt", "will", "have", "has", "had", "get", "just", "only", "not", "no", "if", "then",
+  "than", "from", "into", "up", "make", "makes", "find", "go", "need", "want", "like", "thing", "things", "some",
+  "any", "nobody", "every", "set", "use", "used", "work", "works", "mean", "tell", "please", "about", "way", "best",
+  "most", "more", "lots", "lot", "s", "t",
+]
+
+[en.same]
+teleport = ["waystone", "warp"]
+home = ["waystone", "return"]
+remotely = ["wireless"]
+remote = ["wireless"]
+breathe = ["oxygen", "air"]
+breath = ["oxygen", "air"]
+smelter = ["smelting", "blasting", "furnace"]
+smelt = ["blasting", "furnace"]
+elevator = ["pulley", "lift"]
+lift = ["pulley", "elevator"]
+bigger = ["upgrade", "size"]
+stronger = ["level", "upgrade"]
+claim = ["land", "chunk", "protect"]
+protect = ["claim"]
+coordinates = ["position", "place"]
+gun = ["gunsmith", "ammo"]
+turn = ["upgrade", "convert"]
+convert = ["upgrade", "turn"]
+portal = ["frame"]
+fly = ["glide", "flight", "elytra"]
+repair = ["mend", "anvil"]
+pump = ["hose", "drain"]
+transfer = ["move"]
+store = ["storage"]
+ride = ["mount", "saddle"]
+picture = ["painting", "image"]
+xp = ["experience"]
+experience = ["xp"]
+drive = ["cell"]
+fast = ["speed"]
+faster = ["speed"]
+hive = ["beehive"]
+twice = ["double"]
+lag = ["performance", "slow", "fps"]
+fps = ["performance", "frames"]
+slow = ["lag", "performance"]
+talk = ["voice"]
+food = ["eat", "meal"]
+eat = ["food"]
+feed = ["food"]
+money = ["coin", "trade"]
+kill = ["defeat", "boss"]
+automatic = ["automate"]
+automatically = ["automate"]
+machine = ["automate"]
+crash = ["problem", "error"]
+bag = ["backpack"]
+button = ["key"]
+hotkey = ["key"]
+keybind = ["key"]
+spaceship = ["rocket"]
+chest = ["storage", "container"]
+
+[en.asks]
+key = "key"
+button = "key"
+hotkey = "key"
+keybind = "key"
+press = "key"
+tame = "mob"
+feed = "mob"
+eat = "mob"
+breed = "mob"
+drop = "mob"
+live = "mob"
+spawn = "mob"
+
+[es]
+empty = [
+  "a", "al", "como", "con", "cual", "cuales", "cuando", "cuanto", "de", "del", "donde", "el", "ella", "en", "es", "esta",
+  "este", "esto", "hace", "hacer", "hago", "hay", "la", "las", "le", "lo", "los", "me", "mi", "mis", "no", "o", "para",
+  "por", "porque", "puedo", "que", "quien", "se", "ser", "si", "sin", "sirve", "son", "su", "sus", "tengo", "un", "una",
+  "unos", "unas", "uso", "usa", "y", "ya", "consigo", "encuentro", "quiero",
+]
+
+[es.same]
+teletransportar = ["piedra de viaje", "waystone"]
+casa = ["waystone", "volver"]
+respirar = ["oxigeno", "aire"]
+fundir = ["horno", "fundicion"]
+ascensor = ["polea", "elevador"]
+mejorar = ["mejora", "nivel"]
+reclamar = ["terreno", "chunk"]
+volar = ["vuelo", "elitros"]
+reparar = ["yunque"]
+experiencia = ["xp"]
+xp = ["experiencia"]
+mochila = ["backpack"]
+comida = ["comer"]
+comer = ["comida"]
+hablar = ["voz"]
+cofre = ["almacenamiento"]
+guardar = ["almacenamiento"]
+cohete = ["nave"]
+nave = ["cohete"]
+
+[es.asks]
+tecla = "key"
+boton = "key"
+domesticar = "mob"
+domar = "mob"
+come = "mob"
+comen = "mob"
+suelta = "mob"

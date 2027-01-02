@@ -1,0 +1,261 @@
+# The Guide's own notes on the big mods: questions that go over several quests or manual pages.
+
+[[note]]
+key = "barrel_memory"
+title = "Keeping One Item in a Storage Slot"
+words = ["barrel", "chest", "memory", "remember", "filter", "slot", "always", "same", "lock", "reserve", "backpack"]
+items = ["sophisticatedstorage:barrel", "sophisticatedstorage:chest", "sophisticatedbackpacks:backpack"]
+text = [
+  "The gear at the side of a Sophisticated chest, barrel or backpack opens its settings. Under Memory, a click or a drag marks slots, which from then on take only the item they hold, even when they are empty.",
+  "No Sort, beside it, leaves marked slots out of sorting.",
+]
+
+[[note]]
+key = "barrel_display"
+title = "The Item on the Front of a Barrel"
+words = ["barrel", "display", "icon", "front", "show", "label", "picture", "face"]
+items = ["sophisticatedstorage:barrel", "sophisticatedstorage:limited_barrel_1"]
+text = [
+  "In the settings of a Sophisticated barrel or chest, the gear at its side, Item Display chooses the slot whose item is shown on the front.",
+  "A limited barrel shows its items by itself: it holds one to four kinds, large on the front, and a click puts in or takes out without opening it.",
+]
+
+[[note]]
+key = "backpack_bigger"
+title = "Making a Backpack Bigger"
+words = ["backpack", "upgrade", "bigger", "larger", "space", "slots", "size", "stack", "bag"]
+items = ["sophisticatedbackpacks:iron_backpack", "sophisticatedbackpacks:diamond_backpack", "sophisticatedbackpacks:stack_upgrade_tier_1"]
+quest = "storage_travel.iron_backpack"
+text = [
+  "A backpack grows in the crafting grid and keeps what it holds: with ingots around it from leather to copper, iron, gold and diamond, and at a smithing table to netherite. Each step has more slots and more places for upgrades.",
+  "A stack upgrade in its upgrade slots makes every slot hold more.",
+]
+
+[[note]]
+key = "move_items"
+title = "Moving Items on Their Own"
+words = ["pipe", "pipes", "hopper", "transport", "transfer", "automatic", "automatically", "automate", "belt", "chest", "another", "logistics"]
+items = ["minecraft:hopper", "quark:pipe", "create:andesite_funnel", "create:belt_connector", "sophisticatedstorage:hopper_upgrade"]
+quest = "create.funnel"
+text = [
+  "A hopper moves items down or to one side. Quark's pipes carry them farther without power: a pipe with a redstone signal beside a chest pulls out of it, and the others lead to the next one.",
+  "Create's funnels put a chest's items on a belt and take them off again. Packages on chain conveyors or trains join whole bases, and in a storage network import and export buses do the work.",
+]
+
+[[note]]
+key = "auto_smelter"
+title = "A Smelter That Works by Itself"
+words = ["smelter", "smelt", "smelting", "furnace", "automatic", "automatically", "automate", "ore", "bulk", "blast"]
+items = ["create:encased_fan", "minecraft:hopper", "ironfurnaces:iron_furnace", "sophisticatedstorage:auto_smelting_upgrade"]
+quest = "create.fan_processing"
+text = [
+  "Small: a hopper over a furnace with the ore, one at its side with the fuel, one below for the ingots. An iron furnace in the middle makes it faster.",
+  "Large: Create's encased fan blows through lava onto a belt or a depot and smelts whole stacks at once, without fuel.",
+  "In a chest: an auto-smelting upgrade in a Sophisticated chest smelts what is put in.",
+]
+
+[[note]]
+key = "elevator"
+title = "Building an Elevator"
+words = ["elevator", "lift", "pulley", "up", "down", "floor", "floors", "cabin"]
+items = ["create:elevator_pulley", "create:redstone_contact", "create:contraption_controls", "create:super_glue"]
+text = [
+  "Create's elevator pulley stands over the shaft and needs rotation. Below it hangs the cabin, glued together, with a redstone contact at its side and a controls block inside.",
+  "On every floor, a redstone contact in the same column faces the cabin's and becomes an elevator contact. A signal there, such as a button, calls the cabin; inside, the controls choose a floor. Holding W on the pulley shows it step by step.",
+]
+
+[[note]]
+key = "stress"
+title = "When Create's Machines Stop"
+words = ["stress", "overstressed", "su", "rpm", "rotation", "capacity", "power", "speed", "not turning", "stopped"]
+items = ["create:water_wheel", "create:windmill_bearing", "create:steam_engine", "create:stressometer", "create:goggles"]
+quest = "create.goggles"
+text = [
+  "Every machine takes stress, more of it the faster it turns, and every source gives a fixed amount. When the machines want more than the sources give, the whole network stands still.",
+  "Goggles on the head show both numbers. More water wheels, a windmill with more sails or a steam engine on the same shafts add to it; slower machines take less. Two sources that turn against each other break a shaft.",
+]
+
+[[note]]
+key = "heat_basin"
+title = "Heating a Basin"
+words = ["heat", "heated", "superheated", "blaze", "burner", "basin", "brass", "mixer", "fuel"]
+items = ["create:blaze_burner", "create:basin", "create:blaze_cake", "minecraft:coal"]
+quest = "create.blaze_burner"
+text = [
+  "A blaze burner directly under the basin heats it while it burns fuel, such as coal or wood, handed to it by a click. Recipes marked as super-heated want a blaze cake instead.",
+  "The burner holds a real blaze: an empty burner, used on one in a Nether fortress, catches it. Mechanical arms and deployers feed it on their own.",
+]
+
+[[note]]
+key = "chunk_loading"
+title = "Keeping Machines Running Far Away"
+words = ["chunk", "chunks", "load", "loaded", "loader", "unload", "away", "offline", "keep running"]
+items = ["create_power_loader:andesite_chunk_loader", "create_power_loader:brass_chunk_loader"]
+quest = "create.chunk_loader"
+text = [
+  "The world stands still where nobody is near: machines, furnaces and crops wait there. A chunk loader, turned by a shaft, keeps its own chunk going, and the brass one up to five by five.",
+  "Trains travel on through land that is not loaded.",
+]
+
+[[note]]
+key = "ae2_start"
+title = "The Shortest Way to an ME Network"
+words = ["ae2", "applied energistics", "storage", "network", "setup", "set up", "terminal", "drive", "me", "first", "begin", "need", "computer", "digital"]
+items = ["ae2:drive", "ae2:terminal", "ae2:item_storage_cell_1k", "ae2:fluix_glass_cable", "ae2:energy_acceptor", "ae2:inscriber"]
+quest = "applied_energistics.first_network"
+text = [
+  "A charger makes a meteorite compass, and the compass leads to a meteorite with certus quartz and the four presses. The inscriber then makes the processors that nearly every part needs.",
+  "The smallest network is an ME drive with a storage cell, a terminal and a source of energy, joined by cable. Up to eight devices work without a controller.",
+]
+
+[[note]]
+key = "ae2_cell_upgrade"
+title = "Turning a 1k Cell Into a 4k Cell"
+words = ["1k", "4k", "16k", "64k", "256k", "upgrade", "cell", "cells", "drive", "drives", "component", "bigger", "content", "empty"]
+items = ["ae2:item_storage_cell_4k", "ae2:item_storage_cell_1k", "ae2:cell_component_4k"]
+quest = "applied_energistics.storage_cell"
+text = [
+  "The full cell and a larger storage component, side by side in a crafting grid, make the larger cell. What it holds stays inside, and the old component comes back.",
+  "It works for every step, also from 1k straight to 64k. Three 1k components and a calculation processor, among other things, make the 4k component: the recipe list shows all of them.",
+]
+
+[[note]]
+key = "ae2_move"
+title = "Moving an ME Drive With Its Items"
+words = ["move", "break", "drive", "drives", "cells", "stored", "lose", "lost", "pick up"]
+items = ["ae2:drive", "ae2:item_storage_cell_64k"]
+quest = "applied_energistics.first_network"
+text = [
+  "The items are on the storage cells, not in the drive. A cell keeps them when it is taken out, carried or put into another drive. A broken drive drops its cells as they are.",
+  "The order of the cells does not matter, so a drive can be built anew at another place.",
+]
+
+[[note]]
+key = "ae2_cells_count"
+title = "How Much Goes Into an ME Drive"
+words = ["hold", "holds", "how many", "cells", "types", "63", "bytes", "capacity", "full", "drive", "limit"]
+items = ["ae2:drive", "ae2:item_storage_cell_1k", "ae2:item_storage_cell_256k"]
+quest = "applied_energistics.storage_cell"
+text = [
+  "A drive takes ten cells. Every cell holds up to 63 kinds of item, whatever its size; the size says how many items in all: about 8,000 on a 1k cell, and four times as many on each next one.",
+  "Many different items want more cells, and large amounts of a few want larger ones. The light of a cell in the drive is green when empty, blue with room, orange when no new kind fits and red when full.",
+]
+
+[[note]]
+key = "ae2_wireless"
+title = "Reaching the Storage From Afar"
+words = ["wireless", "remote", "remotely", "access", "anywhere", "distance", "portable", "terminal", "range"]
+items = ["ae2:wireless_terminal", "ae2:wireless_access_point", "ae2:wireless_booster"]
+quest = "applied_energistics.wireless"
+text = [
+  "A wireless terminal, charged and then linked in the top right slot of a wireless access point, opens the network's storage within the range of that point. Wireless boosters in the point widen it.",
+  "The terminal uses energy while it is open, more the farther away it is.",
+]
+
+[[note]]
+key = "certus_finding"
+title = "Finding Certus Quartz"
+words = ["certus", "quartz", "find", "found", "where", "location", "meteorite", "crater", "crystal", "get"]
+items = ["ae2:certus_quartz_crystal", "ae2:meteorite_compass", "ae2:charger", "ae2:sky_stone_block"]
+quest = "applied_energistics.meteorite"
+text = [
+  "Certus quartz grows inside meteorites, on the budding blocks within the ball of sky stone at the bottom of a crater. Sky stone takes an iron pickaxe or better.",
+  "A compass left in the charger becomes a meteorite compass, which points to the nearest one. Meteorites lie only in land made after Applied Energistics joined the pack.",
+]
+
+[[note]]
+key = "certus_growing"
+title = "Growing Certus Quartz at Home"
+words = ["certus", "quartz", "budding", "flawless", "flawed", "chipped", "damaged", "grow", "growth", "block", "silk touch", "farm"]
+items = ["ae2:flawed_budding_quartz", "ae2:quartz_cluster", "ae2:growth_accelerator"]
+quest = "applied_energistics.certus"
+text = [
+  "Crystals grow on budding quartz, not on the plain block. Flawed, chipped and damaged blocks can be taken home with Silk Touch; the flawless one stays where it is and never wears out.",
+  "The others wear down as crystals grow. A plain or a worn block, dropped into water with a charged crystal, turns one step better, up to flawed. Only fully grown clusters give four crystals.",
+]
+
+[[note]]
+key = "meteorites"
+title = "When the Compass Only Spins"
+words = ["meteorite", "compass", "spinning", "circles", "find", "where", "meteor", "press", "presses"]
+items = ["ae2:meteorite_compass", "ae2:mysterious_cube", "ae2:sky_stone_block"]
+quest = "applied_energistics.compass"
+text = [
+  "A meteorite compass that spins has no meteorite in reach. They lie only in land made after Applied Energistics joined the pack, so new land has to be explored first, and then the compass points again.",
+  "An ordinary compass spins in the Nether and the End, and a lodestone gives it a place to point to there.",
+]
+
+[[note]]
+key = "dog_ride"
+title = "Riding a Dog"
+words = ["dog", "wolf", "ride", "riding", "mount", "talent", "talents", "level", "stronger", "train"]
+items = ["doggytalents:training_treat", "doggytalents:super_treat", "doggytalents:master_treat"]
+mob = "minecraft:wolf"
+quest = "dogs.super_treat"
+text = [
+  "A trained dog learns the talent Wolf Mount, and is then ridden: two quick right-clicks with an empty hand. Each level of it lets the dog jump higher, and a hungry dog carries nobody.",
+  "Treats raise a dog's level, and each level gives a point for a talent, in the dog's screen: a right-click with a stick opens it. Other talents make it stronger in a fight, carry items or find beds.",
+]
+
+[[note]]
+key = "dragonfly"
+title = "Taming a Dragonfly"
+words = ["dragonfly", "tame", "tamed", "spider eye", "pet", "armor"]
+items = ["minecraft:spider_eye"]
+mob = "crittersandcompanions:dragonfly"
+text = [
+  "A spider eye tames the dragonfly of Critters and Companions: a right-click with one works one time in ten. A tamed one can wear dragonfly armor, from iron to netherite.",
+]
+
+[[note]]
+key = "first_gun"
+title = "The Way to a First Gun"
+words = ["gun", "guns", "pistol", "rifle", "weapon", "ammo", "ammunition", "bullet", "bullets", "shoot", "load", "reload"]
+items = ["tacz:gun_smith_table", "tacz:ammo_box"]
+quest = "guns.first_gun"
+text = [
+  "Three logs, four iron ingots and a block of iron make the Gun Smith Table, where every gun is made; its list shows what each takes. Ammo comes from the Ammo Assembly Table.",
+  "{key:key.tacz.reload.desc} reloads, {key:key.tacz.fire_select.desc} switches the fire mode and {key:key.tacz.refit.desc} fits attachments. Guns do not harm blocks.",
+]
+
+[[note]]
+key = "moons"
+title = "What the Moon Events Do"
+words = ["moon", "blood moon", "harvest moon", "blue moon", "super moon", "lunar", "event", "events", "red", "night"]
+items = ["minecraft:clock"]
+quest = "lunar_events.moon_watch"
+text = [
+  "Some nights the moon changes, and the chat says so when it rises. Blood moon: far more undead, and nobody can sleep. Harvest moon: crops give more.",
+  "Blue moon: luck is up, anvils cost half and experience counts twice. Super moon: slimes everywhere. Nobody can call one; the kind and the night are chance.",
+]
+
+[[note]]
+key = "first_rocket"
+title = "A First Rocket to the Moon"
+words = ["rocket", "moon", "space", "fly", "planet", "launch", "mars", "venus", "mercury", "astronaut", "engine"]
+items = ["northstar:rocket_station", "northstar:rocket_controls", "northstar:space_atlas", "northstar:telescope"]
+quest = "space.launch"
+text = [
+  "Readings through a telescope at night fill the Space Atlas: two for the Moon, five for Mars, six for Venus and Mercury. A space suit with oxygen has to be worn on arrival.",
+  "The rocket is a hull with the rocket controls, thrusters and fuel tanks, all joined with super glue. The rocket station assembles it, takes the atlas, and shows the fuel the trip needs, which grows with the weight.",
+  "Parts for the way back, and fuel, have to come along.",
+]
+
+[[note]]
+key = "bounties"
+title = "Earning From Bounty Boards"
+words = ["bounty", "bounties", "board", "decree", "money", "reward", "earn", "job", "buy", "shop", "coins"]
+items = ["bountiful:bountyboard", "bountiful:decree"]
+text = [
+  "Bounty boards stand in villages. A bounty taken from one names items to hand in or mobs to defeat, a time limit and its reward; it is handed in at any board.",
+  "A decree in the board decides what kinds of bounties it offers, and each one done raises its reputation, which brings better ones.",
+]
+
+[[note]]
+key = "ectoplasm"
+title = "Spirits and Ethereal Drops"
+words = ["ethereal", "spirit", "ghost", "born in chaos", "pumpkin"]
+items = ["born_in_chaos_v1:ethereal_spirit"]
+text = [
+  "Ethereal spirits drop from the ghosts of Born in Chaos, such as the pumpkin spirit and the infernal spirit, which appear at night. The page of an item names every mob that drops it.",
+]
