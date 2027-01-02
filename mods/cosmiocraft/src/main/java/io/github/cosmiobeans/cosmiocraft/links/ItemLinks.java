@@ -42,8 +42,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * <li>an item whose data is larger than {@link #LARGEST} bytes links as the plain item.
  * </ul>
  *
- * <p>The same listener makes the links of the web addresses in a message ({@link WebLinks}), which need nothing from
- * the player's game, so a message gets both kinds in one pass.
+ * <p>The same listener makes the links of the web addresses in a message ({@link WebLinks}) and of its places
+ * ({@link PlaceLinks}), which need nothing from the player's game, so a message gets all three kinds in one pass.
  */
 public final class ItemLinks {
     /** A message's links wait this many ticks for the message; it follows them at once. */
@@ -97,7 +97,8 @@ public final class ItemLinks {
         }
         List<Link> links = waiting != null && player.server.getTickCount() - waiting.tick() <= FRESH_TICKS
                 ? waiting.links() : List.of();
-        Component message = message(event.getRawText(), links, WebLinks.on(player.server));
+        Component message = message(event.getRawText(), links, WebLinks.on(player.server),
+                PlaceLinks.of(player));
         if (message != null) {
             event.setMessage(message);
         }
@@ -170,10 +171,11 @@ public final class ItemLinks {
     }
 
     /**
-     * The message with its links in place: each name in brackets that has an item and, where {@code web} says so,
-     * each web address in the text between them ({@link WebLinks}). Null when the message has neither.
+     * The message with its links in place: each name in brackets that has an item, and in the text between them the
+     * places ({@link PlaceLinks}) and, where {@code web} says so, the web addresses ({@link WebLinks}). Null when the
+     * message has none of them.
      */
-    public static Component message(String raw, List<Link> links, boolean web) {
+    public static Component message(String raw, List<Link> links, boolean web, PlaceLinks.Dimensions dimensions) {
         List<String> names = new ArrayList<>();
         for (Link link : links) {
             names.add(link.name());
@@ -187,10 +189,8 @@ public final class ItemLinks {
         for (LinkText.Piece piece : pieces) {
             if (piece.text() == null) {
                 message.append(link(links.get(piece.link())));
-            } else if (web) {
-                linked |= WebLinks.append(message, piece.text());
             } else {
-                message.append(Component.literal(piece.text()));
+                linked |= PlaceLinks.append(message, piece.text(), web, dimensions);
             }
         }
         return linked ? message : null;

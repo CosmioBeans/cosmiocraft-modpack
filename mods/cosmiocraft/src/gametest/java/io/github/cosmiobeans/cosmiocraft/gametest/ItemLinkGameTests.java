@@ -146,7 +146,7 @@ public final class ItemLinkGameTests {
     public static void aMessageGetsItsLinks(GameTestHelper helper) {
         ItemStack bread = new ItemStack(Items.BREAD);
         List<ItemLinks.Link> links = List.of(new ItemLinks.Link("Bread", bread));
-        Component message = ItemLinks.message("trade [Bread] for [afk] now", links, true);
+        Component message = ItemLinks.message("trade [Bread] for [afk] now", links, true, name -> null);
         helper.assertTrue(message != null, "the message has no link");
         helper.assertTrue(message.getString().equals("trade [" + ItemLinks.PICTURE + "Bread] for [afk] now"),
                 "the message reads: " + message.getString());
@@ -162,7 +162,7 @@ public final class ItemLinkGameTests {
         }
         helper.assertTrue(ItemStack.matches(shown, bread), "the link does not show its item");
         helper.assertTrue("[Bread]".equals(written), "a click with Shift writes: " + written);
-        helper.assertTrue(ItemLinks.message("no [afk] link", links, true) == null, "a message without a link is changed");
+        helper.assertTrue(ItemLinks.message("no [afk] link", links, true, name -> null) == null, "a message without a link is changed");
         helper.succeed();
     }
 
@@ -192,23 +192,58 @@ public final class ItemLinkGameTests {
     public static void aWebAddressInAMessageIsALink(GameTestHelper helper) {
         List<ItemLinks.Link> links = List.of(new ItemLinks.Link("Bread", new ItemStack(Items.BREAD)));
         String raw = "[Bread] is on www.example.com/bread, see https://example.com.";
-        Component message = ItemLinks.message(raw, links, true);
+        Component message = ItemLinks.message(raw, links, true, name -> null);
         helper.assertTrue(message != null, "the message has no link");
         // A link's text is its address as it was written: the message reads as it did.
         helper.assertTrue(message.getString().equals(raw.replace("[Bread]", "[" + ItemLinks.PICTURE + "Bread]")),
                 "the message reads: " + message.getString());
         helper.assertTrue(pages(helper, message).equals(List.of("https://www.example.com/bread", "https://example.com")),
                 "the links open: " + pages(helper, message));
-        Component alone = ItemLinks.message("https://example.com/a", List.of(), true);
+        Component alone = ItemLinks.message("https://example.com/a", List.of(), true, name -> null);
         helper.assertTrue(alone != null && pages(helper, alone).equals(List.of("https://example.com/a")),
                 "an address without an item link beside it is no link");
-        helper.assertTrue(ItemLinks.message("pack 1.12.5, file.txt, example.com", List.of(), true) == null,
+        helper.assertTrue(ItemLinks.message("pack 1.12.5, file.txt, example.com", List.of(), true, name -> null) == null,
                 "a message without an address is changed");
         // With the rule off the item links stay and an address is text.
-        Component off = ItemLinks.message(raw, links, false);
+        Component off = ItemLinks.message(raw, links, false, name -> null);
         helper.assertTrue(off != null && pages(helper, off).isEmpty(), "an address is a link with the rule off");
-        helper.assertTrue(ItemLinks.message("https://example.com/a", List.of(), false) == null,
+        helper.assertTrue(ItemLinks.message("https://example.com/a", List.of(), false, name -> null) == null,
                 "a message is changed with the rule off");
+        helper.succeed();
+    }
+
+    /** The place links of a message, each as the text that it copies and the text that a click with Shift writes. */
+    private static List<String> places(Component message) {
+        List<String> places = new ArrayList<>();
+        for (Component piece : message.toFlatList()) {
+            ClickEvent click = piece.getStyle().getClickEvent();
+            if (click != null && click.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
+                places.add(click.getValue() + " " + piece.getStyle().getInsertion());
+            }
+        }
+        return places;
+    }
+
+    @GameTest(template = "empty")
+    public static void coordinatesInAMessageAreALink(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "places");
+        String raw = "iron at {120, 64, -340}, see www.example.com";
+        // The way a player's message takes: NeoForge's chat event, with the mod's listener on it.
+        Component sent = CommonHooks.onServerChatSubmittedEvent(player, raw, Component.literal(raw));
+        helper.assertTrue(sent != null && sent.getString().equals("iron at [120, 64, -340], see www.example.com"),
+                "the message reads: " + (sent == null ? null : sent.getString()));
+        helper.assertTrue(places(sent).equals(List.of("120 64 -340 {120 64 -340 overworld}")), "the links: " + places(sent));
+        helper.assertTrue(pages(helper, sent).equals(List.of("https://www.example.com")), "the address beside it is no link");
+        // Another dimension is named, whoever writes from where.
+        raw = "{15 -42 the_nether}";
+        sent = CommonHooks.onServerChatSubmittedEvent(player, raw, Component.literal(raw));
+        helper.assertTrue(sent != null && sent.getString().endsWith(" [15, -42]") && sent.getString().length() > 10,
+                "the message reads: " + (sent == null ? null : sent.getString()));
+        helper.assertTrue(places(sent).equals(List.of("15 -42 {15 -42 the_nether}")), "the links: " + places(sent));
+        for (String text : List.of("{15 -42 no_such_world}", "15 -42", "{x y}")) {
+            sent = CommonHooks.onServerChatSubmittedEvent(player, text, Component.literal(text));
+            helper.assertTrue(sent != null && sent.getString().equals(text) && places(sent).isEmpty(), "a link out of " + text);
+        }
         helper.succeed();
     }
 

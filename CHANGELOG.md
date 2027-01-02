@@ -5,6 +5,21 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+With the CosmioCraft mod 0.2.35. The server and the games on it update together.
+
+### For Players
+
+- **Coordinates in the chat are a link.** `{` in the chat line opens a list with the current position, the place of the
+  last death and the other players, and picking one writes its coordinates; `{120 64 -340}` and `{120 -340}` can be typed
+  as well. In the sent message they are a link for everyone, and a click opens the world map there over the full screen,
+  with a pin on the place.
+- **Ping in the list of players is a real ping.** It marks the player in the world with the sender's color and the ping's
+  sound, as the ping key does, and no longer writes into the chat. It reaches players who are far away.
+- **The world map shows the other players clearly.** Their faces have the size of the interface and the name under them.
+  A player outside the map's view stands at its edge with the distance, and a click there moves the view to the player.
+
 ## [1.15.0] - 2027-01-01
 
 A color for every player, a list of the players in the pause menu, the direction of the others on the experience bar,

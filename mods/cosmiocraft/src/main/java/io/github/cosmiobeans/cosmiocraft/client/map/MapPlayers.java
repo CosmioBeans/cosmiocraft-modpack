@@ -52,7 +52,7 @@ public final class MapPlayers {
                         },
                         "xaero.hud.minimap.player.tracker.system.IRenderedPlayerTracker",
                         "xaero.hud.minimap.player.tracker.system.ITrackedPlayerReader");
-                tell(WorldMapAt.MOD_ID, () -> Class.forName("xaero.map.WorldMap").getField("playerTrackerSystemManager").get(null),
+                tell(WorldMapAt.MOD_ID, () -> Class.forName(WorldMapAt.MAP).getField("playerTrackerSystemManager").get(null),
                         "xaero.map.radar.tracker.system.IPlayerTrackerSystem",
                         "xaero.map.radar.tracker.system.ITrackedPlayerReader");
             }

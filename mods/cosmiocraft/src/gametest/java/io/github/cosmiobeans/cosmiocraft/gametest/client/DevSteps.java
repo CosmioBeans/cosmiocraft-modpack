@@ -7,6 +7,7 @@ import io.github.cosmiobeans.cosmiocraft.client.mixin.MusicManagerAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundEngineAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundManagerAccessor;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
+import io.github.cosmiobeans.cosmiocraft.client.players.PlayerPings;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
+import io.github.cosmiobeans.cosmiocraft.players.PlayersPayload;
 import io.github.cosmiobeans.cosmiocraft.refusal.RefusalFacts;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -169,6 +171,8 @@ import org.slf4j.Logger;
  *                                      negative
  * player Alex 30 0 -20                 has a player of that name without a game join the open singleplayer world, that
  *                                      far from the real one; a dimension after the numbers puts them there
+ * ping 0 1 8                           pings the place that far from the player as the pause menu's list of players
+ *                                      does for one who is there, and logs whether the server takes pings
  * keystate                             logs whether text is being typed, the zoom key and voice chat's two keys
  * held                                 logs the key bindings that count as held down now, to see which of two
  *                                      bindings on one key a press reaches
@@ -750,6 +754,18 @@ public final class DevSteps {
             }
             case "wheel" -> {
                 post(minecraft, User32.WM_MOUSEWHEEL, (long) Integer.parseInt(step[1]) * 120 << 16, mouseAt);
+                yield true;
+            }
+            case "ping" -> {
+                if (minecraft.player == null) {
+                    yield false;
+                }
+                Vec3 at = minecraft.player.position().add(Double.parseDouble(step[1]), Double.parseDouble(step[2]),
+                        Double.parseDouble(step[3]));
+                boolean there = PlayerPings.there();
+                boolean sent = there && PlayerPings.ping(UUID.randomUUID(),
+                        new PlayersPayload.Place(minecraft.player.level().dimension(), at));
+                LOGGER.info("DevSteps: ping: the server takes pings: {}, sent: {}", there, sent);
                 yield true;
             }
             case "player" -> {

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.cosmiobeans.cosmiocraft.client.PlaceNames;
+import io.github.cosmiobeans.cosmiocraft.PlaceNames;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Clock;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Columns;
 import io.github.cosmiobeans.cosmiocraft.client.menu.PauseFacts.Planned;

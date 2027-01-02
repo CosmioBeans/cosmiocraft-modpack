@@ -1,7 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
-import io.github.cosmiobeans.cosmiocraft.client.PlaceNames;
+import io.github.cosmiobeans.cosmiocraft.PlaceNames;
 import io.github.cosmiobeans.cosmiocraft.client.session.ServerFacts;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionNumbers;
 import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
@@ -52,7 +52,7 @@ import org.joml.Vector2i;
  *
  * <p>A dimension is named by {@link PlaceNames}, a biome by the game's own text for it.
  */
-final class PauseFacts {
+public final class PauseFacts {
     /** Ticks in a day of the game, and in one of its hours; a day starts at six in the morning. */
     private static final long DAY = 24000;
     private static final long HOUR = 1000;
@@ -275,7 +275,7 @@ final class PauseFacts {
     }
 
     /** A way in meters under a kilometer, and in kilometers with one decimal, as this computer writes one, from there. */
-    static Component way(long meters) {
+    public static Component way(long meters) {
         return meters < 1000 ? Component.translatable("cosmiocraft.pause.meters", meters)
                 : Component.translatable("cosmiocraft.pause.kilometers", String.format("%.1f", kilometers(meters)));
     }

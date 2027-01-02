@@ -63,8 +63,7 @@
     "ToastTextMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin",
-    "WorldMapFaceMixin",
-    "WorldMapFrameMixin",
+    "WorldMapMarksMixin",
     "WorldMapPlayerMixin"
   ],
   "injectors": {

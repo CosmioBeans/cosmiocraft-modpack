@@ -1,9 +1,14 @@
 package io.github.cosmiobeans.cosmiocraft.client.map;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.menu.PixelPicture;
+import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import java.lang.reflect.Field;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -20,9 +25,13 @@ import org.slf4j.Logger;
  * few frames after it is asked to and moves its view as it does, so the view is set once the dimension is there. The
  * map goes on showing a picked dimension after it is closed; one picked here is put back then. Everything is reached by
  * reflection, so the mod builds and runs without the map. Render thread only.
+ *
+ * <p>A place that nothing on the map stands for gets a pin, whose tip is on it, for as long as that map is open
+ * ({@code WorldMapMarksMixin} has it drawn among the map's own marks).
  */
 public final class WorldMapAt {
     static final String MOD_ID = "xaeroworldmap";
+    static final String MAP = "xaero.map.WorldMap";
     static final String SESSION = "xaero.map.WorldMapSession";
     static final String PROCESSOR = "xaero.map.MapProcessor";
     static final String SCREEN = "xaero.map.gui.GuiMap";
@@ -30,6 +39,21 @@ public final class WorldMapAt {
     /** Frames in which the view is set again after the dimension is there: the map moves it in the first of them. */
     private static final int FRAMES = 3;
     private static final long GIVE_UP_NANOS = 5_000_000_000L;
+    /** Above the map's own marks and under the arrow of the player. */
+    static final int DEPTH = -100;
+    private static final PixelPicture PIN = new PixelPicture(
+            Map.of('d', 0xFF0B1326, 'g', 0xFF000000 | WebLinks.COLOR, 'w', 0xFFFFFFFF),
+            "..ddddd..",
+            ".dgggggd.",
+            "dgggggggd",
+            "dggwwwggd",
+            "dggwwwggd",
+            "dggwwwggd",
+            "dgggggggd",
+            ".dgggggd.",
+            "..dgggd..",
+            "...dgd...",
+            "....d....");
     @Nullable
     private static Opened opened;
 
@@ -42,14 +66,16 @@ public final class WorldMapAt {
         private final Object processor;
         private final Object world;
         private final GlobalPos place;
+        private final boolean pinned;
         private final long since = System.nanoTime();
         private int frames = FRAMES;
 
-        Opened(Screen screen, Object processor, Object world, GlobalPos place) {
+        Opened(Screen screen, Object processor, Object world, GlobalPos place, boolean pinned) {
             this.screen = screen;
             this.processor = processor;
             this.world = world;
             this.place = place;
+            this.pinned = pinned;
         }
     }
 
@@ -72,15 +98,14 @@ public final class WorldMapAt {
         return ModList.get().isLoaded(MOD_ID);
     }
 
-    /** Opens the map at a place. False where it can't, and then nothing has changed. */
-    public static boolean open(GlobalPos place) {
+    /** Opens the map at a place, with a pin on it where {@code pinned}. False where it can't, and then nothing has changed. */
+    public static boolean open(GlobalPos place, boolean pinned) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!there() || minecraft.level == null || minecraft.player == null) {
             return false;
         }
         try {
-            Object session = Class.forName(SESSION).getMethod("getCurrentSession").invoke(null);
-            Object processor = session == null ? null : session.getClass().getMethod("getMapProcessor").invoke(session);
+            Object processor = processor();
             Object world = processor == null ? null : processor.getClass().getMethod("getMapWorld").invoke(processor);
             if (world == null) {
                 return false;
@@ -92,7 +117,7 @@ public final class WorldMapAt {
             field(screen, "attachedCamera").setBoolean(null, false);
             pick(processor, world, minecraft.level.dimension() == place.dimension() ? null : place.dimension());
             minecraft.setScreen(screen);
-            opened = new Opened(screen, processor, world, place);
+            opened = new Opened(screen, processor, world, place, pinned);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.warn("CosmioCraft: Xaero's World Map can't be opened at a place: {}", e.toString());
@@ -103,8 +128,7 @@ public final class WorldMapAt {
     /** Moves the view to the place, once the map shows its dimension. */
     private static void look(Opened map) {
         try {
-            Object dimension = map.world.getClass().getMethod("getCurrentDimension").invoke(map.world);
-            if (dimension == null || dimension.getClass().getMethod("getDimId").invoke(dimension) != map.place.dimension()) {
+            if (shown(map.world) != map.place.dimension()) {
                 if (System.nanoTime() - map.since > GIVE_UP_NANOS) {
                     map.frames = 0;
                 }
@@ -117,6 +141,63 @@ public final class WorldMapAt {
             map.frames = 0;
             LOGGER.warn("CosmioCraft: Xaero's World Map can't be moved to a place: {}", e.toString());
         }
+    }
+
+    /**
+     * Draws the pin of a map that was opened here, called by the map among its marks: the middle of the window is the
+     * view's place there, and a unit is a block.
+     */
+    public static void pin(Object screen, GuiGraphics graphics, double cameraX, double cameraZ, double scale) {
+        if (opened == null || opened.screen != screen || !opened.pinned || opened.frames == FRAMES || !shows(opened)) {
+            return;
+        }
+        int size = Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.scale((float) (1 / scale), (float) (1 / scale), 1);
+        pose.translate(Math.round((opened.place.pos().getX() + 0.5 - cameraX) * scale),
+                Math.round((opened.place.pos().getZ() + 0.5 - cameraZ) * scale), DEPTH);
+        pose.scale(size, size, 1);
+        pose.translate(-PIN.width() / 2F, -PIN.height(), 0);
+        PIN.draw(graphics, 0, 0);
+        graphics.flush();
+        pose.popPose();
+    }
+
+    /** What the map of this world is made by, or null outside a world. */
+    @Nullable
+    private static Object processor() throws ReflectiveOperationException {
+        Object session = Class.forName(SESSION).getMethod("getCurrentSession").invoke(null);
+        return session == null ? null : session.getClass().getMethod("getMapProcessor").invoke(session);
+    }
+
+    /** The dimension on the map now, or null. */
+    @Nullable
+    static Object shownDimension() throws ReflectiveOperationException {
+        Object processor = processor();
+        Object world = processor == null ? null : processor.getClass().getMethod("getMapWorld").invoke(processor);
+        return world == null ? null : shown(world);
+    }
+
+    /** Whether the map's own button for players is on. */
+    static boolean showsPlayers() throws ReflectiveOperationException {
+        Object players = Class.forName(MAP).getField("trackedPlayerRenderer").get(null);
+        return (boolean) players.getClass().getMethod("shouldRender", int.class, boolean.class).invoke(players, 0, false);
+    }
+
+    private static boolean shows(Opened map) {
+        try {
+            return shown(map.world) == map.place.dimension();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The dimension a map shows now, or null. */
+    @Nullable
+    private static Object shown(Object world) throws ReflectiveOperationException {
+        Object dimension = world.getClass().getMethod("getCurrentDimension").invoke(world);
+        return dimension == null ? null : dimension.getClass().getMethod("getDimId").invoke(dimension);
     }
 
     private static void putBack(Opened map) {

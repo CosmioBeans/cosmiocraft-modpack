@@ -1,6 +1,5 @@
 package io.github.cosmiobeans.cosmiocraft.players;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -10,8 +9,6 @@ import java.util.function.Function;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.IEventBus;
@@ -25,14 +22,12 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The players of a server as the others see them: everyone's color on the name ({@link PlayerColors}), what the server
- * tells each game of the others ({@link PlayersPayload}), and the two buttons of the pause menu's list that ask the
- * server for something ({@link PlayerActionPayload}).
+ * tells each game of the others ({@link PlayersPayload}), and the button of the pause menu's list that asks the server
+ * for something ({@link PlayerActionPayload}).
  */
 public final class Players {
     /** Ticks between two messages to the players. */
     private static final int EVERY = 20;
-    /** Ticks a player waits between two pings of others. */
-    static final int PING_WAIT = 60;
     /**
      * Whether the server tells players where the others are, as the game's own rule for its later bar does. Off, the
      * list says so and the experience bar shows no marks. A spectator's and an invisible player's place is never told.
@@ -41,8 +36,6 @@ public final class Players {
     private static volatile GameRules.Key<GameRules.BooleanValue> places;
     /** A player's game: the colors the server told of. The client part of the mod sets it. */
     private static volatile Function<UUID, OptionalInt> told = id -> OptionalInt.empty();
-    /** When each player last pinged another, in the server's ticks. */
-    private static final Map<UUID, Integer> PINGED = new HashMap<>();
 
     private Players() {
     }
@@ -54,7 +47,6 @@ public final class Players {
         NeoForge.EVENT_BUS.addListener(Players::onName);
         NeoForge.EVENT_BUS.addListener(Players::onListName);
         NeoForge.EVENT_BUS.addListener(Players::onServerTick);
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> PINGED.remove(event.getEntity().getUUID()));
     }
 
     /** Called once by the client part of the mod. */
@@ -137,7 +129,6 @@ public final class Players {
     /** Does what a player's button asks for. Returns whether it did anything. */
     public static boolean act(ServerPlayer player, PlayerActionPayload payload) {
         return switch (payload.action()) {
-            case PlayerActionPayload.PING -> ping(player, player.server.getPlayerList().getPlayer(payload.target()));
             case PlayerActionPayload.COLOR -> {
                 PlayerColors.of(player.server).next(player.getUUID(),
                         player.server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).toList());
@@ -148,19 +139,5 @@ public final class Players {
             }
             default -> false;
         };
-    }
-
-    private static boolean ping(ServerPlayer player, ServerPlayer target) {
-        int now = player.server.getTickCount();
-        Integer last = PINGED.get(player.getUUID());
-        // A count lower than the last one is another world's, opened since.
-        if (target == null || target == player || last != null && now >= last && now - last < PING_WAIT) {
-            return false;
-        }
-        PINGED.put(player.getUUID(), now);
-        target.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1, 1.2F);
-        target.displayClientMessage(Component.translatableWithFallback("cosmiocraft.players.pinged", "%s pinged you.",
-                player.getDisplayName()), false);
-        return true;
     }
 }

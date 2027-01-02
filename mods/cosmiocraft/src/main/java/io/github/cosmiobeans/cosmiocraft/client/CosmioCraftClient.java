@@ -13,6 +13,7 @@ import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.map.DeathPlace;
 import io.github.cosmiobeans.cosmiocraft.client.map.MapColors;
 import io.github.cosmiobeans.cosmiocraft.client.map.MapPlayers;
+import io.github.cosmiobeans.cosmiocraft.client.map.PlaceClicks;
 import io.github.cosmiobeans.cosmiocraft.client.menu.MenuBands;
 import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
 import io.github.cosmiobeans.cosmiocraft.client.menu.WorldLoading;
@@ -88,6 +89,7 @@ public final class CosmioCraftClient {
         OtherPlayers.register();
         PlayerMarks.register(modBus);
         DeathPlace.register();
+        PlaceClicks.register();
         MapColors.prepare(FMLPaths.CONFIGDIR.get());
         MapPlayers.register();
         LoadingTips.register();

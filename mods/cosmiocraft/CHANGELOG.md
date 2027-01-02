@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.35
+
+- Coordinates in braces in a chat message are a link that opens Xaero's World Map there, with a pin on the place
+  (`links/PlaceText`, `links/PlaceLinks`, `client/map/PlaceClicks`). An opening brace in the chat line opens a list with
+  the current position, the place of death and the other players (`client/links/PlaceRows`). The line after a death uses
+  the same link.
+- **Ping** in the pause menu's list of players is a ping of Ping Wheel on the player, with its mark and sound
+  (`client/players/PlayerPings`). It wrote a line into the player's chat and rang a bell before; the channel
+  `cosmiocraft:player_action` no longer carries it.
+- Xaero's World Map shows the other players with faces in the size of the interface and their names, and those outside
+  the view at its edge with the distance, where a click moves the view to them (`client/map/MapFaces`). Its own faces
+  were 20 pixels of the window at every size of it.
+
 ## 0.2.34
 
 - The main menu's line that named the last game and its server's state is gone, and the menu no longer asks the server.

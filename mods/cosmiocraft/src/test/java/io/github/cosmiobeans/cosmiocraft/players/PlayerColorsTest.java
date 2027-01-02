@@ -146,9 +146,9 @@ class PlayerColorsTest {
     @Test
     void anActionNamesItsPlayer() {
         ByteBuf sent = Unpooled.buffer();
-        PlayerActionPayload ping = new PlayerActionPayload(PlayerActionPayload.PING, player(3));
-        PlayerActionPayload.CODEC.encode(sent, ping);
-        assertEquals(ping, PlayerActionPayload.CODEC.decode(sent));
+        PlayerActionPayload color = new PlayerActionPayload(PlayerActionPayload.COLOR, player(3));
+        PlayerActionPayload.CODEC.encode(sent, color);
+        assertEquals(color, PlayerActionPayload.CODEC.decode(sent));
         assertEquals(0, sent.readableBytes());
     }
 }

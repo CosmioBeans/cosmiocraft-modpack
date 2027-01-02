@@ -1,9 +1,10 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import com.mojang.authlib.GameProfile;
-import io.github.cosmiobeans.cosmiocraft.client.PlaceNames;
+import io.github.cosmiobeans.cosmiocraft.PlaceNames;
 import io.github.cosmiobeans.cosmiocraft.client.map.WorldMapAt;
 import io.github.cosmiobeans.cosmiocraft.client.players.OtherPlayers;
+import io.github.cosmiobeans.cosmiocraft.client.players.PlayerPings;
 import io.github.cosmiobeans.cosmiocraft.players.PlayerActionPayload;
 import io.github.cosmiobeans.cosmiocraft.players.PlayersPayload.Place;
 import io.github.cosmiobeans.cosmiocraft.players.PlayersPayload.Told;
@@ -38,7 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * closes with a click, and under it, while it is open, a row for each player in a list that scrolls. A row has the
  * player's face in a frame of the player's color, the name in that color, the world and how far away the player is. A
  * click on a row opens it: the health, the position, the connection, and buttons to write to the player, to see the
- * place on the map and to ping, which sounds in the player's game and names who pinged. One's own row comes first and
+ * place on the map and to ping the player as Ping Wheel's key does ({@link PlayerPings}). One's own row comes first and
  * has a button for the next color instead. What the server doesn't tell is left out: one without the pack's mod tells
  * only who is online and the connection.
  *
@@ -145,11 +146,9 @@ final class PlayersPanel extends AbstractContainerWidget {
             id = info.getProfile().getId();
             message = small("cosmiocraft.players.message", () -> minecraft.setScreen(new ChatScreen("/msg " + name() + " ")));
             map = small("cosmiocraft.players.map", () -> place().ifPresent(place ->
-                    WorldMapAt.open(GlobalPos.of(place.dimension(), BlockPos.containing(place.position())))));
-            ping = small("cosmiocraft.players.ping", () -> {
-                pingedAt = System.nanoTime();
-                PacketDistributor.sendToServer(new PlayerActionPayload(PlayerActionPayload.PING, id));
-            });
+                    WorldMapAt.open(GlobalPos.of(place.dimension(), BlockPos.containing(place.position())), false)));
+            ping = small("cosmiocraft.players.ping", () -> place().filter(place -> PlayerPings.ping(id, place))
+                    .ifPresent(place -> pingedAt = System.nanoTime()));
             color = small("cosmiocraft.players.color", () ->
                     PacketDistributor.sendToServer(new PlayerActionPayload(PlayerActionPayload.COLOR, id)));
         }
@@ -190,10 +189,9 @@ final class PlayersPanel extends AbstractContainerWidget {
 
         /** Which buttons the row has now, and how high it is. */
         void measure() {
-            boolean told = minecraft.getConnection() != null && minecraft.getConnection().hasChannel(PlayerActionPayload.TYPE);
             List<MenuButton> now = new ArrayList<>();
             if (self) {
-                if (told) {
+                if (minecraft.getConnection() != null && minecraft.getConnection().hasChannel(PlayerActionPayload.TYPE)) {
                     now.add(color);
                 }
             } else {
@@ -201,14 +199,14 @@ final class PlayersPanel extends AbstractContainerWidget {
                 if (WorldMapAt.there() && place().isPresent()) {
                     now.add(map);
                 }
-                if (told) {
+                if (PlayerPings.there() && place().isPresent()) {
                     now.add(ping);
                 }
             }
             actions = now;
             boolean waits = pingedAt != 0 && System.nanoTime() - pingedAt < PINGED_NANOS;
             ping.active = !waits;
-            ping.setMessage(Component.translatable(waits ? "cosmiocraft.players.pinged.button" : "cosmiocraft.players.ping"));
+            ping.setMessage(Component.translatable(waits ? "cosmiocraft.players.pinged" : "cosmiocraft.players.ping"));
             int facts = facts().size() * LINE + (now.isEmpty() ? 0 : UNDER_FACTS + ACTION) + UNDER_ACTIONS;
             high = ROW + Math.round(facts * unfolding.eased(id.equals(chosen)));
         }

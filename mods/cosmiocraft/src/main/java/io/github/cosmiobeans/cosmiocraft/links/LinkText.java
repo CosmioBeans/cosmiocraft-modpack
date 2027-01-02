@@ -81,14 +81,19 @@ public final class LinkText {
      * -1 when the cursor is in no such link, or the text is a command.
      */
     public static int open(String text, int cursor) {
+        return open(text, cursor, '[', ']');
+    }
+
+    /** The same for a pair of other brackets. */
+    public static int open(String text, int cursor, char opening, char closing) {
         if (text.startsWith("/") || cursor <= 0 || cursor > text.length()) {
             return -1;
         }
-        int start = text.lastIndexOf('[', cursor - 1);
+        int start = text.lastIndexOf(opening, cursor - 1);
         if (start < 0 || cursor - start - 1 > LONGEST) {
             return -1;
         }
-        int closed = text.indexOf(']', start);
+        int closed = text.indexOf(closing, start);
         return closed >= 0 && closed < cursor ? -1 : start;
     }
 

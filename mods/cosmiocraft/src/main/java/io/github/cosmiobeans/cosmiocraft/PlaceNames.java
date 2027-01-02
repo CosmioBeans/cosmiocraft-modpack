@@ -1,21 +1,22 @@
-package io.github.cosmiobeans.cosmiocraft.client;
+package io.github.cosmiobeans.cosmiocraft;
 
 import java.util.Locale;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
 /**
  * Names for places. A dimension is named by the text {@code cosmiocraft.dimension.<namespace>.<path>}, which the mod has
- * for the dimensions of the pack, and otherwise by its id's words.
+ * for the dimensions of the pack, and otherwise by its id's words. A name that a server sends is in the language of
+ * the game that shows it.
  */
 public final class PlaceNames {
     private PlaceNames() {
     }
 
-    public static Component dimension(ResourceLocation dimension) {
-        String key = "cosmiocraft.dimension." + dimension.getNamespace() + "." + dimension.getPath();
-        return I18n.exists(key) ? Component.translatable(key) : Component.literal(plain(dimension.getPath()));
+    public static MutableComponent dimension(ResourceLocation dimension) {
+        return Component.translatableWithFallback("cosmiocraft.dimension." + dimension.getNamespace() + "."
+                + dimension.getPath(), plain(dimension.getPath()));
     }
 
     /** A name from an id's path: {@code the_deep_end} is "The Deep End". */

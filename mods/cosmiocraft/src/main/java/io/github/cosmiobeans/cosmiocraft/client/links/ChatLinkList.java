@@ -3,9 +3,12 @@ package io.github.cosmiobeans.cosmiocraft.client.links;
 import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.EditBoxAccessor;
 import io.github.cosmiobeans.cosmiocraft.links.LinkText;
+import io.github.cosmiobeans.cosmiocraft.links.PlaceLinks;
+import io.github.cosmiobeans.cosmiocraft.links.PlaceText;
 import io.github.cosmiobeans.cosmiocraft.links.WebLinks;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import net.minecraft.client.Minecraft;
@@ -15,8 +18,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -25,14 +30,15 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The list that fills in a link typed in chat. An opening bracket in the chat line starts a link; the list above
- * the line shows the items whose names fit what follows the bracket, best first, each with its picture and its
- * mod, and narrows with every letter. Tab takes the marked row, the arrow keys move the mark, Enter takes the row
+ * The list that fills in a link typed in chat. An opening bracket in the chat line starts a link, a square one to an
+ * item and a curly one to a place ({@link PlaceRows}); the list above the line shows the items or places whose names
+ * fit what follows the bracket, best first, each with its picture and its mod or coordinates, and narrows with every
+ * letter. Tab takes the marked row, the arrow keys move the mark, Enter takes the row
  * once the mark has been moved (before that it sends the message, as it does with the game's list for commands),
  * Escape puts the list away, and the mouse marks, takes and scrolls. Right after the bracket, before any letter,
- * the list holds the items in the player's hands and the last few linked.
+ * the list holds the items in the player's hands and the last few linked, or every place there is to offer.
  *
- * <p>A name in brackets that will be a link when the message is sent is written in green in the chat line, so a
+ * <p>A name or a place in brackets that will be a link when the message is sent is written in green in the chat line, so a
  * player sees that it took. Render thread only.
  */
 final class ChatLinkList {
@@ -51,7 +57,9 @@ final class ChatLinkList {
     private static int start = -1;
     /** The bracket for which Escape has put the list away. */
     private static int putAway = -1;
-    private static List<LinkNames.Named> rows = List.of();
+    /** What closes the bracket of the link being written. */
+    private static char closing = ']';
+    private static List<Row> rows = List.of();
     private static int marked;
     private static int top;
     private static boolean moved;
@@ -62,6 +70,57 @@ final class ChatLinkList {
     private static int shown;
     private static double mouseX = -1;
     private static double mouseY = -1;
+
+    /** A row of the list: a name with a picture, what stands at its other end, and what it writes into the line. */
+    interface Row {
+        String name();
+
+        /** The name's color with its opacity, or 0 for the list's own. */
+        int color();
+
+        String side();
+
+        String written();
+
+        /** Draws the picture, 16 by 16. */
+        void draw(GuiGraphics graphics, int x, int y);
+
+        /** The row has been written into the line. */
+        default void taken() {
+        }
+    }
+
+    private record ItemRow(LinkNames.Named named) implements Row {
+        @Override
+        public String name() {
+            return named.name();
+        }
+
+        @Override
+        public int color() {
+            return 0;
+        }
+
+        @Override
+        public String side() {
+            return named.mod();
+        }
+
+        @Override
+        public String written() {
+            return "[" + named.name() + "]";
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, int x, int y) {
+            graphics.renderItem(named.stack(), x, y);
+        }
+
+        @Override
+        public void taken() {
+            ClientLinks.remember(named.name(), named.stack());
+        }
+    }
 
     private ChatLinkList() {
     }
@@ -76,11 +135,6 @@ final class ChatLinkList {
 
     private static void onInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof ChatScreen screen)) {
-            return;
-        }
-        if (!ClientLinks.on()) {
-            line = new WeakReference<>(null);
-            rows = List.of();
             return;
         }
         EditBox box = null;
@@ -106,15 +160,15 @@ final class ChatLinkList {
     private static FormattedCharSequence colored(EditBox box, BiFunction<String, Integer, FormattedCharSequence> game,
             String part, int from) {
         String whole = box.getValue();
-        if (whole.indexOf(']') < 0 || whole.startsWith("/")) {
+        if (whole.indexOf(']') < 0 && whole.indexOf('}') < 0 || whole.startsWith("/")) {
             return game.apply(part, from);
         }
         List<FormattedCharSequence> pieces = new ArrayList<>();
         int done = 0;
-        for (LinkText.Token token : LinkText.tokens(whole)) {
-            int begin = Math.max(token.start() - from, done);
-            int end = Math.min(token.end() - from, part.length());
-            if (begin >= end || !ClientLinks.isLink(token.name())) {
+        for (int[] link : links(whole)) {
+            int begin = Math.max(link[0] - from, done);
+            int end = Math.min(link[1] - from, part.length());
+            if (begin >= end) {
                 continue;
             }
             if (begin > done) {
@@ -130,6 +184,32 @@ final class ChatLinkList {
             pieces.add(FormattedCharSequence.forward(part.substring(done), Style.EMPTY));
         }
         return FormattedCharSequence.composite(pieces);
+    }
+
+    /** Where the links of a message start and end, in their order. */
+    private static List<int[]> links(String message) {
+        List<int[]> links = new ArrayList<>();
+        if (ClientLinks.on()) {
+            for (LinkText.Token token : LinkText.tokens(message)) {
+                if (ClientLinks.isLink(token.name())) {
+                    links.add(new int[] {token.start(), token.end()});
+                }
+            }
+        }
+        for (PlaceText.Token token : PlaceText.tokens(message)) {
+            if (known(token.place().dimension())) {
+                links.add(new int[] {token.start(), token.end()});
+            }
+        }
+        links.sort(Comparator.comparingInt(link -> link[0]));
+        return links;
+    }
+
+    /** Whether the server has the dimension a place is written with; null is the player's own. */
+    private static boolean known(String dimension) {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return ClientLinks.onServer() && (dimension == null || connection != null && PlaceLinks.find(dimension,
+                connection.levels().stream().map(ResourceKey::location).toList()) != null);
     }
 
     /** Whether the list is up, for the chat line as it is now: a key can come before the next frame is drawn. */
@@ -151,7 +231,9 @@ final class ChatLinkList {
         }
         text = now;
         cursor = at;
-        int open = ClientLinks.onServer() ? LinkText.open(now, at) : -1;
+        int item = ClientLinks.onServer() && ClientLinks.on() ? LinkText.open(now, at) : -1;
+        int place = ClientLinks.onServer() ? LinkText.open(now, at, '{', '}') : -1;
+        int open = Math.max(item, place);
         if (open < 0) {
             start = -1;
             putAway = -1;
@@ -163,7 +245,9 @@ final class ChatLinkList {
         }
         start = open;
         String typed = now.substring(open + 1, at);
-        rows = typed.isBlank() ? atHand() : LinkNames.find(typed, MOST);
+        closing = open == place ? '}' : ']';
+        rows = open == place ? PlaceRows.find(typed)
+                : (typed.isBlank() ? atHand() : LinkNames.find(typed, MOST)).stream().map(named -> (Row) new ItemRow(named)).toList();
         marked = 0;
         top = 0;
         moved = false;
@@ -205,8 +289,8 @@ final class ChatLinkList {
         top = Math.max(0, Math.min(top, rows.size() - shown));
         int widest = NARROWEST;
         for (int i = top; i < top + shown; i++) {
-            LinkNames.Named row = rows.get(i);
-            widest = Math.max(widest, 22 + font.width(row.name()) + 12 + font.width(row.mod()) + 6);
+            Row row = rows.get(i);
+            widest = Math.max(widest, 22 + font.width(row.name()) + 12 + font.width(row.side()) + 6);
         }
         width = Math.min(widest, Math.min(WIDEST, screen.width - 4));
         left = Math.max(2, Math.min(box.getScreenX(start) - 2, screen.width - width - 2));
@@ -228,27 +312,28 @@ final class ChatLinkList {
         graphics.fill(left - 1, upper - 1, left + width + 1, lower + 1, dark ? 0xFF28447C : 0xFF000000);
         graphics.fill(left, upper, left + width, lower, dark ? 0xFF070C1A : 0xF0101010);
         for (int i = 0; i < shown; i++) {
-            LinkNames.Named row = rows.get(top + i);
+            Row row = rows.get(top + i);
             int y = upper + i * ROW;
             boolean mark = top + i == marked;
             if (mark) {
                 graphics.fill(left, y, left + width, y + ROW, dark ? 0xFF182B55 : 0xFF3A3A3A);
             }
-            graphics.renderItem(row.stack(), left + 2, y + 1);
+            row.draw(graphics, left + 2, y + 1);
             int room = width - 22 - 6;
-            String mod = row.mod();
-            int modWidth = font.width(mod);
+            String side = row.side();
+            int sideWidth = font.width(side);
             String name = row.name();
-            if (font.width(name) + 12 + modWidth > room) {
-                mod = "";
-                modWidth = 0;
+            if (font.width(name) + 12 + sideWidth > room) {
+                side = "";
+                sideWidth = 0;
             }
             if (font.width(name) > room) {
                 name = font.plainSubstrByWidth(name, room - font.width("...")) + "...";
             }
-            graphics.drawString(font, name, left + 22, y + 5, mark ? 0xFFFFFFFF : dark ? 0xFFE6DFD0 : 0xFFD0D0D0);
-            if (!mod.isEmpty()) {
-                graphics.drawString(font, mod, left + width - 5 - modWidth, y + 5, dark ? 0xFF5873AB : 0xFF808080);
+            graphics.drawString(font, name, left + 22, y + 5,
+                    row.color() != 0 ? row.color() : mark ? 0xFFFFFFFF : dark ? 0xFFE6DFD0 : 0xFFD0D0D0);
+            if (!side.isEmpty()) {
+                graphics.drawString(font, side, left + width - 5 - sideWidth, y + 5, dark ? 0xFF5873AB : 0xFF808080);
             }
         }
         if (rows.size() > shown) {
@@ -324,13 +409,13 @@ final class ChatLinkList {
         event.setCanceled(true);
     }
 
-    /** Writes a row's link into the chat line in place of what was typed for it, and keeps its item for the sending. */
+    /** Writes a row's link into the chat line in place of what was typed for it. */
     private static void take(int row) {
         EditBox box = line.get();
         if (box == null || row < 0 || row >= rows.size()) {
             return;
         }
-        LinkNames.Named named = rows.get(row);
+        Row chosen = rows.get(row);
         String now = box.getValue();
         int at = box.getCursorPosition();
         if (start < 0 || start >= now.length() || at < start) {
@@ -338,18 +423,18 @@ final class ChatLinkList {
         }
         // A link being written over an older one takes the older one's closing bracket with it.
         int end = at;
-        int close = now.indexOf(']', at);
-        int open = now.indexOf('[', at);
+        int close = now.indexOf(closing, at);
+        int open = now.indexOf(now.charAt(start), at);
         if (close >= 0 && (open < 0 || close < open)) {
             end = close + 1;
         }
         String after = now.substring(end);
-        String link = "[" + named.name() + "]" + (after.isEmpty() ? " " : "");
+        String link = chosen.written() + (after.isEmpty() ? " " : "");
         String next = now.substring(0, start) + link + after;
         if (next.length() > 256) {
             return;
         }
-        ClientLinks.remember(named.name(), named.stack());
+        chosen.taken();
         box.setValue(next);
         int place = start + link.length();
         box.setCursorPosition(place);

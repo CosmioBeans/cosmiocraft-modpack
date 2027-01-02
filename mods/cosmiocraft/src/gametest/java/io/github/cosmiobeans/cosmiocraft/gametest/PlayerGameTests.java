@@ -5,7 +5,6 @@ import io.github.cosmiobeans.cosmiocraft.players.PlayerActionPayload;
 import io.github.cosmiobeans.cosmiocraft.players.PlayerColors;
 import io.github.cosmiobeans.cosmiocraft.players.Players;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -94,21 +93,15 @@ public final class PlayerGameTests {
         }
     }
 
-    /** One ping, then none for a while, and none to oneself or to nobody. */
+    /** A game of an older version can still send its ping, number 0, and any number may come; nothing answers them. */
     @SuppressWarnings("removal")
     @GameTest(template = "empty")
-    public static void aPingReachesAnotherAndWaits(GameTestHelper helper) {
+    public static void anActionTheServerDoesNotKnowDoesNothing(GameTestHelper helper) {
         ServerPlayer one = helper.makeMockServerPlayerInLevel();
         ServerPlayer other = helper.makeMockServerPlayerInLevel();
-        PlayerActionPayload ping = new PlayerActionPayload(PlayerActionPayload.PING, other.getUUID());
-        helper.assertFalse(Players.act(one, new PlayerActionPayload(PlayerActionPayload.PING, one.getUUID())), "a ping to oneself");
-        helper.assertFalse(Players.act(one, new PlayerActionPayload(PlayerActionPayload.PING, new UUID(1, 2))),
-                "a ping to nobody");
-        helper.assertTrue(Players.act(one, ping), "the ping did nothing");
-        helper.assertFalse(Players.act(one, ping), "a second ping at once");
-        helper.assertTrue(Players.act(other, new PlayerActionPayload(PlayerActionPayload.PING, one.getUUID())),
-                "one player's wait holds the other");
-        helper.assertFalse(Players.act(one, new PlayerActionPayload(99, other.getUUID())), "an unknown action did something");
+        for (int action : new int[] {0, 99, -1}) {
+            helper.assertFalse(Players.act(one, new PlayerActionPayload(action, other.getUUID())), "action " + action + " did something");
+        }
         one.server.getPlayerList().remove(one);
         one.server.getPlayerList().remove(other);
         helper.succeed();

@@ -55,12 +55,10 @@ the server, since a refused player's game has none of its files.
   files. A new install's first join gets "The quest book opens with Y." in its place, with the key as it is set; a game
   without a pack version shows nothing. `updateNote = false` under `chat` (**Update
   Note**) leaves the line out;
-- one chat line as a player is back after a death, "Place of Death: Overworld [120, 64, -300]", which a click opens
-  Xaero's World Map at, in the dimension of the death (`client/map`). The player's own game knows the place, so the line
-  needs nothing from the server and nobody else sees it. The map has no call to open it at a place, so the mod does by
-  reflection what a player does by hand, and picks the player's own dimension again when that map closes; without the
-  map, or where that fails, the click copies the numbers. `deathPlace = false` under `chat` (**Place of Death**) leaves
-  the line out;
+- one chat line as a player is back after a death, "Place of Death: Overworld [120, 64, -300]", whose numbers open
+  Xaero's World Map there, as any place in the chat does ([Places in Chat](#places-in-chat)). The player's own game
+  knows the place, so the line needs nothing from the server and nobody else sees it. `deathPlace = false` under `chat`
+  (**Place of Death**) leaves the line out;
 - the colors of the dots on Xaero's Minimap, one per kind (`client/map/MapColors`): monsters red, animals and villagers
   green, the player's own pets purple, items aqua, everything else dark gray, and players each in their own color
   ([The Players](#the-players)). The map itself has one yellow for all living things but players. It keeps its kinds in `config/xaero/minimap`, in the file a new profile
@@ -680,13 +678,17 @@ when nobody has it, so that a friend who is away keeps theirs; among more, when 
   player's name, so a team's own color gives way to it;
 - a ping of Ping Wheel, its mark and its distance (`PingColorMixin`);
 - the frame around the player's face on Xaero's maps. The maps know only who is near, so the mod tells them where
-  everyone is, by the interface both have for such sources (`MapPlayers`): on the minimap a player past its edge stands
-  on the edge, and the world map shows all of a dimension, with the name in the color under the mouse
-  (`MapFarPlayerMixin`, `MapFrames`, `WorldMapPlayerMixin`). The map's radar, which draws who is near in a black frame,
-  leaves these players out (the kind "tracked" in `MapColors`), and the minimap's own rule against faces within ten
-  blocks holds only over the world. The minimap would draw the faces over the world as well; the pack's settings turn
-  that off (`tracked_players_in_world`). A player whose place isn't told is a dot in their color while near
-  (`MapPlayerColorMixin`), unless another color than white is picked for players in the map's Entity Radar Settings;
+  everyone is, by the interface both have for such sources (`MapPlayers`). On the minimap a player past its edge stands
+  on the edge (`MapFarPlayerMixin`). On the world map the mod draws the face itself, in the size of the interface and
+  with the name under it, since the map's own faces are 20 pixels of the window whatever its size (`MapFaces`,
+  `WorldMapPlayerMixin`); a name that would cover another stands over its face, or shows only under the mouse. A player
+  outside the view stands at its edge with an arrow toward the place and the distance, beside others who are the same
+  way, and a click there moves the view to them (`WorldMapMarksMixin`). The map's button for tracked players turns all
+  of them off. The map's radar, which draws who is near in a black frame, leaves these players out (the kind "tracked"
+  in `MapColors`), and the minimap's own rule against faces within ten blocks holds only over the world. The minimap
+  would draw the faces over the world as well; the pack's settings turn that off (`tracked_players_in_world`). A player
+  whose place isn't told is a dot in their color while near (`MapPlayerColorMixin`), unless another color than white is
+  picked for players in the map's Entity Radar Settings;
 - the experience bar (`PlayerMarks`): a mark for each player in the same dimension, in the middle when the view is on
   them and toward an end the further it has to turn, up to 60 degrees to each side. Who is further aside or behind
   stands at the nearer end, half faded. A mark is larger within 200 blocks, and there a dark point in it says that the
@@ -697,12 +699,15 @@ number, that a click opens and closes, and it stays as it was left until the gam
 player with the face in a frame of their color, the name, the dimension and the distance; the player's own row comes
 first, and the list scrolls where it is longer than the room above the deck. A click on a row opens it, one at a time:
 health, position and connection, and under them **Message**, which opens the chat with `/msg` and the name, **Map**,
-which opens Xaero's World Map at the player, and **Ping**, which rings a bell in the other player's game and writes
-"Alex pinged you." in their chat, at most once every three seconds. In a world of one's own that is not open to others
-there is no list. `players = false` under `pauseMenu` (**Players**) leaves it out.
+which opens Xaero's World Map at the player, and **Ping**, which is a ping of Ping Wheel on that player, the same as its
+key makes while looking at them (`PlayerPings`): its message goes to the server, so everyone it pings for sees the mark
+on the player and hears it, and its channels, teams and limits hold. It also reaches a player who is far away or in
+another dimension; the mark shows to those who are in that dimension. Without Ping Wheel on either side, or where the
+place isn't told, the button is not there. In a world of one's own that is not open to others there is no list.
+`players = false` under `pauseMenu` (**Players**) leaves it out.
 
 The server sends the colors, the health and the places once a second over the optional channel `cosmiocraft:players`
-(`PlayersPayload`), and the game moves a mark evenly between two of them. The two buttons that need the server send
+(`PlayersPayload`), and the game moves a mark evenly between two of them. **Change Color** sends
 `cosmiocraft:player_action` (`PlayerActionPayload`). On a server without them the names stay as they are, and the list
 shows names and connection only.
 
@@ -856,6 +861,33 @@ line); a game without the mod shows the room as three spaces.
 
 `itemLinks = false` under `chat` (**Item Links**) switches the key, the brackets and the list off in that player's game
 (`ClientLinks.on`). Links that other players send still show there, with their pictures, and still open.
+
+## Places in Chat
+
+Coordinates in braces in a chat message are a link that every player can click: `{120 64 -340}` becomes
+"[120, 64, -340]", and a click opens Xaero's World Map there over the full screen, with a pin on the place. A click with
+Shift writes the place into the chat line, to send it on. A message holds up to 8.
+
+| Typed | The Place |
+|---|---|
+| `{120 64 -340}` | X, height, Z |
+| `{120 -340}` | X and Z |
+| `{120, 64, -340}`, `{x120 y64 z-340}` | The same: commas, slashes and the axes' letters may stand there |
+| `{120 64 -340 the_nether}` | The same in another dimension, by its id |
+
+Without a dimension it is the sender's own. A link to any other than the Overworld names its dimension in front. Braces
+with anything else in them stay text.
+
+An opening brace in the chat line opens the list that item links have, here with **Current Position**, **Place of
+Death** and the other players whose places are told (`client/links/PlaceRows`). It narrows with the letters typed, and a
+row writes its numbers into the line. The list is there with **Item Links** off as well.
+
+`PlaceText` reads the braces, and the server writes the links into the message (`PlaceLinks`, called by `ItemLinks` for
+the text between items). The place travels in the link's insertion, which the game of whoever clicks reads
+(`PlaceClicks`). The map has no call to open it at a place, so `WorldMapAt` does by reflection what a player does by
+hand, and picks the player's own dimension again when that map closes. Without the map, without the mod or where that
+fails, the click copies the numbers, which is what the link itself says. A server without the mod shows the braces as
+they were typed.
 
 ## Sorting
 

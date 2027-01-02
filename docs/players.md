@@ -257,8 +257,13 @@ tracks, their licenses and the settings.
 - **The other players.** Every player has a color, on the name, the pings, the maps and the experience bar, where a mark
   shows the direction of each player of the same world: in the middle, the view is on them. **Players**, at the top
   right of the pause menu, opens the list of everyone online with health, position and connection, and the buttons
-  **Message**, **Map** and **Ping**. **Change Color**, in a player's own row, picks the next free color. A server's
-  operator can turn the places off.
+  **Message**, **Map**, which opens the world map at the player, and **Ping**, which marks the player in the world as the
+  ping key does. **Change Color**, in a player's own row, picks the next free color. The world map shows everyone in the
+  same world; who is outside its view stands at its edge, and a click there moves the view. A server's operator can turn
+  the places off.
+- **Coordinates in the chat.** `{` in the chat line opens a list with the current position, the place of the last death
+  and the other players; picking one writes its coordinates. Typed ones work as well: `{120 64 -340}`, or `{120 -340}`
+  without a height. In the sent message they are a link, and a click on it opens the world map there for everyone.
 - **This week's quests.** Every Monday the server picks three quests that can be done again: a boss rematch, a hunt and
   a delivery. The first time a party finishes one, each of its players online gets extra levels. The first join of a day
   names the ones that are left, and `/cosmiocraft week` does at any time.
