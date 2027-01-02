@@ -2,7 +2,7 @@
 
 A Minecraft **1.21.1** modpack for **NeoForge**, made for playing together on a server: exploration and dungeons,
 building and home life, farming and cooking, Create, the Aether, the Twilight Forest, space travel, a quest book that
-covers every content mod, and proximity voice chat.
+covers every content mod, a guide in the game that answers questions about all of it, and proximity voice chat.
 
 [![Latest release](https://img.shields.io/github/v/release/CosmioBeans/cosmiocraft-modpack)](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest)
 [![Checks](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml/badge.svg)](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml)
@@ -93,15 +93,17 @@ full.
 
 <!-- changes:start (tools/make-docs.py writes this block from docs/changes.md) -->
 
-### Pack 1.15.1 (2027-01-01)
+### Pack 1.16.0 (2027-01-02)
 
-With the CosmioCraft mod 0.2.35.
+With the CosmioCraft mod 0.2.36.
 
-- **Added** (Players): Coordinates in the chat, written after `{`, are a link that opens the world map there. [1.15.1]
-- **Changed** (Players): Ping in the list of players marks the player in the world, as the ping key does. [1.15.1]
-- **Changed** (Players): The world map shows the other players larger, with names, and at its edge when they are outside
-  the view. [1.15.1]
-- **Added** (Contributors): A test game's steps can ping a place, to try pings over a connection. [1.15.1]
+- **Added** (Players): The Guide (F7, or the pause menu) answers questions about the whole pack, without the internet.
+  [1.16.0]
+- **Added** (Players): F7 over an item in a window opens that item's page in the Guide. [1.16.0]
+- **Added** (Players): 79 notes of the pack's own on what nothing else in the pack explains. [1.16.0]
+- **Added** (Players): The quest Asking the Guide in the chapter Welcome. [1.16.0]
+- **Added** (Contributors): `tools/build-guide.py` checks the Guide's notes and writes them into the mod. [1.16.0]
+- **Added** (Contributors): A test game's steps can use the Guide and switch the game's language. [1.16.0]
 
 ### App 0.7.20 (2026-12-30)
 
@@ -110,7 +112,7 @@ With the CosmioCraft mod 0.2.35.
 - **Fixed** (App): On Windows, a downloaded copy of SKlauncher that is open is seen too. [app 0.7.20]
 - **Fixed** (App): The square of a chosen option is centered together with its label. [app 0.7.20]
 
-[1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
+[1.16.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.16.0
 [app 0.7.20]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.20
 
 <!-- changes:end -->

@@ -4,7 +4,7 @@
 # (CONTRIBUTING.md, "Releases"); nothing is taken out by hand.
 [released]
 welcome = [
-  "welcome", "party", "claim", "map", "look_it_up", "talk", "emotes", "carry", "timber", "veinmine",
+  "welcome", "party", "claim", "map", "look_it_up", "talk", "emotes", "carry", "timber", "veinmine", "guide",
 ]
 stone_age = [
   "wood", "stone_tools", "bed", "torches", "iron", "iron_tools", "armor", "shield", "bucket", "obsidian",

@@ -5,6 +5,31 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.16.0] - 2027-01-02
+
+The Guide: a window in the game that answers questions about the whole pack. With the CosmioCraft mod 0.2.36. The
+server and the games on it update together.
+
+### For Players
+
+- **The Guide answers questions about the pack.** F7, or **Guide** in the pause menu, opens it. A question or a few words
+  find the page that answers them while they are typed: quests, items, mobs, enchantments, effects, Create's scenes, the
+  manual of Applied Energistics, keys and mods. Everything is searched in the game itself, without the internet.
+- **A page shows what the game knows of its subject:** a picture, what an item is made from and where it comes from, what
+  a mob drops, eats and is tamed with and where it lives, and buttons to the recipe, the quest, the scene or the manual.
+  Closing one of those leads back to the Guide.
+- **F7 over an item in a window opens that item's page.**
+- **79 notes of the pack's own** answer what nothing else in the pack says, such as why crops do not grow, how a storage
+  cell is upgraded with its items inside, and why the meteorite compass only spins.
+- The quest **Asking the Guide** is in the chapter Welcome.
+
+### For Contributors
+
+- The Guide's notes are in `pack/guide`. `tools/build-guide.py` checks them, holds the items, mobs, quests and keys they
+  name to the pack, and writes them into the CosmioCraft mod.
+- A test game's steps can open the Guide, ask it questions, draw every mob's page and measure a window's drawing
+  (`guide`), and switch the game's language (`language`).
+
 ## [1.15.1] - 2027-01-01
 
 Coordinates in the chat as links to the map, a real ping in the list of players, and a world map that shows the other
@@ -2152,6 +2177,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.16.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.16.0
 [1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
 [1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0

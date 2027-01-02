@@ -11,6 +11,18 @@ the dashboard, **Contributors** the checks, the tools and the guides, and **App*
 
 ## The Pack
 
+### Pack 1.16.0 (2027-01-02)
+
+With the CosmioCraft mod 0.2.36.
+
+- **Added** (Players): The Guide (F7, or the pause menu) answers questions about the whole pack, without the internet.
+  [1.16.0]
+- **Added** (Players): F7 over an item in a window opens that item's page in the Guide. [1.16.0]
+- **Added** (Players): 79 notes of the pack's own on what nothing else in the pack explains. [1.16.0]
+- **Added** (Players): The quest Asking the Guide in the chapter Welcome. [1.16.0]
+- **Added** (Contributors): `tools/build-guide.py` checks the Guide's notes and writes them into the mod. [1.16.0]
+- **Added** (Contributors): A test game's steps can use the Guide and switch the game's language. [1.16.0]
+
 ### Pack 1.15.1 (2027-01-01)
 
 With the CosmioCraft mod 0.2.35.
@@ -580,6 +592,7 @@ With the CosmioCraft mod 0.2.9 and the server tools 0.3.4.
 - **Changed** (App): Electron 45.8.2, with Chromium's security fixes. [app 0.7.11]
 - **Removed** (App): No Mac build in this version: GitHub's Mac machines took no job that day. [app 0.7.11]
 
+[1.16.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.16.0
 [1.15.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.1
 [1.15.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.15.0
 [1.14.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.14.0
